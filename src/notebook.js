@@ -189,6 +189,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-11-27-deep-learning-with-convolutional-neural-networks-f.html",
         date: "2026-11-27",
     },
+    {
+        title: "A 3D body from a single photo",
+        blurb: "Trains a network to turn one ordinary photo of a person into a full 3D body surface in a twenty-fifth of a second, learning mostly from photos where only the joints were marked in 2D, with a second network acting as a critic that rejects any body no real human could have.",
+        tags: ["paper of the day", "computer-vision"],
+        file: "learning/paper-2026-11-28-end-to-end-recovery-of-human-shape-and-pose.html",
+        date: "2026-11-28",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

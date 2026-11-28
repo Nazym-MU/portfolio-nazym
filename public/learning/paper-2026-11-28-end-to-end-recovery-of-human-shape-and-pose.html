@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMR: End-to-end Recovery of Human Shape and Pose</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.6rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.85rem;
+  white-space:nowrap;
+}
+.dial output{display:inline-block;min-width:2.6em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.maps{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(.6rem, 3vw, 1.4rem);
+}
+.maps figure{margin:0}
+.maps figcaption{font-size:1.05rem}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench canvas.sq{aspect-ratio:1 / 1}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;white-space:normal}
+
+.keys{
+  display:flex;
+  gap:.7rem;
+  flex-wrap:wrap;
+  margin:.2rem 0 1rem;
+}
+.keys button{
+  flex:1 1 9rem;
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--ink);
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+  padding:.6rem .8rem .5rem;
+  cursor:pointer;
+  border-radius:0;
+}
+.keys button:hover, .keys button:active{background:var(--ink);color:var(--paper)}
+.keys button:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+
+.matrow{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.8rem 1.2rem;
+  flex-wrap:wrap;
+  margin:.6rem 0 .2rem;
+  font-family:var(--font-head);
+  font-variant-numeric:tabular-nums;
+}
+.matrow .lab{font-weight:600;letter-spacing:.08em;font-size:.9rem}
+.mat{
+  display:inline-grid;
+  gap:.15rem .9rem;
+  padding:.3rem .6rem;
+  border-left:1.5px solid var(--ink);
+  border-right:1.5px solid var(--ink);
+  text-align:right;
+  font-size:.95rem;
+}
+.mat.c3{grid-template-columns:repeat(3, auto)}
+.mat.c1{grid-template-columns:auto}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a figure, parallel camera rays, and its flat image -->
+    <svg class="strip" viewBox="0 0 420 70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <!-- 3D figure (left) -->
+      <circle cx="70" cy="12" r="7"/>
+      <path d="M70 19v22M70 25l-16 10M70 25l18 6M70 41l-14 12 4 14M70 41l12 10-10 15"/>
+      <!-- rays -->
+      <path d="M100 12h220M100 31h220M100 52h220M100 66h220" stroke-width="1" stroke-dasharray="3 5"/>
+      <!-- image plane -->
+      <path d="M340 2v66" stroke-width="2.5"/>
+      <circle cx="340" cy="12" r="3" fill="currentColor"/><circle cx="340" cy="31" r="3" fill="currentColor"/>
+      <circle cx="340" cy="52" r="3" fill="currentColor"/><circle cx="340" cy="66" r="3" fill="currentColor"/>
+      <!-- flat labelled joints (right) -->
+      <circle cx="385" cy="12" r="4"/><circle cx="375" cy="31" r="4"/><circle cx="397" cy="31" r="4"/>
+      <circle cx="378" cy="52" r="4"/><circle cx="392" cy="52" r="4"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; CVPR 2018</p>
+      <h1>HMR</h1>
+    </div>
+    <p class="tagline">End-to-end Recovery of Human Shape and Pose</p>
+    <p class="tagline-hand">Angjoo Kanazawa, Michael J. Black, David W. Jacobs et al. &middot; 2017 (arXiv) &middot;
+    <a href="https://arxiv.org/abs/1712.06584">arXiv:1712.06584</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>A network that takes one ordinary photo of a person and outputs a complete 3D body surface, posed and proportioned like the person in the photo. It learns mostly from photos where people have only clicked on the joints in 2D, and it stays anatomically sane because a second network, trained on 3D recordings of real bodies, rejects any body no human could have.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: what the camera can't see</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool">
+<div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">a photo has no depth</span></div>
+    <p class="entry-desc">The goal is a full 3D body (a triangle mesh of the skin surface, not just a stick skeleton) from a single colour photo. Two things make it hard. First, a photo flattens the scene, so many different 3D bodies produce exactly the same picture, and most of them are anatomically impossible.</p>
+    <p class="entry-desc">Second, the training data is mismatched. Photos paired with true 3D bodies exist only from motion-capture labs, where people wear markers in front of a plain backdrop, and networks trained on those fail on everyday photos. Everyday photos do come with labels, but only 2D ones: people have clicked on where the knees, elbows and so on appear in the image. Before this paper, the methods that produced a mesh fitted a body model to detected 2D joints by running an optimiser on each photo, taking 20 to 60 seconds per image.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">project, then judge</span></div>
+    <p class="entry-desc">A network looks at the photo and outputs 85 numbers: joint rotations, body proportions and a camera. A fixed body model turns those numbers into a mesh. Training uses two signals. The <em>reprojection</em> signal: flatten the predicted 3D joints through the predicted camera and penalise their distance from the hand-clicked 2D joints. That needs no 3D labels, but on its own it permits impossible bodies.</p>
+    <p class="entry-desc">So a second network, the <em>discriminator</em>, is shown real bodies from a library of about 720,000 motion-capture poses (with no photos attached) and the first network's outputs, and learns to tell them apart. The first network is trained to fool it. The 2D labels say where the body is in the image; the discriminator says what bodies are possible.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">0.04 s per photo</span></div>
+    <p class="entry-desc">On Human3.6M, a lab dataset where the true 3D joints are known, the average joint error after lining the prediction up with the truth is 56.8&nbsp;mm. The earlier optimisation method that fits the same body model (called SMPLify) gets 82.3&nbsp;mm and takes about a minute per image; this network takes 0.04&nbsp;s.</p>
+    <p class="entry-desc">Trained with <em>no</em> photo-and-3D pairs at all, only 2D-labelled photos plus the unpaired body library, it still gets 66.5&nbsp;mm. Remove the discriminator as well and the network outputs what the paper calls monsters, whose 2D projections nonetheless match the labels very accurately.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>A projection with a null space</b></p>
+
+  <p>The network's whole output is one vector \(\Theta\in\mathbb R^{85}\). Everything after it is fixed geometry with no trained weights: a body model turns part of \(\Theta\) into 3D points, and a camera turns those into 2D points. The pieces of \(\Theta\) are below; they add up as \(10+69+3+2+1=85\).</p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Shape \(\beta\in\mathbb R^{10}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">PCA coordinates</span></div>
+    <p class="entry-desc">The body model is SMPL, built earlier by other authors from thousands of 3D scans of people. Stack a mesh's vertex coordinates into one long vector. The scans, all in the same standing pose, have a mean body \(\bar T\) and a covariance matrix (symmetric, positive semidefinite). Its ten eigenvectors with the largest eigenvalues are the columns of a matrix \(S\), and a person's proportions are \(\bar T+S\beta\). So body shape is a point in a 10-dimensional affine subspace, and \(\beta\) holds its coordinates: roughly height, weight, limb proportions.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Pose \(\theta\in\mathbb R^{69}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">23 rotations</span></div>
+    <p class="entry-desc">The skeleton is a tree of \(K=23\) joints hanging off the pelvis. Each joint stores a 3D rotation relative to its parent, written as an <em>axis-angle</em> vector \(\omega\in\mathbb R^3\): its direction \(k=\omega/\|\omega\|\) is the axis and its length \(\varphi=\|\omega\|\) the angle. Let \(K_\times\) be the skew-symmetric matrix with \(K_\times v=k\times v\). The rotation matrix is the matrix exponential of \(\varphi K_\times\), which has a closed form (Rodrigues' formula):</p>
+    $$R=e^{\varphi K_\times}=I+\sin\varphi\,K_\times+(1-\cos\varphi)\,K_\times^2 .$$
+    <p class="entry-desc">\(R\) is orthogonal with determinant 1. Its eigenvalues are \(1,e^{i\varphi},e^{-i\varphi}\): the eigenvector for 1 is the axis, and \(\operatorname{tr}R=1+2\cos\varphi\) recovers the angle. A joint's rotation in the world is the product of the rotations along the path from the pelvis down to it.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: a quarter turn about the z-axis</span>
+    <p>\(k=(0,0,1),\ \varphi=90^\circ\). Then
+    \(K_\times=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&0\end{pmatrix}\) and \(K_\times^2=\begin{pmatrix}-1&0&0\\0&-1&0\\0&0&0\end{pmatrix}\), so</p>
+    <p>\(R=I+1\cdot K_\times+1\cdot K_\times^2=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix}\), with trace \(1=1+2\cos 90^\circ\).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Mesh \(M(\theta,\beta)\in\mathbb R^{3\times N}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">N = 6,890 vertices</span></div>
+    <p class="entry-desc">SMPL shapes the template with \(\beta\), then moves each vertex by a weighted average of the rigid motions of the bones near it. The weights are fixed, non-negative, sum to 1, and are zero for all but a few bones per vertex. The result is affine in \(\beta\) for a fixed pose but non-linear in \(\theta\), through the sines and cosines above. It is differentiable, so gradients pass through it. (The paper prints \(N=6980\); the SMPL model has 6,890.)</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Keypoints \(X=MJ\in\mathbb R^{3\times P}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">P = 19</span></div>
+    <p class="entry-desc">The points that get compared with the 2D labels. \(J\in\mathbb R^{N\times P}\) is a fixed sparse matrix: each column takes a weighted combination of mesh vertices that lands on one joint. For the five face points a column is a single standard basis vector, picking out one vertex (the nose is vertex 333).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Camera \(R,\ t\in\mathbb R^2,\ s\in\mathbb R\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">3 + 2 + 1</span></div>
+    <p class="entry-desc">A simplified camera with no perspective: rotate the body by a global rotation \(R\) (three more axis-angle numbers), discard the depth coordinate, scale by \(s\), and shift by \(t\) in the image. The predicted 2D keypoints are</p>
+    $$\hat x \;=\; s\,\Pi\,(RX)+t,\qquad \Pi=\begin{pmatrix}1&0&0\\0&1&0\end{pmatrix},$$
+    <p class="entry-desc">with \(t\) added to every column. \(\Pi\) is the orthographic projection: \(2\times3\), rank 2.</p>
+  </div>
+
+  <h3 class="sub">The fact that does the work: \(\Pi\) has a null space</h3>
+
+  <p>The reprojection loss compares \(\hat x\) with the hand-labelled joints \(x\), skipping joints marked as hidden (\(v_j=0\)) and summing absolute differences over the visible ones (\(v_j=1\)):</p>
+  $$L_{\text{reproj}}=\sum_{j=1}^{P} v_j\,\|x_j-\hat x_j\|_1 .$$
+  <p>The null space of \(\Pi\) is the line spanned by \(e_z=(0,0,1)\), the viewing direction. So take any vector of depths \(d\in\mathbb R^{P}\), one per keypoint, and slide each keypoint along the camera's line of sight:</p>
+  $$\Pi R\,\big(X+R^{\top}e_z\,d^{\top}\big)=\Pi RX+\underbrace{\Pi e_z}_{0}\,d^{\top}=\Pi RX .$$
+  <p>The image is unchanged, so the loss is too. A count says the same thing: an image supplies at most \(2P=38\) numbers, and the network must output 85. The Jacobian of \(\hat x\) with respect to \(\Theta\) is \(38\times85\), so by rank–nullity at least 47 directions in parameter space leave \(\hat x\) unchanged to first order. There is also a scale tie: doubling the body and halving \(s\) gives the same image.</p>
+  <p>Fixing bone lengths cuts the continuum down to discrete flips. A bone of length \(\ell\) whose image has length \(\rho\) (after dividing out \(s\)) must have a depth difference between its ends of \(\Delta z=\pm\sqrt{\ell^2-\rho^2}\), and the image cannot tell the sign.</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 215" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <!-- rays -->
+      <path d="M30 70h390M30 130h390" stroke-width="1" stroke-dasharray="3 5"/>
+      <!-- image plane -->
+      <path d="M420 30v140" stroke-width="2.5"/>
+      <circle cx="420" cy="70" r="4" fill="currentColor"/><circle cx="420" cy="130" r="4" fill="currentColor"/>
+      <text x="420" y="20" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">IMAGE</text>
+      <path d="M432 70v60M428 70h8M428 130h8" stroke-width="1"/>
+      <text x="442" y="105" font-family="Oswald, sans-serif" font-size="12" fill="currentColor" stroke="none">0.6</text>
+      <!-- two candidate forearms from one elbow -->
+      <path d="M200 70 280 130"/>
+      <path d="M200 70 120 130" stroke-dasharray="7 6"/>
+      <circle cx="200" cy="70" r="5" fill="currentColor"/>
+      <circle cx="280" cy="130" r="5" fill="currentColor"/>
+      <circle cx="120" cy="130" r="5"/>
+      <text x="200" y="56" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">ELBOW</text>
+      <text x="280" y="152" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">WRIST, z = +0.8</text>
+      <text x="120" y="152" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">WRIST, z = &#8722;0.8</text>
+      <!-- depth axis -->
+      <path d="M150 192h160M302 187l8 5-8 5" stroke-width="1.2"/>
+      <text x="230" y="210" font-family="Oswald, sans-serif" font-size="11" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">DEPTH, TOWARD THE CAMERA</text>
+    </svg>
+    <figcaption>seen from the side: a forearm of length 1 whose image is 0.6 long. both wrists sit on the same dashed line of sight, so both land on the same image point.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example</span>
+    <p>Elbow at the origin, forearm length \(\ell=1\), camera looking along \(z\) with \(s=1\). The labelled wrist is at image point \((0,-0.6)\), so \(\rho=0.6\) and \(\Delta z=\pm\sqrt{1-0.36}=\pm0.8\).</p>
+    <p>\(\Pi\begin{pmatrix}0\\-0.6\\0.8\end{pmatrix}=\Pi\begin{pmatrix}0\\-0.6\\-0.8\end{pmatrix}=\begin{pmatrix}0\\-0.6\end{pmatrix}\). The two wrists differ by \(1.6\,e_z\in\ker\Pi\). With a sign to choose on every limb segment, the number of zero-error skeletons grows as a power of 2, and many of them bend a joint the wrong way.</p>
+  </div>
+
+  <h3 class="sub">Filling the null space: the discriminators</h3>
+
+  <p>A <em>discriminator</em> \(D_i\) is a small network mapping body parameters to a number in \([0,1]\), read as “how likely is this from a real person”. Call the image-to-\(\Theta\) network the encoder \(E\), and \(I\) an input photo. Real parameters come from \(p_{\text{data}}\), the library of motion-capture bodies; fake ones are \(E(I)\). The paper uses squared-error versions of the usual adversarial losses, which it found more stable. Each discriminator is trained toward 1 on real bodies and 0 on the encoder's:</p>
+  $$\min_{D_i}\ \mathbb E_{\Theta\sim p_{\text{data}}}\big[(D_i(\Theta)-1)^2\big]+\mathbb E_{I}\big[D_i(E(I))^2\big],$$
+  <p>while the encoder is trained to make every discriminator say 1:</p>
+  $$\min_E\ \sum_i \mathbb E_{I}\big[(D_i(E(I))-1)^2\big].$$
+  <p>There are \(K+2=25\) of them, mirroring how the body model factors: one sees only the shape \(\beta\) (10 numbers); 23 see one joint's rotation each, as the 9 entries of its \(3\times3\) matrix; one sees all joints together (\(9K=207\) numbers). The per-joint ones amount to learned joint-angle limits; the all-joints one judges whether the limbs make sense together.</p>
+  <p>The full training loss, with a weight \(\lambda\), and with \(L_{3D}\) a direct squared error on 3D joints and body parameters, switched on by the indicator \(\mathbb 1\) only for images that have 3D ground truth:</p>
+  $$L=\lambda\big(L_{\text{reproj}}+\mathbb 1\,L_{3D}\big)+L_{\text{adv}} .$$
+  <p>Geometrically: \(L_{\text{reproj}}\) confines \(\Theta\) to the set of bodies that explain the image, a set that is large because of \(\ker\Pi\). \(L_{\text{adv}}\) pulls \(\Theta\) toward the set of human bodies. The answer lies near their intersection.</p>
+
+  <h3 class="sub">Predicting by correction</h3>
+
+  <p>Rotation parameters are hard to output in one shot, so the network refines a guess. A standard image network (ResNet-50) turns the photo into a feature vector \(\phi\in\mathbb R^{2048}\). A small regressor \(f\) reads \(\phi\) together with the current guess \(\Theta_t\), a vector in \(\mathbb R^{2133}\), and outputs a correction:</p>
+  $$\Theta_{t+1}=\Theta_t+f\big([\phi,\Theta_t]\big),\qquad \Theta_0=\bar\Theta\ \text{(the average body)},\quad t=0,1,2 .$$
+  <p>Three steps, like three steps of a learned descent method. The reprojection loss is applied only to the final \(\Theta_3\); the discriminators judge every intermediate \(\Theta_t\), so each step has to stay a plausible human.</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: What the Camera Can't See</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>Depth flips in ker &Pi;</b></p>
+
+  <p>One leg of a person facing the camera: hip, knee, ankle, with thigh and shin both of length 1. The left panel is the photo's view; the open rings are the hand-labelled 2D joints and the dots are the projected 3D joints. The right panel is the same leg from the side, a view the camera never gets. Dashed lines are lines of sight; small rings mark every position the knee and ankle could take with these bone lengths.</p>
+  <p><strong>Try:</strong> flip the thigh, then the shin, through all four combinations. <strong>Notice:</strong> the left panel never moves and the reprojection error stays at zero. Yet in two of the four the knee bends backwards. Only a prior on bodies, which is the discriminator's job, can rule those out. Two remain possible: the discriminator narrows the choice, and the photo's pixels (shading, foreshortening, which the network also sees) have to settle the rest.</p>
+
+  <div class="bench">
+    <div class="keys">
+      <button type="button" id="bT">Flip thigh in depth</button>
+      <button type="button" id="bS">Flip shin in depth</button>
+    </div>
+    <div class="maps">
+      <figure><canvas id="cF" class="sq" width="320" height="320"></canvas><figcaption>what the camera sees</figcaption></figure>
+      <figure><canvas id="cZ" class="sq" width="320" height="320"></canvas><figcaption>from the side (camera on the right)</figcaption></figure>
+    </div>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">reprojection error</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lE">0.000</span></div>
+      <div class="entry"><span class="entry-name">thigh &middot; shin length</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lL">1.00 &middot; 1.00</span></div>
+      <div class="entry"><span class="entry-name">knee depth &middot; ankle depth</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lZ">–</span></div>
+      <div class="entry"><span class="entry-name">knee bend</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lK">–</span></div>
+      <div class="entry"><span class="entry-name">could a human do it?</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lV">–</span></div>
+    </div>
+  </div>
+
+  <h3 class="sub">Second bench: one rotation, many axis-angle vectors</h3>
+
+  <p>The encoder outputs each joint as an axis-angle vector \(\omega\), but the pose discriminators are fed the rotation matrix \(R\) instead. The two are not in one-to-one correspondence. <strong>Try:</strong> set the angle to 90°, read \(R\), then go to 450°. <strong>Notice:</strong> \(\omega\) is five times longer but \(R\) is identical, and at 360° \(\omega\neq0\) while \(R=I\). The matrix is the rotation itself; \(\omega\) is one of infinitely many names for it. The trace always equals \(1+2\cos\varphi\), whatever the axis.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="sA">angle <output id="oA" for="sA">90°</output></label>
+      <input id="sA" type="range" min="0" max="720" value="90" step="5">
+    </div>
+    <div class="dial">
+      <label for="sX">axis tilt <output id="oX" for="sX">0°</output></label>
+      <input id="sX" type="range" min="0" max="90" value="0" step="5">
+    </div>
+    <div class="matrow">
+      <span class="lab">&omega; =</span>
+      <span class="mat c1" id="mW"></span>
+      <span class="lab">R =</span>
+      <span class="mat c3" id="mR"></span>
+    </div>
+    <p class="aside-hand" style="margin:.6rem auto 0">axis tilts from the z-axis toward the x-axis &middot; &omega; in radians</p>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">trace of R</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lT">–</span></div>
+      <div class="entry"><span class="entry-name">1 + 2 cos(angle)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lC">–</span></div>
+      <div class="entry"><span class="entry-name">eigenvalues of R</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lEv">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>From the paper's tables and figures</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The monsters are the null space, drawn</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Figure 5</span></div>
+    <p class="entry-desc">Train with the reprojection loss alone, no discriminator and no 3D labels, and the network outputs twisted, bloated bodies. The paper shows their projected joints sitting almost exactly on the labelled ones. Nothing has failed to optimise: the network found a minimiser of the loss, just a different member of the zero-error family than the true body.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The error metric is an SVD</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Procrustes</span></div>
+    <p class="entry-desc">“Reconstruction error” means: first find the rotation, shift and scale that best align predicted joints to true joints, then average the remaining distances. The best rotation has a closed form. Centre both point sets, giving \(A\) (predicted) and \(B\) (true), both \(3\times P\); take the SVD \(BA^{\top}=U\Sigma V^{\top}\); the rotation is \(UV^{\top}\), with the last column's sign flipped if needed to keep the determinant \(+1\).</p>
+    <p class="entry-desc">It matters for reading the numbers. On MPI-INF-3DHP, a second dataset with 3D ground truth, the mean joint error is 124.2&nbsp;mm before alignment and 89.8&nbsp;mm after. Over a quarter of the raw error is the body being turned or sized slightly wrong as a whole, which is exactly the camera ambiguity, and not a wrong pose.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Small factored critics, and no collapse</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">9 numbers each</span></div>
+    <p class="entry-desc">Adversarial training is known for instability and for “mode collapse”, where the generating network produces the same few outputs for everything. Here each discriminator's input is tiny (9, 10 or 207 numbers), so each can be a small, stable network. And collapse is blocked by the other loss: every output must also project onto its own photo's joints, so the network cannot reuse one safe pose.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Body-part labelling for free</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">87.1% vs 88.8%</span></div>
+    <p class="entry-desc">Because the output is a surface, painting each pixel with its body part (head, torso, arms, legs) is just drawing the mesh over the photo. On 1,000 sports photos, without ever training on such labels, the network gets 87.1% of pixels right. The slow optimisation method, given the true outlines to fit, gets 88.8%.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>Matching 2D joints through a projection \(\Pi\) can never determine depth, because depth is the null space of \(\Pi\); this paper fills that null space with a learned judge of what real bodies look like, and that is enough to get a full 3D body from one photo without any photo-and-3D training pairs.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>End-to-end Recovery of Human Shape and Pose</strong>, by Angjoo Kanazawa, Michael J. Black, David W. Jacobs and Jitendra Malik, CVPR 2018 (arXiv 2017).
+  <a href="https://arxiv.org/abs/1712.06584">arxiv.org/abs/1712.06584</a></p>
+  <p class="signoff">Written from the full text (arXiv v2). All numbers are from the paper's tables. The leg in the interactive is a toy with made-up bone lengths, not the paper's body model.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3", SOFT = css("--ink-soft") || "#4a463f";
+  function $(id) { return document.getElementById(id); }
+  function f2(v) { return (Math.abs(v) < 0.005 ? 0 : v).toFixed(2); }
+  function signed(v) { var s = f2(v); return (v >= 0.005 ? "+" : "") + s; }
+
+  /* ---------- bench 1: depth flips ---------- */
+  var TH = [0.10, -0.90], SH = [-0.05, -0.70];           // image-plane parts of thigh and shin
+  var TZ = Math.sqrt(1 - TH[0] * TH[0] - TH[1] * TH[1]); // depth each bone must span (length 1)
+  var SZ = Math.sqrt(1 - SH[0] * SH[0] - SH[1] * SH[1]);
+  var sT = 1, sS = -1;                                   // current depth signs
+  var S = 115, OX = 160, OY = 92;
+
+  function line(ctx, x1, y1, x2, y2, w, dash) {
+    ctx.save();
+    ctx.lineWidth = w; ctx.strokeStyle = INK; ctx.lineCap = "round";
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.restore();
+  }
+  function dot(ctx, x, y, r, filled, w) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fillStyle = filled ? INK : PAPER; ctx.fill();
+    ctx.lineWidth = w || 2; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.restore();
+  }
+  function label(ctx, txt, x, y, align) {
+    ctx.save();
+    ctx.font = "500 19px Oswald, sans-serif";
+    ctx.fillStyle = SOFT; ctx.textAlign = align || "center";
+    ctx.fillText(txt, x, y);
+    ctx.restore();
+  }
+  function clear(ctx, c) { ctx.fillStyle = PAPER; ctx.fillRect(0, 0, c.width, c.height); }
+
+  function drawLeg() {
+    var kz = sT * TZ, az = kz + sS * SZ;
+    var knee = [TH[0], TH[1]], ankle = [TH[0] + SH[0], TH[1] + SH[1]];
+    var kY = OY - S * knee[1], aY = OY - S * ankle[1];
+
+    // camera view (x, y)
+    var cF = $("cF"), c1 = cF.getContext("2d");
+    clear(c1, cF);
+    var hx = OX, kx = OX + S * knee[0], ax = OX + S * ankle[0];
+    line(c1, hx, OY, hx, OY - 52, 3);                    // torso stub
+    dot(c1, hx, OY - 66, 13, false, 3);                  // head
+    dot(c1, hx, OY, 11, false, 1.5); dot(c1, kx, kY, 11, false, 1.5); dot(c1, ax, aY, 11, false, 1.5);
+    line(c1, hx, OY, kx, kY, 4); line(c1, kx, kY, ax, aY, 4);
+    dot(c1, hx, OY, 5, true); dot(c1, kx, kY, 5, true); dot(c1, ax, aY, 5, true);
+    label(c1, "HIP", hx - 20, OY + 6, "right");
+    label(c1, "KNEE", kx + 20, kY + 6, "left");
+    label(c1, "ANKLE", ax + 20, aY + 6, "left");
+
+    // side view (z, y); +z (toward camera) is to the right
+    var cZ = $("cZ"), c2 = cZ.getContext("2d");
+    clear(c2, cZ);
+    line(c2, 8, kY, 312, kY, 1.2, [4, 7]);               // lines of sight
+    line(c2, 8, aY, 312, aY, 1.2, [4, 7]);
+    line(c2, OX, OY, OX, OY - 52, 3);
+    dot(c2, OX, OY - 66, 13, false, 3);
+    // every admissible position
+    [1, -1].forEach(function (a) {
+      dot(c2, OX + S * a * TZ, kY, 7, false, 1.5);
+      [1, -1].forEach(function (b) { dot(c2, OX + S * (a * TZ + b * SZ), aY, 7, false, 1.5); });
+    });
+    var kzx = OX + S * kz, azx = OX + S * az;
+    line(c2, OX, OY, kzx, kY, 4); line(c2, kzx, kY, azx, aY, 4);
+    dot(c2, OX, OY, 5, true); dot(c2, kzx, kY, 6, true); dot(c2, azx, aY, 6, true);
+    label(c2, "CAMERA \u2192", 308, 24, "right");
+    label(c2, "\u2190 AWAY", 12, 24, "left");
+
+    // knee geometry: person faces the camera (+z); a real knee folds the shin backwards
+    var a = [TH[0], TH[1], kz], b = [SH[0], SH[1], sS * SZ];
+    var cosb = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    var bend = Math.acos(Math.max(-1, Math.min(1, cosb))) * 180 / Math.PI;
+    var crossx = a[2] * b[1] - a[1] * b[2];              // sign of the bend in the side plane
+    var ok = crossx < 0;
+    $("lZ").textContent = signed(kz) + " \u00b7 " + signed(az);
+    $("lK").textContent = Math.round(bend) + "\u00b0 " + (ok ? "(heel toward the back)" : "(shin swings forward)");
+    $("lV").textContent = ok ? "yes" : "no: knee bends backwards";
+    $("lE").textContent = "0.000";
+  }
+
+  $("bT").addEventListener("click", function () { sT = -sT; drawLeg(); });
+  $("bS").addEventListener("click", function () { sS = -sS; drawLeg(); });
+  drawLeg();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawLeg);
+
+  /* ---------- bench 2: Rodrigues ---------- */
+  var sA = $("sA"), sX = $("sX"), mW = $("mW"), mR = $("mR");
+  function cells(host, vals) {
+    while (host.firstChild) host.removeChild(host.firstChild);
+    vals.forEach(function (v) {
+      var s = document.createElement("span");
+      s.textContent = f2(v);
+      host.appendChild(s);
+    });
+  }
+  function rod() {
+    var deg = +sA.value, tilt = +sX.value;
+    var ph = deg * Math.PI / 180, ta = tilt * Math.PI / 180;
+    var k = [Math.sin(ta), 0, Math.cos(ta)];
+    var K = [[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]];
+    var s = Math.sin(ph), c = 1 - Math.cos(ph), R = [], i, j, m;
+    for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) {
+      var k2 = 0;
+      for (m = 0; m < 3; m++) k2 += K[i][m] * K[m][j];
+      R.push((i === j ? 1 : 0) + s * K[i][j] + c * k2);
+    }
+    $("oA").textContent = deg + "\u00b0";
+    $("oX").textContent = tilt + "\u00b0";
+    cells(mW, [ph * k[0], ph * k[1], ph * k[2]]);
+    cells(mR, R);
+    $("lT").textContent = f2(R[0] + R[4] + R[8]);
+    $("lC").textContent = f2(1 + 2 * Math.cos(ph));
+    var red = ((deg % 360) + 360) % 360;
+    $("lEv").textContent = "1, e^(\u00b1i\u00b7" + red + "\u00b0)";
+  }
+  sA.addEventListener("input", rod);
+  sX.addEventListener("input", rod);
+  rod();
+})();
+</script>
+</body>
+</html>
