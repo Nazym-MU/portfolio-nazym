@@ -196,6 +196,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-11-28-end-to-end-recovery-of-human-shape-and-pose.html",
         date: "2026-11-28",
     },
+    {
+        title: "Power of data in quantum machine learning",
+        blurb: "Shows that example data can let an ordinary computer predict the results of quantum computations it could never calculate itself, gives a test based on how similar the training inputs look to each kind of model for when a quantum learner could still do better, and builds one that wins on purpose-made data with up to 30 quantum bits.",
+        tags: ["paper of the day", "quantum"],
+        file: "learning/paper-2026-11-29-power-of-data-in-quantum-machine-learning.html",
+        date: "2026-11-29",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
