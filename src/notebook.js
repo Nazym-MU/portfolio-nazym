@@ -203,6 +203,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-11-29-power-of-data-in-quantum-machine-learning.html",
         date: "2026-11-29",
     },
+    {
+        title: "Escaping saddle points with noisy gradient descent",
+        blurb: "Proves that gradient descent with a little random noise, the method used to train neural networks, cannot stay stuck on flat mountain-pass points as long as each one slopes downhill in some direction, and uses this to give the first sample-by-sample method guaranteed to split a four-way data array into its hidden perpendicular directions.",
+        tags: ["paper of the day", "optimization"],
+        file: "learning/paper-2026-11-30-escaping-from-saddle-points-online-stochastic-grad.html",
+        date: "2026-11-30",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

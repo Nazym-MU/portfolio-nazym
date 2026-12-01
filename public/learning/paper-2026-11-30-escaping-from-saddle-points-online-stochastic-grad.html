@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escaping From Saddle Points</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:16px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.4rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 .8rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial label .katex{text-transform:none}
+.dial output{display:inline-block;min-width:2.2em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.row{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin:.2rem 0 1rem}
+.btn{
+  font-family:var(--font-head);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.78rem;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.45em .9em;
+  cursor:pointer;
+}
+.btn:active{background:var(--paper-inset)}
+.btn:focus-visible{outline:1px dotted var(--ink);outline-offset:3px}
+.check{
+  font-family:var(--font-head);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.8rem;
+  display:flex;align-items:center;gap:.45rem;cursor:pointer;
+}
+.check input{accent-color:#1b1a17;width:16px;height:16px}
+.bench canvas{
+  width:100%;
+  max-width:480px;
+  margin:0 auto;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+  aspect-ratio:1 / 1;
+  touch-action:manipulation;
+}
+.bench figure{margin:0 auto}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;text-transform:none}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a mountain pass (saddle) with a ball resting on it -->
+    <svg class="strip" viewBox="0 0 420 64" fill="currentColor" aria-hidden="true">
+      <path d="M0 64V34Q60 2 120 26Q170 46 210 44Q250 46 300 26Q360 2 420 34V64z"/>
+      <circle cx="210" cy="34" r="8" style="fill:var(--paper)" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; COLT 2015</p>
+      <h1>Escaping Saddle Points</h1>
+    </div>
+    <p class="tagline">Escaping From Saddle Points: Online Stochastic Gradient for Tensor Decomposition</p>
+    <p class="tagline-hand">Rong Ge, Furong Huang, Chi Jin et al. &middot; 2015 &middot;
+    <a href="https://arxiv.org/abs/1503.02101">arXiv:1503.02101</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>Proves that noisy stochastic gradient descent reaches a local minimum of a non-convex function in polynomially many steps, provided every flat point that is not a good minimum curves strictly downhill in some direction. It then builds a tensor decomposition objective with exactly that property, giving the first one-sample-at-a-time algorithm for the problem with a global guarantee.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: get off the saddle</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">zero gradient, not a minimum</span></div>
+    <p class="entry-desc"><em>Stochastic gradient descent</em> (SGD) minimises an average loss over data by stepping against the gradient computed from one random sample at a time. For convex losses its behaviour is fully understood. Neural-network losses and many statistics problems are non-convex, and besides local minima they contain <em>saddle points</em>: places where the gradient is zero but some directions still go downhill, like a mountain pass. Plain gradient descent started exactly on a saddle never moves. Before this paper, no result said SGD reaches a local minimum in polynomially many steps when there are many saddles.</p>
+    <p class="entry-desc">The motivating case is <em>orthogonal tensor decomposition</em>: recover \(d\) hidden perpendicular unit vectors from a four-way array built from them. It is the core step for learning topic models, hidden Markov models and independent component analysis. Any reordering or sign flip of the answer is also an answer, so the loss has \(2^d\cdot d!\) equally good minima and a matching zoo of saddles between them.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">strict saddle + noise</span></div>
+    <p class="entry-desc">Call a function <em>strict saddle</em> if every point with a small gradient either has a clearly downhill direction of curvature (its matrix of second derivatives has an eigenvalue below some \(-\gamma&lt;0\)) or sits near a local minimum where the function is strongly convex. Then run SGD with an extra random kick, uniform over all directions, added to each step.</p>
+    <p class="entry-desc">Near a saddle the kick puts a tiny component on the downhill direction. The gradient then amplifies that component by a factor \(1+\eta\gamma\) per step, where \(\eta\) is the step size, so the iterate slides off geometrically fast. Only gradients are ever computed; no second derivatives.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">poly-time, all minima correct</span></div>
+    <p class="entry-desc">For a strict-saddle function, noisy SGD with step size \(\eta\) ends within about \(\sqrt{\eta}\) of a local minimum after about \(1/\eta^2\) steps, up to log factors and polynomial factors in the dimension and smoothness constants, with high probability. Each escape from a saddle costs only about \(\log d/(\eta\gamma)\) steps.</p>
+    <p class="entry-desc">For tensor decomposition the authors design a new loss: penalise overlap between the guessed vectors. They prove it is strict saddle and that <em>every</em> local minimum is a correct decomposition. Its stochastic gradient costs \(O(d^3)\) per sample instead of touching all \(d^4\) tensor entries. In simulations with \(d=10\) the new loss always converged within 10,000 steps, while the obvious "reconstruction error" loss often stalled.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Spectrum of the Hessian</b></p>
+
+  <p>The goal is to minimise \(f(w)=\mathbb E_x[\phi(w,x)]\) over \(w\in\mathbb R^d\), where \(\phi(w,x)\) is the loss on one data point \(x\). One step of the algorithm is</p>
+  $$w_{t+1}=w_t-\eta\big(\nabla f(w_t)+\xi_t\big),\qquad \mathbb E\,\xi_t=0,\quad \mathbb E\,\xi_t\xi_t^{\top}\succeq \tfrac1d I .$$
+  <p>Here \(\xi_t\) is all the noise: the one-sample gradient minus the true gradient, plus a vector drawn uniformly from the unit sphere. The sphere noise guarantees that the noise covariance \(\mathbb E\,\xi\xi^\top\) is positive definite, so every direction gets kicked. For the analysis take it to be isotropic, \(\sigma^2 I\).</p>
+
+  <h3 class="sub">The object: the Hessian at a flat point</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(H=\nabla^2 f(w)\in\mathbb R^{d\times d}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">symmetric</span></div>
+    <p class="entry-desc">The matrix of second derivatives. Being symmetric, it has the spectral decomposition \(H=\sum_i\lambda_i v_iv_i^\top\) with real \(\lambda_i\) and orthonormal \(v_i\). At a stationary point (\(\nabla f=0\)) the second-order Taylor term \(\tfrac12\Delta^\top H\Delta\) decides everything visible locally: \(H\succ0\) means a local minimum, any \(\lambda_i&lt;0\) means a saddle or maximum, and \(H\succeq0\) with a zero eigenvalue is undecided.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: why the zero-eigenvalue case is excluded</span>
+    <p>\(f_1(x,y)=x^2+y^4\) and \(f_2(x,y)=x^2-y^4\) both have \(\nabla f=0\) and \(H=\begin{pmatrix}2&amp;0\\0&amp;0\end{pmatrix}\) at the origin. The first is a minimum, the second a saddle whose downhill direction is invisible to second order. Along \(y\), gradient descent on \(f_2\) moves with speed \(4y^3\), so from \(y=10^{-3}\) it creeps. A first-order method can't be guaranteed to escape this kind of point quickly, so the definition rules it out.</p>
+  </div>
+
+  <p>The paper's quantitative version, <em>\((\alpha,\gamma,\epsilon,\delta)\)-strict saddle</em>: at every \(w\), at least one of the following holds.</p>
+  $$\text{(1) } \|\nabla f(w)\|\ge\epsilon,\qquad \text{(2) } \lambda_{\min}\!\big(\nabla^2 f(w)\big)\le-\gamma,\qquad \text{(3) } \|w-w^\star\|\le\delta \text{ for a local min } w^\star,\ \text{with } \nabla^2 f\succeq\alpha I \text{ within } 2\delta .$$
+  <p>Each case has its lemma. In (1) one step lowers \(f\) in expectation by \(\Omega(\eta^2)\) (standard smoothness argument). In (3) the iterate stays trapped near \(w^\star\) with high probability (a supermartingale built from \(\|w_t-w^\star\|^2\), plus Azuma's inequality). Case (2) is the new part.</p>
+
+  <h3 class="sub">Why noise finds the downhill eigenvector</h3>
+
+  <p>Near a point \(w_0\) in case (2), replace \(f\) by its quadratic model \(\tilde f(w)=f(w_0)+\nabla f(w_0)^\top(w-w_0)+\tfrac12(w-w_0)^\top H(w-w_0)\), with \(H=\nabla^2f(w_0)\). SGD on a quadratic is a linear recursion that unrolls exactly:</p>
+  $$\tilde w_t-w_0=-\eta\sum_{\tau=0}^{t-1}(I-\eta H)^{\tau}\,\nabla f(w_0)\;-\;\eta\sum_{\tau=0}^{t-1}(I-\eta H)^{t-\tau-1}\,\xi_\tau .$$
+  <p>The propagator \(I-\eta H\) has the same eigenvectors as \(H\), with eigenvalues \(1-\eta\lambda_i\). Along a positive-curvature direction it contracts, so the injected noise reaches a bounded equilibrium. Along the negative direction \(\lambda_{\min}=-\gamma_0\) it is \(1+\eta\gamma_0&gt;1\), so noise piles up geometrically. In the eigenbasis, coordinate \(i\) has variance \(\eta^2\sigma^2\sum_{\tau&lt;t}(1-\eta\lambda_i)^{2\tau}\), and the expected change of the model is half the curvature-weighted sum of these variances (the gradient term only helps):</p>
+  $$\mathbb E\,\tilde f(\tilde w_T)-f(w_0)\;\le\;\frac{\eta^2\sigma^2}{2}\sum_{i=1}^{d}\lambda_i\sum_{\tau=0}^{T-1}(1-\eta\lambda_i)^{2\tau}.$$
+  <p>Each positive term is at most \(\lambda_i/(1-(1-\eta\lambda_i)^2)\le 1/\eta\), so the \(d-1\) good directions together cost at most \((d-1)/\eta\). The negative term grows without bound. Choose \(T\) so that \(\sum_{\tau&lt;T}(1+\eta\gamma_0)^{2\tau}\ge d/(\eta\gamma_0)\), and the total is at most \(-\eta\sigma^2/2\). Because the sum is geometric, this needs only \(T=O\!\big(\log d/(\eta\gamma_0)\big)\) steps.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: d = 2, one good and one bad direction</span>
+    <p>\(H=\operatorname{diag}(1,-1)\), \(\eta=0.1\). Propagator eigenvalues: \(0.9\) and \(1.1\). Requirement: \(\sum_{\tau&lt;T}1.21^{\tau}\ge d/(\eta\gamma_0)=20\), i.e. \(1.21^T\ge5.2\), so \(T=9\).</p>
+    <p>After 9 steps the good direction contributes \(1\cdot\sum_{\tau&lt;9}0.81^\tau=(1-0.81^9)/0.19\approx4.47\). The bad one contributes \(-1\cdot\sum_{\tau&lt;9}1.21^\tau=-(1.21^9-1)/0.21\approx-21.7\). Net: \(\tfrac{0.01\sigma^2}{2}(4.47-21.7)\approx-0.086\,\sigma^2\), below the promised \(-\eta\sigma^2/2=-0.05\,\sigma^2\). The noise "wasted" on the good direction is capped; the noise on the bad one compounds.</p>
+  </div>
+
+  <p>The rest of the proof shows the real iterates follow the model. With a \(\rho\)-Lipschitz Hessian, \(\|\nabla^2f(w)-H\|\le\rho\|w-w_0\|\). A coupling plus martingale bounds keep \(\|w_t-\tilde w_t\|=\tilde O(\eta\log^2\tfrac1\eta)\) while \(\|\tilde w_t-w_0\|=\tilde O(\sqrt\eta\log\tfrac1\eta)\), so \(f\) itself drops by \(\Omega(\eta)\) per escape. Since \(|f|\le B\), the function can't keep dropping: a potential argument caps the time spent outside the basins at \(\tilde O(1/\eta^2)\) steps.</p>
+
+  <h3 class="sub">With constraints: the Hessian on the tangent space</h3>
+
+  <p>Tensor decomposition asks for unit vectors, so the problem is \(\min f(w)\) subject to \(c_i(w)=0\), and every step is followed by projection back onto the feasible set. Stack the constraint gradients as columns of \(C(w)=(\nabla c_1,\dots,\nabla c_m)\). The Lagrange multipliers are the least-squares fit \(\lambda^*(w)=C^\dagger\nabla f=(C^\top C)^{-1}C^\top\nabla f\), where \(C^\dagger\) is the pseudo-inverse. The gradient and Hessian are replaced by</p>
+  $$\chi(w)=\nabla f-\sum_i\lambda_i^*\nabla c_i=P_{\mathcal T}\nabla f,\qquad \mathfrak M(w)=\nabla^2 f-\sum_i\lambda_i^*\nabla^2 c_i ,$$
+  <p>where \(P_{\mathcal T}\) is the orthogonal projector onto the tangent space \(\mathcal T(w)=\{v: C^\top v=0\}\). The strict-saddle conditions now quantify only over unit \(v\in\mathcal T\): \(v^\top\mathfrak M v\le-\gamma\) for a saddle, \(\ge\alpha\) near a minimum. A lower bound \(\sigma_{\min}(C)\ge\alpha_c\) keeps \(C^\dagger\) bounded and the manifold's curvature at most \(1/R\) with \(1/R^2=\sum\beta_i^2/\alpha_c^2\). Then projection differs from a pure tangent step by only \(O(\eta^2)\).</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: the warm-up, max of \(\|x\|_4^4\) on the sphere</span>
+    <p>Finding one component is \(\min -\sum_i x_i^4\) subject to \(\|x\|^2=1\). Here \(\lambda^*=-2\|x\|_4^4\), so \(\mathfrak M(x)=-12\operatorname{diag}(x_i^2)+4\|x\|_4^4\,I\). Take \(d=3\).</p>
+    <p>At \(x=e_1\): \(\mathfrak M=\operatorname{diag}(-8,4,4)\). The \(-8\) sits on \(e_1\), which is <em>normal</em> to the sphere and doesn't count. On \(\mathcal T=\operatorname{span}\{e_2,e_3\}\), \(\mathfrak M\) restricts to \(4I\succ0\): a local minimum.</p>
+    <p>At \(x=(1,1,0)/\sqrt2\): \(\|x\|_4^4=\tfrac12\), \(\mathfrak M=\operatorname{diag}(-4,-4,2)\). The tangent space is spanned by \((1,-1,0)/\sqrt2\) and \(e_3\), giving quadratic-form values \(-4\) and \(2\): a strict saddle. In general, a point spread evenly over \(p\ge2\) coordinates has tangent curvature \(-8/p\le-8/d\), which is where the paper's \(\gamma=7/d\) comes from.</p>
+  </div>
+
+  <h3 class="sub">The tensor and the new objective</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(T=\sum_{i=1}^d a_i^{\otimes4}\in\mathbb R^{d\times d\times d\times d}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">orthogonal, 4th order</span></div>
+    <p class="entry-desc">The \(a_i\) are orthonormal, and \((a^{\otimes4})_{jklm}=a_ja_ka_la_m\). The goal is to recover the \(a_i\), which are unique up to order and sign. \(T\) acts as a multilinear form, \(T(u,u,v,v)=\sum_i(u^\top a_i)^2(v^\top a_i)^2\), and contracting two slots gives a matrix:</p>
+    $$T(I,I,u,u)=\sum_i(u^\top a_i)^2\,a_ia_i^\top\ \succeq0,$$
+    <p class="entry-desc">a PSD matrix whose eigenvectors are exactly the hidden components, with eigenvalues \((u^\top a_i)^2\). The \(a_i\) are invisible in any single slice of \(T\) only because of the order and sign ambiguity.</p>
+  </div>
+
+  <p>The paper's objective penalises overlap between \(d\) guessed unit vectors \(u_1,\dots,u_d\):</p>
+  $$\min_{\|u_i\|=1}\ \sum_{i\ne j}T(u_i,u_i,u_j,u_j)\;=\;\sum_{i\ne j}\sum_{k}z_i(k)^2\,z_j(k)^2 ,$$
+  <p>where \(z_i(k)=a_k^\top u_i\) are the coordinates of \(u_i\) in the hidden basis. Every term is nonnegative, and the sum is 0 iff the \(z_i\) have pairwise disjoint supports. That forces \(d\) unit vectors in \(d\) coordinates to be \(\pm e_{\pi(i)}\). So the global minima are exactly the signed permutations of the \(a_i\): \(2^d\cdot d!\) of them. The theorem: the objective is strict saddle with \(\alpha=1\) and \(\gamma,\epsilon,\delta=1/\mathrm{poly}(d)\), and every local minimum is one of these global ones. The proof finds an explicit 2- or 4-coordinate tangent direction of negative curvature whenever two \(u\)'s share a large coordinate.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: d = 2, the whole landscape in closed form</span>
+    <p>Write \(u_1=(\cos\theta_1,\sin\theta_1)\) and \(u_2=(\cos\theta_2,\sin\theta_2)\) in the hidden basis. The objective is \(2(\cos^2\theta_1\cos^2\theta_2+\sin^2\theta_1\sin^2\theta_2)\), which simplifies to</p>
+    $$g(\theta_1,\theta_2)=1+\cos2\theta_1\cos2\theta_2 .$$
+    <p>Minima (\(g=0\)): \((\theta_1,\theta_2)=(0,\tfrac\pi2)\) and its images, i.e. \(u_1=\pm a_1,u_2=\pm a_2\) or swapped, with Hessian \(4I\). Maxima (\(g=2\)): \(u_1=\pm u_2=\pm a_k\), Hessian \(-4I\). Saddles (\(g=1\)): \(\theta_1,\theta_2\in\{\tfrac\pi4,\tfrac{3\pi}4\}\), e.g. \(u_1=u_2=(1,1)/\sqrt2\), where</p>
+    $$\nabla^2g=\begin{pmatrix}0&amp;4\\4&amp;0\end{pmatrix},\qquad\lambda=\pm4 .$$
+    <p>The downhill eigenvector \((1,-1)/\sqrt2\) means "rotate \(u_1\) and \(u_2\) in opposite directions", which breaks the tie between them. The line \(\theta_1=\theta_2\) (i.e. \(u_1=u_2\)) is invariant under gradient descent, and along it the saddle is the minimum. Noiseless descent started there converges to the saddle. You can watch this happen below.</p>
+  </div>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Get Off the Saddle</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive 1<b>Escape time vs curvature</b></p>
+
+  <p>The landscape is \(f(x,y)=\tfrac12x^2+\tfrac14y^4-\tfrac\gamma2y^2\), drawn as contour lines with the region \(f&lt;0\) hatched. Its Hessian at the origin is \(\operatorname{diag}(1,-\gamma)\): a strict saddle (×) between two minima at \((0,\pm\sqrt\gamma)\) (dots). Both walkers start at \((1.3,0)\), on the line that flows straight into the saddle. The dashed walker is plain gradient descent. The solid one adds a random kick of size \(\sigma\) in a uniformly random direction each step, with \(\eta=0.05\).</p>
+  <p><strong>Try:</strong> press Run a few times, then lower \(\gamma\), and finally set \(\sigma=0\). <strong>Notice:</strong> the dashed walker parks on the saddle forever because \(y\) stays exactly 0. The noisy one lingers, then leaves. Its escape step scales roughly with \(1/(\eta\gamma)\): halve the curvature and it waits about twice as long. With \(\sigma=0\) the two walkers coincide.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="gam">\(\gamma\) = <output id="gamv" for="gam">0.50</output></label>
+      <input id="gam" type="range" min="0.1" max="1" value="0.5" step="0.05">
+    </div>
+    <div class="dial">
+      <label for="sig">\(\sigma\) = <output id="sigv" for="sig">0.30</output></label>
+      <input id="sig" type="range" min="0" max="1" value="0.3" step="0.05">
+    </div>
+    <div class="row"><button class="btn" id="run1" type="button">Run again</button></div>
+    <figure><canvas id="cSad" width="480" height="480"></canvas>
+      <figcaption>dashed: plain gradient descent &middot; solid: with noise</figcaption></figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">Hessian at saddle</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="l1H">diag(1, −0.50)</span></div>
+      <div class="entry"><span class="entry-name">time scale 1/(ηγ)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="l1T">40</span></div>
+      <div class="entry"><span class="entry-name">plain GD after 1000 steps</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="l1P">–</span></div>
+      <div class="entry"><span class="entry-name">noisy GD left the saddle at step</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="l1E">–</span></div>
+    </div>
+  </div>
+
+  <p class="regime">Interactive 2<b>The d = 2 tensor landscape</b></p>
+  <p>This is the paper's objective for \(d=2\), \(g=1+\cos2\theta_1\cos2\theta_2\), over the angles of the two guessed unit vectors. Horizontal is \(\theta_1\), vertical is \(\theta_2\), each running over one half-turn (a sign flip of \(u_i\) is a shift by \(\pi\), so this square is the whole landscape). Dots mark correct decompositions (\(g=0\)), open circles the collapsed answers \(u_1=\pm u_2\) (\(g=2\)), and × the saddles (\(g=1\)). Hatching marks \(g&gt;1\). The dashed diagonal is \(u_1=u_2\).</p>
+  <p><strong>Try:</strong> with noise off, press "Start with u₁ = u₂". Then tick noise and run again. Tap anywhere to start elsewhere. <strong>Notice:</strong> without noise the walker slides along the diagonal into the saddle and stops, with \(u_1=u_2=(1,1)/\sqrt2\). With noise it leaves along the eigenvector \((1,-1)\) and lands on a dot, every time, because every local minimum here is a correct answer.</p>
+
+  <div class="bench">
+    <div class="row">
+      <label class="check"><input type="checkbox" id="nz"> add noise</label>
+      <button class="btn" id="diag" type="button">Start with u₁ = u₂</button>
+      <button class="btn" id="run2" type="button">Run again</button>
+    </div>
+    <figure><canvas id="cTen" width="480" height="480"></canvas>
+      <figcaption>tap to choose a starting pair \((u_1,u_2)\)</figcaption></figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">final \(u_1\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="l2a">–</span></div>
+      <div class="entry"><span class="entry-name">final \(u_2\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="l2b">–</span></div>
+      <div class="entry"><span class="entry-name">objective g</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="l2g">–</span></div>
+      <div class="entry"><span class="entry-name">verdict</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="l2v">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>Beyond the theorem</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Discrete symmetry makes saddles; continuous doesn't have to</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(S_d\) vs \(GL(r)\)</span></div>
+    <p class="entry-desc">The tensor problem's symmetries are the finite group of signed permutations, so its \(2^d d!\) minima are isolated points. Any path between two of them must climb over something, and the symmetric "average" points (like \(u_1=u_2\)) become saddles. In matrix factorisation \(Y=AX=(AR)(R^{-1}X)\) the symmetry is the continuous group of invertible \(R\). Equivalent solutions form one connected manifold, and there need not be any saddle between them. The paper points this out to explain why its setting is the harder one.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Dimension enters only logarithmically</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(T=O(\log d/\eta\gamma)\)</span></div>
+    <p class="entry-desc">Isotropic noise spreads its energy over all \(d\) eigendirections, so only a \(1/d\) share lands on the downhill one. Geometric growth at rate \(1+\eta\gamma\) makes up for that in \(\log d\) extra doublings. In the worked example above, all the waste from the good directions is bounded by \((d-1)/\eta\), while the bad direction's gain is exponential in \(T\).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A gradient for a \(d^4\) tensor in \(O(d^3)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">ICA</span></div>
+    <p class="entry-desc">In the independent component analysis example, hidden signs \(x\in\{\pm1\}^d\) are mixed by an unknown orthogonal \(A\), and only \(y=Ax\) is observed. The paper shows \(\mathbb E\big[\tfrac12(Z-y^{\otimes4})\big]=\sum_ia_i^{\otimes4}\), where \(Z\) has entries 3 at \((i,i,i,i)\) and 1 at each pairing \((i,i,j,j)\). That \(Z\) is exactly the fourth-moment tensor of a standard Gaussian (Isserlis' theorem). So \(T\) measures how far the data's fourth moments sit from Gaussian, which is why ICA needs non-Gaussian sources. The per-sample gradient only needs inner products: \(\nabla_{u_i}\phi=\sum_{j\ne i}\big(\langle u_j,u_j\rangle u_i+2\langle u_i,u_j\rangle u_j-\langle u_j,y\rangle^2\langle u_i,y\rangle y\big)\).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The obvious loss is the worse one</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">d = 10</span></div>
+    <p class="entry-desc">Minimising the reconstruction error \(\|T-\sum_iu_i^{\otimes4}\|_F^2\) often plateaued for thousands of steps in the experiments. The authors attribute this to saddles <em>without</em> a significant negative eigenvalue: exactly the degenerate case their definition excludes. The overlap loss always reached zero error within 10,000 steps.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>If every bad flat point's Hessian has an eigenvalue below \(-\gamma\), then noise in every direction makes gradient descent find that eigenvector on its own, because \(I-\eta H\) amplifies it by \(1+\eta\gamma\) per step. So SGD escapes each saddle in about \(\log d/(\eta\gamma)\) steps and reaches a local minimum in polynomial time.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56V30Q46 4 92 22Q130 38 160 36Q190 38 228 22Q274 4 320 30V56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>Escaping From Saddle Points: Online Stochastic Gradient for Tensor Decomposition</strong>, by Rong Ge, Furong Huang, Chi Jin and Yang Yuan, 2015 (Conference on Learning Theory).
+  <a href="https://arxiv.org/abs/1503.02101">arxiv.org/abs/1503.02101</a></p>
+  <p class="signoff">Written from the full text (arXiv v1), including the appendix proofs. The worked numbers and both interactives are my own small examples, not figures from the paper.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function hatch(ctx) {
+    var t = document.createElement("canvas"); t.width = t.height = 7;
+    var h = t.getContext("2d");
+    h.strokeStyle = INK; h.lineWidth = 1;
+    h.beginPath();
+    h.moveTo(0, 7); h.lineTo(7, 0);
+    h.moveTo(-1, 1); h.lineTo(1, -1);
+    h.moveTo(6, 8); h.lineTo(8, 6);
+    h.stroke();
+    return ctx.createPattern(t, "repeat");
+  }
+
+  // Grid sampler + marching squares; fills cells where shade(v) is true.
+  function landscape(ctx, F, x0, x1, y0, y1, N, levels, toPx, shade, pat) {
+    var xs = [], ys = [], V = [], i, j, k;
+    for (i = 0; i <= N; i++) { xs.push(x0 + (x1 - x0) * i / N); ys.push(y0 + (y1 - y0) * i / N); }
+    for (j = 0; j <= N; j++) { V.push([]); for (i = 0; i <= N; i++) V[j].push(F(xs[i], ys[j])); }
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = pat;
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      var m = (V[j][i] + V[j][i + 1] + V[j + 1][i] + V[j + 1][i + 1]) / 4;
+      if (shade(m)) {
+        var p = toPx(xs[i], ys[j + 1]), q = toPx(xs[i + 1], ys[j]);
+        ctx.fillRect(p[0], p[1], q[0] - p[0] + 0.6, q[1] - p[1] + 0.6);
+      }
+    }
+    ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1;
+    ctx.beginPath();
+    var pts, L;
+    function edge(va, vb, xa, ya, xb, yb) {
+      if ((va < L) !== (vb < L)) { var s = (L - va) / (vb - va); pts.push([xa + s * (xb - xa), ya + s * (yb - ya)]); }
+    }
+    for (k = 0; k < levels.length; k++) {
+      L = levels[k];
+      for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+        pts = [];
+        var a = V[j][i], b = V[j][i + 1], c = V[j + 1][i + 1], d = V[j + 1][i];
+        edge(a, b, xs[i], ys[j], xs[i + 1], ys[j]);
+        edge(b, c, xs[i + 1], ys[j], xs[i + 1], ys[j + 1]);
+        edge(c, d, xs[i + 1], ys[j + 1], xs[i], ys[j + 1]);
+        edge(d, a, xs[i], ys[j + 1], xs[i], ys[j]);
+        for (var n = 0; n + 1 < pts.length; n += 2) {
+          var P = toPx(pts[n][0], pts[n][1]), Q = toPx(pts[n + 1][0], pts[n + 1][1]);
+          ctx.moveTo(P[0], P[1]); ctx.lineTo(Q[0], Q[1]);
+        }
+      }
+    }
+    ctx.stroke();
+  }
+
+  function cross(ctx, p, r) {
+    ctx.beginPath();
+    ctx.moveTo(p[0] - r, p[1] - r); ctx.lineTo(p[0] + r, p[1] + r);
+    ctx.moveTo(p[0] - r, p[1] + r); ctx.lineTo(p[0] + r, p[1] - r);
+    ctx.stroke();
+  }
+  function dot(ctx, p, r, filled) {
+    ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 2 * Math.PI);
+    if (filled) { ctx.fillStyle = INK; ctx.fill(); }
+    else { ctx.fillStyle = PAPER; ctx.fill(); ctx.stroke(); }
+  }
+
+  /* ---------------- Interactive 1: saddle escape ---------------- */
+  var c1 = document.getElementById("cSad"), x1 = c1.getContext("2d"), W1 = c1.width;
+  var pat1 = hatch(x1);
+  var gS = document.getElementById("gam"), sS = document.getElementById("sig");
+  var R = 1.5, ETA = 0.05, STEPS = 1000;
+  function P1(x, y) { return [(x + R) / (2 * R) * W1, (R - y) / (2 * R) * W1]; }
+  var plain = [], noisy = [], esc = -1, frame = 0, raf1 = null, bg1 = null;
+
+  function f1(x, y, g) { return 0.5 * x * x + 0.25 * y * y * y * y - 0.5 * g * y * y; }
+
+  function sim1() {
+    var g = +gS.value, s = +sS.value;
+    var p = [1.3, 0], n = [1.3, 0];
+    plain = [p]; noisy = [n]; esc = -1;
+    for (var t = 0; t < STEPS; t++) {
+      p = [p[0] - ETA * p[0], p[1] - ETA * (p[1] * p[1] * p[1] - g * p[1])];
+      var th = Math.random() * 2 * Math.PI;
+      n = [n[0] - ETA * (n[0] + s * Math.cos(th)),
+           n[1] - ETA * (n[1] * n[1] * n[1] - g * n[1] + s * Math.sin(th))];
+      plain.push(p); noisy.push(n);
+      if (esc < 0 && Math.abs(n[1]) >= Math.sqrt(g) / 2) esc = t + 1;
+    }
+  }
+
+  function background1() {
+    var g = +gS.value;
+    x1.fillStyle = PAPER; x1.fillRect(0, 0, W1, W1);
+    landscape(x1, function (x, y) { return f1(x, y, g); }, -R, R, -R, R, 90,
+      [-0.2, -0.12, -0.06, -0.02, 0.02, 0.1, 0.25, 0.45, 0.7, 1.0],
+      P1, function (v) { return v < 0; }, pat1);
+    x1.lineWidth = 2; x1.strokeStyle = INK;
+    cross(x1, P1(0, 0), 7);
+    dot(x1, P1(0, Math.sqrt(g)), 6, true);
+    dot(x1, P1(0, -Math.sqrt(g)), 6, true);
+    bg1 = x1.getImageData(0, 0, W1, W1);
+  }
+
+  function path(ctx, pts, upto, toPx, dashed, wrapGap) {
+    ctx.save();
+    ctx.strokeStyle = INK; ctx.lineWidth = dashed ? 2 : 1.6;
+    if (dashed) ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    var first = toPx(pts[0][0], pts[0][1]);
+    ctx.moveTo(first[0], first[1]);
+    for (var i = 1; i <= upto && i < pts.length; i++) {
+      var q = toPx(pts[i][0], pts[i][1]);
+      if (wrapGap && (Math.abs(pts[i][0] - pts[i - 1][0]) > wrapGap || Math.abs(pts[i][1] - pts[i - 1][1]) > wrapGap)) ctx.moveTo(q[0], q[1]);
+      else ctx.lineTo(q[0], q[1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw1() {
+    x1.putImageData(bg1, 0, 0);
+    path(x1, plain, frame, P1, true);
+    path(x1, noisy, frame, P1, false);
+    var k = Math.min(frame, STEPS);
+    x1.lineWidth = 1.5; x1.strokeStyle = INK;
+    dot(x1, P1(plain[k][0], plain[k][1]), 6, false);
+    dot(x1, P1(noisy[k][0], noisy[k][1]), 4.5, true);
+  }
+
+  function ledger1() {
+    var g = +gS.value, s = +sS.value;
+    document.getElementById("gamv").textContent = g.toFixed(2);
+    document.getElementById("sigv").textContent = s.toFixed(2);
+    document.getElementById("l1H").textContent = "diag(1, \u2212" + g.toFixed(2) + ")";
+    document.getElementById("l1T").textContent = Math.round(1 / (ETA * g)) + " steps";
+    var last = plain[STEPS];
+    document.getElementById("l1P").textContent = "(" + last[0].toExponential(1) + ", " + last[1].toFixed(2) + "), stuck";
+    document.getElementById("l1E").textContent = esc > 0 ? String(esc) : "not within 1000";
+  }
+
+  function run1() {
+    if (raf1) cancelAnimationFrame(raf1);
+    sim1(); background1(); ledger1();
+    if (reduce) { frame = STEPS; draw1(); return; }
+    frame = 0;
+    (function tick() {
+      frame = Math.min(STEPS, frame + 8);
+      draw1();
+      if (frame < STEPS) raf1 = requestAnimationFrame(tick);
+    })();
+  }
+  gS.addEventListener("input", run1);
+  sS.addEventListener("input", run1);
+  document.getElementById("run1").addEventListener("click", run1);
+
+  /* ---------------- Interactive 2: d = 2 tensor landscape ---------------- */
+  var c2 = document.getElementById("cTen"), x2 = c2.getContext("2d"), W2 = c2.width;
+  var pat2 = hatch(x2);
+  var PI = Math.PI, LO = -PI / 8, HI = LO + PI, STEPS2 = 500, ETA2 = 0.05, SIG2 = 0.6;
+  function P2(a, b) { return [(a - LO) / PI * W2, (HI - b) / PI * W2]; }
+  function g2(a, b) { return 1 + Math.cos(2 * a) * Math.cos(2 * b); }
+  function wrap(v) { v = (v - LO) % PI; if (v < 0) v += PI; return v + LO; }
+  var start = [0.35, 0.35], tp = [], frame2 = 0, raf2 = null, bg2 = null;
+  var nz = document.getElementById("nz");
+
+  function background2() {
+    x2.fillStyle = PAPER; x2.fillRect(0, 0, W2, W2);
+    landscape(x2, g2, LO, HI, LO, HI, 96, [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75],
+      P2, function (v) { return v > 1; }, pat2);
+    // diagonal u1 = u2
+    x2.save(); x2.setLineDash([4, 6]); x2.lineWidth = 1.2; x2.strokeStyle = INK;
+    var d0 = P2(LO, LO), d1 = P2(HI, HI);
+    x2.beginPath(); x2.moveTo(d0[0], d0[1]); x2.lineTo(d1[0], d1[1]); x2.stroke(); x2.restore();
+    x2.lineWidth = 2; x2.strokeStyle = INK;
+    dot(x2, P2(0, PI / 2), 6, true); dot(x2, P2(PI / 2, 0), 6, true);
+    dot(x2, P2(0, 0), 6, false); dot(x2, P2(PI / 2, PI / 2), 6, false);
+    [PI / 4, 3 * PI / 4].forEach(function (a) {
+      [PI / 4, 3 * PI / 4].forEach(function (b) { cross(x2, P2(a, b), 6); });
+    });
+    bg2 = x2.getImageData(0, 0, W2, W2);
+  }
+
+  function sim2() {
+    var a = start[0], b = start[1], noise = nz.checked;
+    tp = [[a, b]];
+    for (var t = 0; t < STEPS2; t++) {
+      var ga = -2 * Math.sin(2 * a) * Math.cos(2 * b);
+      var gb = -2 * Math.cos(2 * a) * Math.sin(2 * b);
+      var th = Math.random() * 2 * Math.PI, s = noise ? SIG2 : 0;
+      a = wrap(a - ETA2 * (ga + s * Math.cos(th)));
+      b = wrap(b - ETA2 * (gb + s * Math.sin(th)));
+      tp.push([a, b]);
+    }
+  }
+
+  function vec(t) {
+    var c = Math.cos(t), s = Math.sin(t);
+    if (c < 0 || (Math.abs(c) < 1e-9 && s < 0)) { c = -c; s = -s; } // pick a sign representative
+    return "\u00b1(" + c.toFixed(2) + ", " + s.toFixed(2) + ")";
+  }
+
+  function ledger2() {
+    var e = tp[STEPS2], g = g2(e[0], e[1]);
+    document.getElementById("l2a").textContent = vec(e[0]);
+    document.getElementById("l2b").textContent = vec(e[1]);
+    document.getElementById("l2g").textContent = g.toFixed(3);
+    var v;
+    if (g < 0.02) v = "correct decomposition";
+    else if (Math.abs(g - 1) < 0.02 && Math.abs(Math.cos(2 * e[0])) < 0.05) v = "stuck at a saddle";
+    else v = "still moving";
+    document.getElementById("l2v").textContent = v;
+  }
+
+  function draw2() {
+    x2.putImageData(bg2, 0, 0);
+    path(x2, tp, frame2, P2, false, PI / 2);
+    var k = Math.min(frame2, STEPS2);
+    x2.lineWidth = 1.5; x2.strokeStyle = INK;
+    dot(x2, P2(tp[0][0], tp[0][1]), 4, false);
+    dot(x2, P2(tp[k][0], tp[k][1]), 5, true);
+  }
+
+  function run2() {
+    if (raf2) cancelAnimationFrame(raf2);
+    sim2(); ledger2();
+    if (reduce) { frame2 = STEPS2; draw2(); return; }
+    frame2 = 0;
+    (function tick() {
+      frame2 = Math.min(STEPS2, frame2 + 4);
+      draw2();
+      if (frame2 < STEPS2) raf2 = requestAnimationFrame(tick);
+    })();
+  }
+
+  c2.addEventListener("click", function (ev) {
+    var r = c2.getBoundingClientRect();
+    var a = LO + (ev.clientX - r.left) / r.width * PI;
+    var b = HI - (ev.clientY - r.top) / r.height * PI;
+    start = [a, b];
+    run2();
+  });
+  document.getElementById("diag").addEventListener("click", function () { start = [0.35, 0.35]; run2(); });
+  document.getElementById("run2").addEventListener("click", run2);
+  nz.addEventListener("change", run2);
+
+  background2();
+  run1();
+  run2();
+})();
+</script>
+</body>
+</html>
