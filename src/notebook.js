@@ -210,6 +210,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-11-30-escaping-from-saddle-points-online-stochastic-grad.html",
         date: "2026-11-30",
     },
+    {
+        title: "Large-batch training and sharp minima",
+        blurb: "Shows that neural networks trained on large chunks of data per step settle into narrow, steep valleys of their error landscape and so do worse on new data, while training on small, noisy chunks shakes them out into wide, flat valleys that hold up better.",
+        tags: ["paper of the day", "optimization"],
+        file: "learning/paper-2026-12-02-on-large-batch-training-for-deep-learning-generali.html",
+        date: "2026-12-02",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Large-Batch Training and Sharp Minima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.6rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial output{display:inline-block;min-width:2.6em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench canvas.sq{aspect-ratio:1 / 1;max-width:360px;margin:0 auto}
+.bench canvas.land{aspect-ratio:2 / 1}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.btn{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  font-size:.8rem;
+  background:var(--paper);
+  color:var(--ink);
+  border:1.5px solid var(--ink);
+  padding:.35em 1em .3em;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.btn:hover{background:var(--paper-inset)}
+.btn:focus-visible{outline:1px dotted var(--ink);outline-offset:3px}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  body{padding:16px 0}
+  .sheet{border-left:none;border-right:none;padding-left:16px;padding-right:16px}
+  .m{width:32px}
+  .callout{padding:1rem}
+  .dial{gap:.6rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a wide valley and a narrow notch (silhouette) -->
+    <svg class="strip" viewBox="0 0 420 60" fill="currentColor" aria-hidden="true">
+      <path d="M0 8 C40 8 80 52 130 52 C180 52 220 10 270 10 L292 54 L306 54 L322 8 C360 6 400 6 420 6 V60 H0 Z"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; ICLR 2017</p>
+      <h1>Sharp Minima</h1>
+    </div>
+    <p class="tagline">On Large-Batch Training for Deep Learning: Generalization Gap and Sharp Minima</p>
+    <p class="tagline-hand">Nitish Shirish Keskar, Dheevatsa Mudigere, Jorge Nocedal et al. &middot; 2016 &middot; ~3,700 citations &middot;
+    <a href="https://arxiv.org/abs/1609.04836">arXiv:1609.04836</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>Neural networks trained on big chunks of data per step end up worse on new data than ones trained on small chunks, even though both fit the training data equally well. This paper gives evidence that the big-chunk runs settle in narrow, steep valleys of the loss, where the loss's second-derivative matrix has large eigenvalues. Small-chunk runs settle in wide, flat ones.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: noise, valleys and boxes</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">up to 5% worse</span></div>
+    <p class="entry-desc">A network is trained by repeatedly nudging its weights downhill on the <em>loss</em>, a number measuring how wrong its predictions are on the training examples. Each nudge uses the slope computed on a random handful of examples, a <em>batch</em>, usually 32 to 512 of them. This is stochastic gradient descent (SGD).</p>
+    <p class="entry-desc">Bigger batches would split across many processors and finish training sooner. But practitioners had long seen that networks trained with big batches <em>generalize</em> worse: they score lower on test examples they never trained on. In the paper's six networks, batches of 10% of the training set reach the same ~99% training accuracy as batches of 256, yet test accuracy drops by up to 5 points (63.1% → 57.8% on a 100-class image task).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">sharp vs flat</span></div>
+    <p class="entry-desc">It isn't ordinary overfitting: test accuracy never peaks and then falls, so stopping early doesn't help. Instead the two methods end at different kinds of minimum. Picture the loss as a landscape over the weights. A <em>flat</em> minimum sits in a wide valley. A <em>sharp</em> minimum sits in a narrow ravine, where the loss climbs steeply in some directions. Mathematically, the matrix of second derivatives of the loss there (the <em>Hessian</em>) has large eigenvalues.</p>
+    <p class="entry-desc">The loss on test data is roughly the training loss slightly shifted. A shifted wide valley still has a low floor where you stand. A shifted ravine puts you up on its wall. The explanation offered: small batches give noisy slopes, and that noise kicks training out of narrow ravines. Large batches average the noise away and settle into whichever ravine is nearest.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">10–100× sharper</span></div>
+    <p class="entry-desc">A sharpness score (the worst loss increase within a tiny box around the solution) is 1–2 orders of magnitude higher for large-batch solutions: 925 vs 8.7 on one image network, 205 vs 1.2 on a handwritten-digit network. Small-batch runs end 3–10 times farther from their starting point.</p>
+    <p class="entry-desc">Data augmentation and other fixes narrow the accuracy gap but leave the minima sharp. What works is warm-starting: run small batches for a while, then switch to large ones, which then settle into the flat valley the small batches found.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>The Hessian's top eigenvalues</b></p>
+
+  <p>The paper is experimental: there's no theorem. But every claim in it is about one symmetric matrix and the top of its spectrum, plus one positive semidefinite matrix that sets the noise.</p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(x\in\mathbb R^n\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">the weights</span></div>
+    <p class="entry-desc">In this paper, \(x\) is <em>every weight of the network</em> flattened into one vector, not an input. For the smallest network (handwritten digits: 784 pixels in, five layers of 512, 10 classes out), \(n\approx 1.5\) million.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(f(x)=\frac1M\sum_{i=1}^M f_i(x)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">training loss</span></div>
+    <p class="entry-desc">\(M\) is the number of training examples. \(f_i(x)\) is the cross-entropy on example \(i\): minus the log of the probability the network gives the correct class.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(x_{k+1}=x_k-\alpha_k\, g_{B_k}(x_k)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">one step</span></div>
+    <p class="entry-desc">\(B_k\) is a random batch of \(b=|B_k|\) example indices, \(g_{B}(x)=\frac1b\sum_{i\in B}\nabla f_i(x)\) the batch-averaged gradient, and \(\alpha_k\) the step size. The experiments use ADAM, an SGD variant that rescales each coordinate of the step by a running estimate of that coordinate's gradient size. Small batch (SB) means \(b=256\); large batch (LB) means \(b=M/10\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(H=\nabla^2 f(x^\star)\in\mathbb R^{n\times n}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">symmetric, PSD</span></div>
+    <p class="entry-desc">The Hessian at a minimizer \(x^\star\). It is symmetric because mixed partials commute. ReLU networks are only piecewise smooth, so it exists almost everywhere. At a local minimum it is positive semidefinite. It is dense and has \(n^2\approx 2\times10^{12}\) entries, so nobody ever forms it.</p>
+  </div>
+
+  <p>At \(x^\star\) the gradient vanishes, so the second-order Taylor expansion and the spectral theorem \(H=Q\Lambda Q^\top\) (orthonormal eigenvectors \(q_i\), eigenvalues \(\lambda_1\ge\dots\ge\lambda_n\ge0\)) give</p>
+  $$f(x^\star+\delta)-f(x^\star)\;\approx\;\tfrac12\,\delta^\top H\delta\;=\;\tfrac12\sum_{i=1}^n\lambda_i\,(q_i^\top\delta)^2 .$$
+  <p>This is the fact that does the work. The loss climbs along each eigenvector at a rate set by its eigenvalue. A <em>sharp</em> minimizer, in the paper's words, has “a significant number of large positive eigenvalues”; a flat one has many small ones.</p>
+
+  <h3 class="sub">Why sharpness costs you on test data</h3>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 170" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M20 30 C70 30 80 130 120 130 C160 130 170 30 230 30 L300 30 C318 30 320 132 330 132 C340 132 342 30 360 30 L460 30"/>
+      <path d="M34 30 C84 30 94 130 134 130 C174 130 184 30 244 30 L314 30 C332 30 334 132 344 132 C354 132 356 30 374 30 L474 30" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <circle cx="120" cy="130" r="4" fill="currentColor"/>
+      <circle cx="330" cy="132" r="4" fill="currentColor"/>
+      <path d="M108 125h24" stroke-width="1"/>
+      <path d="M318 73h24M330 76v52" stroke-width="1"/>
+      <path d="M326 82l4-6 4 6" stroke-width="1"/>
+      <text x="120" y="156" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">FLAT &middot; SMALL λ</text>
+      <text x="330" y="156" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">SHARP &middot; LARGE λ</text>
+      <text x="400" y="62" font-family="Caveat, cursive" font-size="17" fill="currentColor" stroke="none">test loss jumps</text>
+      <text x="150" y="112" font-family="Caveat, cursive" font-size="17" fill="currentColor" stroke="none">barely moves</text>
+      <text x="22" y="20" font-family="Oswald, sans-serif" font-size="11" letter-spacing="1.5" fill="currentColor" stroke="none">SOLID: TRAINING LOSS &middot; DASHED: TEST LOSS</text>
+    </svg>
+    <figcaption>the paper's Figure 1, redrawn: both dots have the same training loss; shift the curve slightly and only the ravine punishes you.</figcaption>
+  </figure>
+
+  <p>Model the test loss as the training loss with its minimum displaced by a small vector \(\Delta\). Standing at the training minimizer then costs about \(\tfrac12\sum_i\lambda_i(q_i^\top\Delta)^2\) extra. The penalty is large exactly when \(\Delta\) has a component along a high-eigenvalue direction. This is the intuition behind the paper's picture, not a derivation in the paper.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: same shift, two Hessians</span>
+    <p>\(H_{\text{sharp}}=\begin{pmatrix}51&49\\49&51\end{pmatrix}\) has eigenvalues \(100\) along \(q_1=\tfrac1{\sqrt2}(1,1)\) and \(2\) along \(q_2=\tfrac1{\sqrt2}(1,-1)\). \(H_{\text{flat}}=2I\).</p>
+    <p>Shift \(\Delta=(0.05,\,0.05)\), which lies along \(q_1\): \(\tfrac12\Delta^\top H_{\text{sharp}}\Delta=\tfrac12(0.0025)(51+49+49+51)=0.25\), but \(\tfrac12\Delta^\top H_{\text{flat}}\Delta=0.005\). That is a 50× penalty.</p>
+    <p>Shift \(\Delta=(0.05,-0.05)\) instead, along \(q_2\): both give \(0.005\). A sharp minimum hurts only through its few steep directions.</p>
+  </div>
+
+  <h3 class="sub">Measuring sharpness without the Hessian</h3>
+
+  <p>Since \(H\) can't be formed, the paper measures how far the loss can rise inside a small box. Take a matrix \(A\in\mathbb R^{n\times p}\) whose columns span the directions to probe. \(A=I_n\) probes all of them; a random \(A\) with \(p=100\) probes a random 100-dimensional subspace. Perturb \(x\) by \(Ay\), with \(y\) ranging over the box</p>
+  $$\mathcal C_\epsilon=\Big\{z\in\mathbb R^p:\ |z_i|\le\epsilon\big(|(A^+x)_i|+1\big)\Big\},\qquad \phi_{x,f}(\epsilon,A)=\frac{\max_{y\in\mathcal C_\epsilon} f(x+Ay)-f(x)}{1+f(x)}\times100 .$$
+  <p>\(A^+\) is the Moore–Penrose pseudo-inverse. For full-column-rank \(A\), \(A^+=(A^\top A)^{-1}A^\top\), and \(A^+x\) gives the least-squares coordinates of \(x\) in the columns of \(A\). Each box side therefore scales with the size of the weights it perturbs, plus a floor of \(\epsilon\). With \(A=I\), weight \(i\) may move by \(\epsilon(|x_i|+1)\); \(\epsilon=10^{-3}\) means about 0.1%. The inner maximization is non-concave, so it is solved approximately with 10 iterations of L-BFGS-B, a quasi-Newton method that handles box constraints.</p>
+
+  <div class="callout">
+    <span class="callout-label">What the score sees: the top eigenvalue, or a Ritz value</span>
+    <p>For small \(\epsilon\) the numerator is \(\max_{y}\tfrac12\,y^\top(A^\top HA)\,y\) over the box. With \(A=I\) and a box of half-width \(r\) in every coordinate, the box contains the ball of radius \(r\) and sits inside the ball of radius \(r\sqrt n\). So</p>
+    $$\tfrac12 r^2\lambda_{\max}(H)\ \le\ \max_{\text{box}}\tfrac12 y^\top Hy\ \le\ \tfrac12 n\,r^2\lambda_{\max}(H).$$
+    <p>The score therefore tracks \(\lambda_{\max}\), which is what the paper means by “relates to the largest eigenvalue”. With a random \(A\), let \(U\) be an orthonormal basis for its column space. The relevant matrix is then the compression \(U^\top HU\) (\(p\times p\)). Its eigenvalues are the <em>Ritz values</em> of \(H\) on that subspace. By Cauchy interlacing, \(\lambda_{i+n-p}(H)\le\theta_i\le\lambda_i(H)\): a random subspace can only see a diluted version of the top eigenvalue.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: a random direction dilutes a spike</span>
+    <p>\(H=\operatorname{diag}(100,1,1)\), one steep direction. Probe the single direction \(u=\tfrac1{\sqrt3}(1,1,1)\): the Ritz value is \(u^\top Hu=\tfrac{100+1+1}{3}=34\), not 100.</p>
+    <p>In general, a uniformly random unit \(u\) has \(\mathbb E[u^\top Hu]=\operatorname{tr}(H)/n\). With a handful of spikes among a million near-zero eigenvalues, random subspaces mostly miss them. This explains why the paper's random-subspace scores (Table 4) are far below its full-space ones (Table 3).</p>
+  </div>
+
+  <h3 class="sub">Where the noise comes from, and why batch size sets it</h3>
+
+  <p>The batch gradient is an unbiased estimate of the true gradient. For \(b\) examples drawn without replacement, its covariance is a scaled copy of one fixed matrix:</p>
+  $$\mathbb E[g_B]=\nabla f,\qquad \operatorname{Cov}[g_B]=\frac{M-b}{b\,(M-1)}\,\Sigma(x),\qquad \Sigma(x)=\frac1M\sum_{i=1}^M(\nabla f_i-\nabla f)(\nabla f_i-\nabla f)^\top .$$
+  <p>\(\Sigma\) is the covariance of per-example gradients: symmetric PSD, with rank at most \(M-1\). (This is standard sampling theory, not from the paper.) On the speech task, with \(M=721{,}329\), going from \(b=256\) to \(b=M/10\) shrinks the covariance about 310-fold, so the noise's typical size drops about 18×. On the 50,000-image task it shrinks about 22-fold.</p>
+  <p>Why noise matters near a minimum: take plain SGD with constant step \(\alpha\) on the quadratic model, and write \(e=q_i^\top(x-x^\star)\) for the error along eigenvector \(q_i\). Then \(e_{k+1}=(1-\alpha\lambda_i)e_k-\alpha\xi_k\), where the noise \(\xi_k\) has variance \(s_i^2=q_i^\top\operatorname{Cov}[g_B]\,q_i\). Two spectral consequences follow:</p>
+  <p>• If \(\alpha\lambda_i&gt;2\), the iteration diverges along \(q_i\) even with no noise. Gradient descent can only settle at minima with \(\lambda_{\max}&lt;2/\alpha\).<br>
+  • Otherwise \(e\) fluctuates with stationary variance \(\dfrac{\alpha s_i^2}{\lambda_i(2-\alpha\lambda_i)}\), which scales like \(\alpha/b\). A ravine that is narrow along \(q_i\) cannot hold an iterate that jitters this much, so it gets kicked out. Large \(b\) shrinks the jitter until even narrow ravines hold.</p>
+  <p>The paper offers only the verbal version of this argument and lists a proof as open question (a). The calculation above is the standard quadratic model behind the intuition.</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive 1<b>Batch size vs the ravine</b></p>
+
+  <p>A one-weight toy loss with a wide valley on the left and a narrow ravine on the right. The two floors are about equally low (training loss ≈ 0.10 in the valley, ≈ 0.08 in the ravine). Sixty runs start in the hatched region, next to the ravine. Each step is \(x\leftarrow x-\alpha(f'(x)+\sigma\xi)\), where \(\xi\) is standard Gaussian noise and the noise scale is \(\sigma\propto1/\sqrt b\), as in the covariance formula. The noise is held for 2,000 steps, faded out over 1,000, then 1,000 clean steps let each run settle. The dashed curve is the “test loss”: the same curve shifted right by 0.1.</p>
+  <p><strong>Try:</strong> start at \(b=1024\), then slide down one notch at a time. <strong>Notice:</strong> at large \(b\) every run drops into the nearest minimum, the ravine, and its test loss is high. Below a threshold batch size the runs start escaping, and at the smallest \(b\) nearly all end in the wide valley, with about the same training loss and a much lower test loss. The paper sees a similar threshold in real networks (around 500 for one image network). They also end far from where they started, as in the paper (3–10× farther).</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="bs">b = <output id="bv" for="bs">1024</output></label>
+      <input id="bs" type="range" min="4" max="12" value="10" step="1" aria-label="batch size, as a power of two">
+      <button class="btn" id="rerun" type="button">Run again</button>
+    </div>
+    <canvas id="cL" class="land" width="760" height="380"></canvas>
+    <p class="aside-hand" style="margin:.6rem auto 0">solid: training loss &middot; dashed: test loss &middot; circles: the 60 runs &middot; hatched: where they start</p>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">noise kick per step, \(\alpha\sigma\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lK">–</span></div>
+      <div class="entry"><span class="entry-name">runs ending in the wide valley</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lF">–</span></div>
+      <div class="entry"><span class="entry-name">mean training loss</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lTr">–</span></div>
+      <div class="entry"><span class="entry-name">mean test loss</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lTe">–</span></div>
+      <div class="entry"><span class="entry-name">mean distance from start</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lD">–</span></div>
+    </div>
+  </div>
+
+  <p class="regime" style="margin-top:2.6rem">Interactive 2<b>The box score vs the eigenvalue</b></p>
+
+  <p>A 2×2 Hessian \(H=R_\theta\operatorname{diag}(\lambda_1,1)R_\theta^\top\), where \(R_\theta\) rotates the steep eigenvector \(q_1\) by angle \(\theta\) away from the first coordinate axis. The ellipses are level sets of \(\tfrac12\delta^\top H\delta\). The square is the paper's box, with \(\epsilon\) scaled to 1 at \(x=0\), and the dashed circle is the ball inside it. A convex quadratic is maximized over a box at a corner, marked ■.</p>
+  <p><strong>Try:</strong> set \(\lambda_1=100\), then sweep \(\theta\) from 0° to 45°. <strong>Notice:</strong> the eigenvalues don't change, but the box score climbs from \(\tfrac12(\lambda_1+1)\) to \(\lambda_1\), the top of the sandwich bound. The score depends on how the steep direction sits relative to the coordinate axes. In \(n\) dimensions that factor can reach \(n\), which is why the paper calls the metric “although imperfect, computationally feasible”.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="hl">λ₁ = <output id="hlv" for="hl">100</output></label>
+      <input id="hl" type="range" min="1" max="100" value="100" step="1">
+    </div>
+    <div class="dial">
+      <label for="ht">θ = <output id="htv" for="ht">20°</output></label>
+      <input id="ht" type="range" min="0" max="90" value="20" step="1">
+    </div>
+    <canvas id="cH" class="sq" width="400" height="400"></canvas>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">\(H\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="hM">–</span></div>
+      <div class="entry"><span class="entry-name">ball inside box: \(\tfrac12\lambda_{\max}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="hLo">–</span></div>
+      <div class="entry"><span class="entry-name">box score (best corner)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="hBx">–</span></div>
+      <div class="entry"><span class="entry-name">ball around box: \(\lambda_{\max}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="hHi">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>And what came after</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Sharp, but not a cone</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">~5% of directions</span></div>
+    <p class="entry-desc">Sampling around the large-batch solutions, the loss rises steeply along only a small subspace, about 5% of directions, and is flat elsewhere. In spectral terms, the Hessian has a few large outlier eigenvalues on top of a bulk near zero. The random-subspace scores show the dilution from Section II: on the deep image network, large-batch sharpness is 925 in full space but 25 in a random 100-dimensional subspace.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Accuracy fixed, sharpness not</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">65.9% &gt; 63.1%</span></div>
+    <p class="entry-desc">With heavy data augmentation (flips, rotations up to 10°, shifts), the large-batch deep network on the 100-class image task actually <em>beats</em> the small-batch baseline on test accuracy (65.88% vs 63.05%), yet its sharpness is still 271. Closing the accuracy gap and reaching a flat minimum turn out to be different things.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Explore small, finish big</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">warm start</span></div>
+    <p class="entry-desc">Take the small-batch run's weights after epoch \(k\) (one epoch = one pass through the data) and continue with large batches. For small \(k\) the result is still sharp and generalizes badly. After enough epochs, sharpness falls by orders of magnitude and test accuracy matches. The noisy phase finds the wide valley; after that, big batches can descend it. Plotting sharpness against loss tells the same story: the large-batch runs get sharper as the loss falls, while the small-batch runs stay level and then get flatter. Growing the batch size during training became standard practice later.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The spectrum isn't the whole story</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">later work</span></div>
+    <p class="entry-desc">For a ReLU network \(W_2\,\mathrm{relu}(W_1v)\), where \(v\) is the input, replacing \((W_1,W_2)\) with \((cW_1,\,W_2/c)\) for any \(c&gt;0\) computes the same function. The Hessian blocks, however, scale by \(1/c^2\) and \(c^2\). So the same predictor can be made as sharp as you like (Dinh et al., 2017). The paper's box partly anticipates this, since each side scales with the weight's own size, but the \(+1\) floor breaks exact invariance. Separately, Goyal et al. (2017) trained on ImageNet with batches of 8,192 and no accuracy loss. They scaled the step size \(\alpha\) in proportion to \(b\), which keeps the noise level \(\alpha/b\) from the formula above fixed.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>Large batches average away the gradient noise (its covariance scales like \(1/b\)) that would have kicked training out of narrow ravines. So they settle where the loss Hessian has large eigenvalues, and there any small train-to-test shift \(\Delta\) costs \(\tfrac12\sum_i\lambda_i(q_i^\top\Delta)^2\), which is a lot.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>On Large-Batch Training for Deep Learning: Generalization Gap and Sharp Minima</strong>, by Nitish Shirish Keskar, Dheevatsa Mudigere, Jorge Nocedal, Mikhail Smelyanskiy and Ping Tak Peter Tang (Northwestern University and Intel), 2016; ICLR 2017.
+  <a href="https://arxiv.org/abs/1609.04836">arxiv.org/abs/1609.04836</a></p>
+  <p class="signoff">Written from the full text (arXiv v2). The paper's numbers are from its Tables 2–6. The noise-covariance and quadratic-SGD calculations are standard background, not the paper's. Both interactives are toys, not the paper's networks.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3", SOFT = css("--ink-soft") || "#4a463f";
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gaussFrom(rand) {
+    return function () {
+      var u = 0; while (u === 0) u = rand();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+    };
+  }
+  function hatchPattern(ctx, gap) {
+    var t = document.createElement("canvas");
+    t.width = gap; t.height = gap;
+    var h = t.getContext("2d");
+    h.strokeStyle = INK; h.lineWidth = 1.1;
+    h.beginPath();
+    h.moveTo(-1, 1); h.lineTo(1, -1);
+    h.moveTo(0, gap); h.lineTo(gap, 0);
+    h.moveTo(gap - 1, gap + 1); h.lineTo(gap + 1, gap - 1);
+    h.stroke();
+    return ctx.createPattern(t, "repeat");
+  }
+
+  /* ================= Interactive 1: noisy descent on a toy landscape ================= */
+  var FL = 0.7 * 0.7, SH = 0.12 * 0.12, DEEP = 1.25;
+  function f(x) {
+    var a = x + 1, c = x - 1.4;
+    return 1.1 + 0.04 * a * a - Math.exp(-a * a / (2 * FL)) - DEEP * Math.exp(-c * c / (2 * SH));
+  }
+  function df(x) {
+    var a = x + 1, c = x - 1.4;
+    return 0.08 * a + (a / FL) * Math.exp(-a * a / (2 * FL)) + DEEP * (c / SH) * Math.exp(-c * c / (2 * SH));
+  }
+  var SHIFT = 0.1;
+  function ftest(x) { return f(x - SHIFT); }
+
+  var ALPHA = 0.01, S = 62, NP = 60, NOISY = 2000, FADE = 1000, CLEAN = 1000, PER_FRAME = 40;
+  var TOTAL = NOISY + FADE + CLEAN, BARRIER = 0.95;
+  var XMIN = -3.2, XMAX = 2.8, YMIN = 0, YMAX = 1.75;
+
+  var cL = document.getElementById("cL"), gL = cL.getContext("2d");
+  var hatchL = hatchPattern(gL, 6);
+  var W = cL.width, Hh = cL.height, PADX = 16, PADT = 16, PADB = 40;
+  function px(x) { return PADX + (x - XMIN) / (XMAX - XMIN) * (W - 2 * PADX); }
+  function py(y) { return Hh - PADB - (y - YMIN) / (YMAX - YMIN) * (Hh - PADT - PADB); }
+
+  var bs = document.getElementById("bs"), bv = document.getElementById("bv");
+  var seed = 7, token = 0, xs = [], x0s = [], step = 0;
+
+  function drawLandscape(done) {
+    gL.globalAlpha = 1;
+    gL.fillStyle = PAPER; gL.fillRect(0, 0, W, Hh);
+    // start region
+    gL.fillStyle = hatchL;
+    gL.fillRect(px(1.1), Hh - PADB + 6, px(2.2) - px(1.1), 14);
+    gL.strokeStyle = INK; gL.lineWidth = 1;
+    gL.strokeRect(px(1.1) + 0.5, Hh - PADB + 6.5, px(2.2) - px(1.1), 14);
+    gL.fillStyle = INK; gL.font = "600 13px Oswald, sans-serif";
+    gL.textAlign = "right"; gL.fillText("START", px(1.1) - 6, Hh - PADB + 18);
+    // axis
+    gL.beginPath(); gL.moveTo(PADX, Hh - PADB + 0.5); gL.lineTo(W - PADX, Hh - PADB + 0.5); gL.stroke();
+    // curves
+    function curve(fn, dash, lw) {
+      gL.save(); gL.setLineDash(dash); gL.lineWidth = lw; gL.strokeStyle = INK;
+      gL.beginPath();
+      for (var k = 0; k <= 600; k++) {
+        var x = XMIN + (XMAX - XMIN) * k / 600, y = Math.min(fn(x), YMAX + 0.2);
+        if (k === 0) gL.moveTo(px(x), py(y)); else gL.lineTo(px(x), py(y));
+      }
+      gL.stroke(); gL.restore();
+    }
+    curve(ftest, [6, 5], 1.5);
+    curve(f, [], 2.2);
+    // labels
+    gL.font = "500 13px Oswald, sans-serif"; gL.textAlign = "center"; gL.fillStyle = INK;
+    gL.fillText("WIDE VALLEY", px(-1), Hh - PADB + 18);
+    // particles
+    var nFlat = 0, nSharp = 0;
+    gL.lineWidth = 1.4;
+    for (var i = 0; i < xs.length; i++) {
+      var x = xs[i];
+      if (x < BARRIER) nFlat++; else nSharp++;
+      if (x < XMIN || x > XMAX) continue;
+      var y = Math.min(f(x), YMAX);
+      gL.beginPath(); gL.arc(px(x), py(y) - 6, 4.2, 0, 2 * Math.PI);
+      gL.fillStyle = done ? INK : PAPER; gL.fill(); gL.strokeStyle = INK; gL.stroke();
+    }
+    if (done) {
+      gL.font = "600 15px Oswald, sans-serif"; gL.fillStyle = INK; gL.textAlign = "center";
+      gL.fillText("× " + nFlat, px(-1), py(f(-1)) - 22);
+      gL.fillText("× " + nSharp, px(1.4) + 26, py(f(1.4)) - 6);
+    }
+  }
+
+  function ledger1(b) {
+    var sigma = S / Math.sqrt(b);
+    document.getElementById("lK").textContent = (ALPHA * sigma).toFixed(3);
+    var nF = 0, tr = 0, te = 0, d = 0;
+    for (var i = 0; i < xs.length; i++) {
+      if (xs[i] < BARRIER) nF++;
+      tr += f(xs[i]); te += ftest(xs[i]); d += Math.abs(xs[i] - x0s[i]);
+    }
+    var n = xs.length;
+    document.getElementById("lF").textContent = nF + " / " + n;
+    document.getElementById("lTr").textContent = (tr / n).toFixed(3);
+    document.getElementById("lTe").textContent = (te / n).toFixed(3);
+    document.getElementById("lD").textContent = (d / n).toFixed(2);
+  }
+
+  function run() {
+    var my = ++token;
+    var b = Math.pow(2, +bs.value);
+    bv.textContent = b;
+    var rand = mulberry32(seed), gauss = gaussFrom(rand);
+    var sigma = S / Math.sqrt(b);
+    xs = []; x0s = [];
+    for (var i = 0; i < NP; i++) { var s0 = 1.1 + 1.1 * rand(); xs.push(s0); x0s.push(s0); }
+    step = 0;
+    ["lF", "lTr", "lTe", "lD"].forEach(function (id) { document.getElementById(id).textContent = "…"; });
+    document.getElementById("lK").textContent = (ALPHA * sigma).toFixed(3);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function advance(nSteps) {
+      for (var k = 0; k < nSteps && step < TOTAL; k++, step++) {
+        var m = step < NOISY ? 1 : (step < NOISY + FADE ? 1 - (step - NOISY) / FADE : 0);
+        for (var i = 0; i < NP; i++) {
+          var x = xs[i] - ALPHA * (df(xs[i]) + m * sigma * gauss());
+          if (x < -6) x = -12 - x;
+          if (x > 5) x = 10 - x;
+          xs[i] = x;
+        }
+      }
+    }
+    function frame() {
+      if (my !== token) return;
+      advance(PER_FRAME);
+      var done = step >= TOTAL;
+      drawLandscape(done);
+      if (done) ledger1(b); else requestAnimationFrame(frame);
+    }
+    if (reduce) { advance(TOTAL); drawLandscape(true); ledger1(b); }
+    else requestAnimationFrame(frame);
+  }
+
+  bs.addEventListener("input", run);
+  document.getElementById("rerun").addEventListener("click", function () { seed += 1; run(); });
+  run();
+
+  /* ================= Interactive 2: box score vs eigenvalue ================= */
+  var cH = document.getElementById("cH"), gH = cH.getContext("2d");
+  var hl = document.getElementById("hl"), ht = document.getElementById("ht");
+  var HW = cH.width, R = 1.75, SC = (HW / 2 - 10) / R;
+  function hx(u) { return HW / 2 + u * SC; }
+  function hy(v) { return HW / 2 - v * SC; }
+
+  function drawH() {
+    var lam = +hl.value, deg = +ht.value, th = deg * Math.PI / 180;
+    document.getElementById("hlv").textContent = lam;
+    document.getElementById("htv").textContent = deg + "°";
+    var c = Math.cos(th), s = Math.sin(th);
+    var h11 = lam * c * c + s * s, h22 = lam * s * s + c * c, h12 = (lam - 1) * c * s;
+    var lmax = Math.max(lam, 1);
+
+    gH.fillStyle = PAPER; gH.fillRect(0, 0, HW, HW);
+    gH.strokeStyle = INK;
+
+    // level sets of 1/2 d^T H d: semi-axes sqrt(2C/lam) along q1, sqrt(2C) along q2
+    gH.lineWidth = 1.2;
+    [0.4, 0.8, 1.2, 1.6, 2.0, 2.4].forEach(function (a2) {
+      var C = a2 * a2 / 2, a1 = Math.sqrt(2 * C / lam);
+      gH.beginPath();
+      gH.ellipse(hx(0), hy(0), a1 * SC, a2 * SC, -th, 0, 2 * Math.PI);
+      gH.stroke();
+    });
+
+    // eigen-axes
+    gH.save(); gH.setLineDash([2, 4]); gH.lineWidth = 1;
+    gH.beginPath(); gH.moveTo(hx(-R * c), hy(-R * s)); gH.lineTo(hx(R * c), hy(R * s)); gH.stroke();
+    gH.beginPath(); gH.moveTo(hx(R * s), hy(-R * c)); gH.lineTo(hx(-R * s), hy(R * c)); gH.stroke();
+    gH.restore();
+
+    // inscribed ball (dashed) and the box
+    gH.save(); gH.setLineDash([6, 5]); gH.lineWidth = 1.4;
+    gH.beginPath(); gH.arc(hx(0), hy(0), SC, 0, 2 * Math.PI); gH.stroke();
+    gH.restore();
+    gH.lineWidth = 2.2;
+    gH.strokeRect(hx(-1), hy(1), 2 * SC, 2 * SC);
+
+    // best corner(s) and the ball's maximizers +-q1
+    var v1 = 0.5 * (h11 + h22) + h12, v2 = 0.5 * (h11 + h22) - h12, best = Math.max(v1, v2);
+    var corners = v1 >= v2 ? [[1, 1], [-1, -1]] : [[1, -1], [-1, 1]];
+    if (Math.abs(v1 - v2) < 1e-9) corners = [[1, 1], [-1, -1], [1, -1], [-1, 1]];
+    gH.fillStyle = INK;
+    corners.forEach(function (p) { gH.fillRect(hx(p[0]) - 6, hy(p[1]) - 6, 12, 12); });
+    gH.lineWidth = 1.6; gH.fillStyle = PAPER;
+    [[c, s], [-c, -s]].forEach(function (p) {
+      gH.beginPath(); gH.arc(hx(p[0]), hy(p[1]), 5, 0, 2 * Math.PI); gH.fill(); gH.stroke();
+    });
+
+    gH.fillStyle = INK; gH.font = "600 14px Oswald, sans-serif"; gH.textAlign = "left";
+    var lx = Math.min(R * 0.92, 1.62);
+    gH.fillText("q\u2081", hx(lx * c) + 4, hy(lx * s) - 4);
+    gH.fillText("q\u2082", hx(-lx * s) + 4, hy(lx * c) - 4);
+
+    document.getElementById("hM").textContent =
+      "[ " + h11.toFixed(1) + "  " + h12.toFixed(1) + " ; " + h12.toFixed(1) + "  " + h22.toFixed(1) + " ]";
+    document.getElementById("hLo").textContent = (0.5 * lmax).toFixed(1);
+    document.getElementById("hBx").textContent = best.toFixed(1);
+    document.getElementById("hHi").textContent = lmax.toFixed(1);
+  }
+  hl.addEventListener("input", drawH);
+  ht.addEventListener("input", drawH);
+  drawH();
+})();
+</script>
+</body>
+</html>
