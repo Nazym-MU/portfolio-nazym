@@ -217,6 +217,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-02-on-large-batch-training-for-deep-learning-generali.html",
         date: "2026-12-02",
     },
+    {
+        title: "Quantum circuits are Fourier series",
+        blurb: "Shows that a trainable quantum circuit used as a prediction model always outputs a sum of sine waves in its input, where the way the input is loaded decides which wave frequencies are available and the rest of the circuit only sets their strengths, so loading the input more times lets the model fit more complex curves.",
+        tags: ["paper of the day", "quantum"],
+        file: "learning/paper-2026-12-04-the-effect-of-data-encoding-on-the-expressive-powe.html",
+        date: "2026-12-04",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Encoding and the Expressive Power of Quantum Models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.6rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial output{display:inline-block;min-width:1.4em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;margin:.2rem 0 1rem}
+.btn{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.76rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.45em .9em;
+  cursor:pointer;
+}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.btn:focus-visible{outline:1px dotted var(--ink);outline-offset:3px}
+.bench figure{margin:.8rem 0 0}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- three harmonics, pen line -->
+    <svg class="strip" viewBox="0 0 420 60" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+      <path stroke-width="2.2" d="M10 30 Q60 -18 110 30 T210 30 T310 30 T410 30"/>
+      <path stroke-width="1.4" d="M10 30 Q35 6 60 30 T110 30 T160 30 T210 30 T260 30 T310 30 T360 30 T410 30"/>
+      <path stroke-width="1" stroke-dasharray="3 3" d="M10 30 Q22.5 18 35 30 T60 30 T85 30 T110 30 T135 30 T160 30 T185 30 T210 30 T235 30 T260 30 T285 30 T310 30 T335 30 T360 30 T385 30 T410 30"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; Physical Review A &middot; 2021</p>
+      <h1>Circuits are Fourier Series</h1>
+    </div>
+    <p class="tagline">The effect of data encoding on the expressive power of variational quantum machine learning models</p>
+    <p class="tagline-hand">Maria Schuld, Ryan Sweke, Johannes Jakob Meyer &middot; 2020 &middot;
+    <a href="https://arxiv.org/abs/2008.08605">arXiv:2008.08605</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>The paper shows that a trainable quantum circuit, used as a machine-learning model, always computes a Fourier series in its input. The way the input is loaded into the circuit fixes which frequencies can appear, and everything else in the circuit only sets their coefficients.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: spectra and circuits</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">what can it learn?</span></div>
+    <p class="entry-desc">A popular way to do machine learning on a quantum computer is the <em>variational circuit</em>. A real number \(x\) is fed in as the angle of some quantum gates, other gates have trainable angles, and the qubits (two-level quantum systems) are measured many times. The average measured value is the prediction \(f(x)\), and an ordinary computer tunes the trainable angles until \(f\) fits the data.</p>
+    <p class="entry-desc">What functions of \(x\) can such a model represent at all? Knowing that a circuit can implement any quantum operation doesn't answer this. That property is about the operations, not about how the output depends on \(x\).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">diagonalise the encoding</span></div>
+    <p class="entry-desc">Each data-loading gate has the form \(e^{-ixH}\) for a fixed Hermitian matrix \(H\). In the eigenbasis of \(H\), \(x\) appears only as phases \(e^{-ix\lambda}\), one per eigenvalue \(\lambda\). The measured average multiplies one such phase by the complex conjugate of another, so the output is a sum of terms \(c_\omega e^{i\omega x}\). Each frequency \(\omega\) is a difference of eigenvalues, and the rest of the circuit only sets the coefficients \(c_\omega\).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">r repeats → degree r</span></div>
+    <p class="entry-desc">If \(x\) is loaded once as a single-qubit rotation, the model can only ever produce \(A\sin(x+B)+C\), however many qubits or trainable gates surround it. Loading \(x\) \(r\) times, either side by side on \(r\) qubits or one after another on the same qubit, gives a Fourier series with frequencies up to \(r\). In the paper's experiment, a degree-5 target is fitted badly at \(r=1\), better at \(r=3\), and almost perfectly at \(r=5\).</p>
+    <p class="entry-desc">If the trainable parts can be any operation and enough copies of \(x\) are loaded, the model can approximate any square-integrable function as closely as wanted.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Spectral theorem, then phases</b></p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(|0\rangle\in\mathbb C^{d}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">unit vector</span></div>
+    <p class="entry-desc">The starting state, a unit vector. For \(n\) qubits, \(d=2^n\), because the space is the tensor product of \(n\) copies of \(\mathbb C^2\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(W^{(1)},\dots,W^{(L+1)}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">unitary, trainable</span></div>
+    <p class="entry-desc">The trainable blocks, \(d\times d\) unitaries. In practice each one is a short sequence of gates with adjustable angles. The analysis treats them as arbitrary unitaries.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(S(x)=e^{-ixH}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">unitary, loads data</span></div>
+    <p class="entry-desc">The encoding block. \(H\) (called the generator, or Hamiltonian) is a fixed Hermitian matrix, so \(S(x)\) is unitary for every real \(x\). The standard choice is a <em>Pauli rotation</em>, which turns one qubit by angle \(x\) about an axis: \(H=\tfrac12\sigma\), where \(\sigma\) is one of the Pauli matrices \(\sigma_x,\sigma_y,\sigma_z\). These are the 2×2 Hermitian, unitary matrices with eigenvalues \(\pm1\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(M=M^\dagger\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Hermitian</span></div>
+    <p class="entry-desc">The observable. Measuring returns one of its eigenvalues at random, and repeated runs average to the expectation \(\langle\psi|M|\psi\rangle\). A common choice is \(\sigma_z\) on the first qubit.</p>
+  </div>
+
+  <p>With \(L\) layers the model is</p>
+  $$U(x)=W^{(L+1)}S(x)W^{(L)}\cdots W^{(2)}S(x)W^{(1)},\qquad f(x)=\langle 0|\,U(x)^\dagger M\,U(x)\,|0\rangle .$$
+
+  <div class="callout">
+    <span class="callout-label">The fact that does the work: diagonalise the generator</span>
+    <p>\(H\) is Hermitian, so by the spectral theorem \(H=V^\dagger\Sigma V\), with \(V\) unitary and \(\Sigma=\operatorname{diag}(\lambda_1,\dots,\lambda_d)\) real. Then \(S(x)=V^\dagger e^{-ix\Sigma}V\). The \(V\) and \(V^\dagger\) merge into the neighbouring trainable unitaries, since a product of unitaries is unitary. So without loss of generality the encoding is <em>diagonal</em>:</p>
+    $$S(x)=\operatorname{diag}\!\big(e^{-ix\lambda_1},\dots,e^{-ix\lambda_d}\big).$$
+    <p>Only the eigenvalues of \(H\) are left to say how \(x\) enters. The eigenvectors became part of the trainable blocks.</p>
+  </div>
+
+  <h3 class="sub">One layer: conjugating by a diagonal unitary</h3>
+  <p>Take \(L=1\). Let \(\psi=W^{(1)}|0\rangle\) be the state just before encoding, and \(M'=W^{(2)\dagger}MW^{(2)}\) the observable pulled back through the last block (still Hermitian). Write \(D(x)=S(x)\). Then \(f(x)=\psi^\dagger\,D(x)^\dagger M' D(x)\,\psi\). Conjugating by a diagonal unitary multiplies entry \((j,k)\) by \(e^{ix(\lambda_j-\lambda_k)}\), so</p>
+  $$f(x)=\sum_{j,k=1}^{d}\overline{\psi_j}\,\psi_k\,M'_{jk}\;e^{\,ix(\lambda_j-\lambda_k)} \;=\; \sum_{\omega\in\Omega}c_\omega e^{i\omega x},\qquad \Omega=\{\lambda_j-\lambda_k\}.$$
+  <p>The <em>frequency spectrum</em> \(\Omega\) is the set of eigenvalue gaps of \(H\), and the coefficient \(c_\omega\) collects every pair \((j,k)\) with that gap. Diagonal entries of \(M'\) feed only \(\omega=0\). Swapping \(j\) and \(k\) conjugates a term because \(M'\) is Hermitian, so \(c_{-\omega}=\overline{c_\omega}\) and \(f\) is real.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: one qubit, one rotation</span>
+    <p>\(H=\tfrac12\sigma_z\), so \(\lambda=(\tfrac12,-\tfrac12)\) and \(\Omega=\{-1,0,1\}\). Take \(\psi=\tfrac1{\sqrt2}(1,1)\) (a Hadamard gate applied to \(|0\rangle\)) and \(M'=\sigma_x=\begin{pmatrix}0&1\\1&0\end{pmatrix}\).</p>
+    <p>Only the off-diagonal entries are nonzero: \((j,k)=(1,2)\) gives \(\tfrac12 e^{ix}\) and \((2,1)\) gives \(\tfrac12e^{-ix}\), so \(f(x)=\cos x\). With \(M'=\sigma_z\) instead (diagonal only), \(f(x)=|\psi_1|^2-|\psi_2|^2=0\), a constant: no off-diagonal entries means no frequencies.</p>
+  </div>
+
+  <p>With a single Pauli rotation, the form \(c_0+2|c_1|\cos(x+\arg c_1)\) is all there is, whatever the size of \(W^{(1)}, W^{(2)}\) and \(M\). The encoding, not the depth, is the bottleneck.</p>
+
+  <h3 class="sub">\(L\) layers: sums of eigenvalues</h3>
+  <p>Expanding \(U(x)|0\rangle\) layer by layer, each layer contributes a phase \(e^{-ix\lambda_{j_\ell}}\) for the basis index \(j_\ell\) the path passes through. With a multi-index \(\mathbf j=(j_1,\dots,j_L)\) and \(\Lambda_{\mathbf j}=\lambda_{j_1}+\dots+\lambda_{j_L}\):</p>
+  $$[U(x)|0\rangle]_i=\sum_{\mathbf j\in[d]^L}e^{-ix\Lambda_{\mathbf j}}\,W^{(L+1)}_{i j_L}\cdots W^{(2)}_{j_2j_1}W^{(1)}_{j_1 1},\qquad \Omega=\{\Lambda_{\mathbf k}-\Lambda_{\mathbf j}\}.$$
+  <p>For \(r\) Pauli rotations in sequence, each \(\Lambda\) is a sum of \(r\) values \(\pm\tfrac12\), so \(\Lambda\in\{p-\tfrac r2: p=0,\dots,r\}\) and \(\Omega=\{-r,\dots,r\}\). For \(r\) rotations <em>in parallel</em> on \(r\) qubits, the encoding is a tensor product. The factors commute, so</p>
+  $$e^{-i\frac x2\sigma_z}\otimes\cdots\otimes e^{-i\frac x2\sigma_z}=\exp\!\Big(-ix\,\tfrac12\textstyle\sum_{q=1}^{r}\sigma_z^{(q)}\Big),$$
+  <p>Here \(\sigma_z^{(q)}\) is \(\sigma_z\) on qubit \(q\) and the identity elsewhere. The generator is diagonal in the computational basis, with entries \(\tfrac12(\#0\text{s}-\#1\text{s})\). That gives the same \(r+1\) distinct eigenvalues, the value \(p-\tfrac r2\) with multiplicity \(\binom rp\). So both routes give a Fourier series of degree \(r\).</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 210" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </marker>
+      </defs>
+      <!-- one qubit -->
+      <text x="95" y="18" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">ONE ROTATION</text>
+      <path d="M40 60h110M40 150h110"/>
+      <text x="32" y="64" font-family="Oswald, sans-serif" font-size="12" text-anchor="end" fill="currentColor" stroke="none">+½</text>
+      <text x="32" y="154" font-family="Oswald, sans-serif" font-size="12" text-anchor="end" fill="currentColor" stroke="none">−½</text>
+      <path d="M172 64v82" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text x="182" y="110" font-family="Oswald, sans-serif" font-size="12" fill="currentColor" stroke="none">ω = 1</text>
+      <!-- two qubits -->
+      <text x="330" y="18" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">TWO ROTATIONS</text>
+      <path d="M270 40h100M270 160h100"/>
+      <path d="M270 100h45M325 100h45"/>
+      <text x="262" y="44" font-family="Oswald, sans-serif" font-size="12" text-anchor="end" fill="currentColor" stroke="none">+1</text>
+      <text x="262" y="104" font-family="Oswald, sans-serif" font-size="12" text-anchor="end" fill="currentColor" stroke="none">0 ×2</text>
+      <text x="262" y="164" font-family="Oswald, sans-serif" font-size="12" text-anchor="end" fill="currentColor" stroke="none">−1</text>
+      <path d="M388 44v52" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <path d="M388 104v52" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text x="380" y="74" font-family="Oswald, sans-serif" font-size="11" text-anchor="end" fill="currentColor" stroke="none">1</text>
+      <text x="380" y="134" font-family="Oswald, sans-serif" font-size="11" text-anchor="end" fill="currentColor" stroke="none">1</text>
+      <path d="M420 44v112" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text x="430" y="104" font-family="Oswald, sans-serif" font-size="12" fill="currentColor" stroke="none">ω = 2</text>
+      <path d="M40 190h400" stroke-width="1" stroke-dasharray="2 4"/>
+    </svg>
+    <figcaption>eigenvalue ladders of the generator. every gap between two rungs is a frequency the model can use; nothing else is.</figcaption>
+  </figure>
+
+  <h3 class="sub">Universality: the observable is a matrix of Fourier coefficients</h3>
+  <p>For the existence proof, take \(L=1\) and fold \(W^{(1)}\) into an arbitrary starting state \(|\Gamma\rangle\) and \(W^{(2)}\) into an arbitrary observable \(M\). Choose \(|\Gamma\rangle\) to be the uniform superposition (a Hadamard on every qubit), so every \(\overline{\Gamma_j}\Gamma_k=1/D\), with \(D\) the total dimension. The formula above then becomes</p>
+  $$f(x)=\frac1D\sum_{j,k}M_{jk}\,e^{\,ix(\lambda_j-\lambda_k)} .$$
+  <p>So each Fourier coefficient is literally a sum of entries of the Hermitian matrix \(M\), grouped by eigenvalue gap. To build a target \(\sum_{|n|\le K}c_ne^{inx}\), pick one pair \((j,k)\) with \(\lambda_j-\lambda_k=n\) for each \(n\ge0\). Set \(M_{jk}=D\,c_n\) and fill \(M_{kj}=\overline{D\,c_n}\) by Hermiticity. Set every other entry to zero.</p>
+  <p>This needs every gap \(0,1,\dots,K\) to be present. The paper calls a sequence of generators \(H_m\) on \(m\) subsystems a <em>universal Hamiltonian family</em> if for every \(K\) some \(H_m\) has all of \(-K,\dots,K\) among its gaps. Sums of Pauli rotations qualify, with \(m=K\). Since truncated Fourier series are dense in \(L^2([0,2\pi]^N)\), the space of square-integrable functions of \(N\) inputs, the model family can get within any \(\epsilon\) of any such function. For \(N\) inputs, \(x_\ell\) goes into its own register via \(\bigotimes_\ell e^{-ix_\ell H}\). This is still diagonal, and the frequency vectors form the Cartesian product \(\Omega_H^N\).</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: building \(0.3+0.4\cos 2x\) with two rotations</span>
+    <p>Two parallel rotations: \(H=\tfrac12(\sigma_z\otimes I+I\otimes\sigma_z)=\operatorname{diag}(1,0,0,-1)\) on \(|00\rangle,|01\rangle,|10\rangle,|11\rangle\), and \(D=4\). The target has \(c_0=0.3\) and \(c_{\pm2}=0.2\). Gap 2 occurs only for \((j,k)=(1,4)\), so</p>
+    $$M=\begin{pmatrix}1.2&0&0&0.8\\0&0&0&0\\0&0&0&0\\0.8&0&0&0\end{pmatrix},\qquad f(x)=\tfrac14\big(1.2+0.8e^{2ix}+0.8e^{-2ix}\big)=0.3+0.4\cos2x .$$
+    <p>Check: \(M\) is real symmetric, so it is a legitimate observable. Its eigenvalues are \(0.6\pm1\) and \(0,0\).</p>
+  </div>
+
+  <p>The catch is that “arbitrary \(W\)” and “arbitrary \(M\)” can require circuits of exponential depth. The paper leaves open whether shallow trainable blocks are still universal.</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive 1<b>Eigenvalues → frequencies</b></p>
+
+  <p>The generator here acts on \(r\) qubits, \(H=\tfrac12\sum_q w_q\,\sigma_z^{(q)}\). With weights \(w_q=1\) it is \(r\) ordinary Pauli rotations. With weights \(w_q=1,3,9,\dots\) the qubits load \(x\) at tripled rates, which needs classical rescaling of the input. The top strip shows the eigenvalues of \(H\), with dots stacked for repeated ones. The bars count how many index pairs \((j,k)\) produce each gap \(\omega=\lambda_j-\lambda_k\), so taller means more terms feeding \(c_\omega\).</p>
+  <p><strong>Try:</strong> raise \(r\) with equal weights, then switch to tripled weights. <strong>Notice:</strong> equal weights give frequencies up to \(r\), and the bar heights follow the binomial \(\binom{2r}{r+\omega}\), so high frequencies have very few terms. Tripled weights give every integer up to \((3^r-1)/2\) with no gaps, exponentially many frequencies from the same qubits.</p>
+
+  <div class="bench">
+    <div class="btnrow" role="group" aria-label="Weights">
+      <button class="btn" id="wEq" aria-pressed="true">Equal weights</button>
+      <button class="btn" id="wTri" aria-pressed="false">Weights 1, 3, 9, …</button>
+    </div>
+    <div class="dial">
+      <label for="rq">r = <output id="rqv" for="rq">2</output></label>
+      <input id="rq" type="range" min="1" max="5" value="2" step="1">
+    </div>
+    <figure>
+      <canvas id="cE" width="640" height="90"></canvas>
+      <figcaption>eigenvalues of \(H\) on a number line</figcaption>
+    </figure>
+    <figure>
+      <canvas id="cF" width="640" height="150"></canvas>
+      <figcaption>number of pairs \((j,k)\) at each gap \(\omega\), from \(-\)max to \(+\)max</figcaption>
+    </figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">dimension \(2^r\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lD">–</span></div>
+      <div class="entry"><span class="entry-name">distinct eigenvalues</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lE">–</span></div>
+      <div class="entry"><span class="entry-name">largest frequency</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lK">–</span></div>
+      <div class="entry"><span class="entry-name">pairs at \(\omega=0\) / at the top</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lP">–</span></div>
+    </div>
+  </div>
+
+  <p class="regime" style="margin-top:2.4rem">Interactive 2<b>A real one-qubit circuit</b></p>
+  <p>This simulates the paper's sequential model exactly with 2×2 complex matrices. One qubit starts in \(|0\rangle\). The circuit alternates random trainable unitaries \(W\) with \(L\) encodings \(e^{-i\frac x2\sigma_x}\), and the output is the average of \(\sigma_z\). The top plot is \(f(x)\) over one period. The bars are the magnitudes \(|c_n|\) of its Fourier coefficients, computed numerically from 64 samples.</p>
+  <p><strong>Try:</strong> press “new random weights” a few times at \(L=1\), then raise \(L\). <strong>Notice:</strong> at \(L=1\) every curve is a shifted, scaled cosine. However the weights fall, every bar to the right of the dashed line \(n=L\) stays at zero, to rounding error.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="lq">L = <output id="lqv" for="lq">1</output></label>
+      <input id="lq" type="range" min="1" max="6" value="1" step="1">
+    </div>
+    <div class="btnrow"><button class="btn" id="reroll">New random weights</button></div>
+    <figure>
+      <canvas id="cf" width="640" height="220"></canvas>
+      <figcaption>\(f(x)=\langle\sigma_z\rangle\) for \(x\in[0,2\pi]\); dashed line at 0</figcaption>
+    </figure>
+    <figure>
+      <canvas id="cc" width="640" height="150"></canvas>
+      <figcaption>\(|c_n|\) for \(n=0,\dots,10\): solid where \(n\le L\), outlined beyond</figcaption>
+    </figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">largest \(|c_n|\) with \(n&gt;L\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lZ">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>From the paper, plus two short derivations</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A classically intractable circuit can still be just a cosine</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Fig. 3</span></div>
+    <p class="entry-desc">Wrap a single encoding rotation in trainable blocks too large to simulate on any computer, and \(f\) is still \(A\sin(x+B)+C\). In the paper's experiment, the model fits a degree-1 target easily. It fails once the input is rescaled to \(2x\), because the target's frequency is no longer in \(\Omega\), and it fails on any degree-2 target. Since only \(\Omega\) decides which frequencies exist, rescaling \(x\) (or making the scale trainable) is a real modelling choice, not cosmetics.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Why high-frequency coefficients come out small</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\binom{2r}{r+\omega}\)</span></div>
+    <p class="entry-desc">For randomly initialised circuits, the paper observes that coefficients of higher frequencies vary less, and attributes this to fewer index pairs producing large gaps. For \(r\) Pauli encodings the count is exact. The eigenvalue \(p-\tfrac r2\) has multiplicity \(\binom rp\), so by Vandermonde's identity the number of pairs with gap \(\omega\) is \(\sum_p\binom rp\binom r{p-\omega}=\binom{2r}{r+\omega}\). That is 252 pairs at \(\omega=0\) and 1 at \(\omega=5\) when \(r=5\), which acts as a built-in bias toward smooth functions.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Exponentially many frequencies from few qubits</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(m=O(\log K)\)</span></div>
+    <p class="entry-desc">Equal-weight Pauli encodings waste the \(2^r\)-dimensional space: only \(2r+1\) distinct gaps among \(4^r\) pairs. The paper notes that generators reaching every gap up to \(K\) with only \(O(\log K)\) subsystems should exist. Weights \(1,3,9,\dots\) are one explicit construction (ours, not the paper's). Each qubit contributes \(3^{q-1}\cdot\{-1,0,1\}\) to a gap, which is exactly balanced ternary, so every integer up to \((3^r-1)/2\) appears. In the other direction, a quantum harmonic oscillator's phase shift is generated by the number operator \(\operatorname{diag}(0,1,2,\dots)\), so a single such mode reaches every integer frequency.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The observable is a hidden knob</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">fix M, lose reach</span></div>
+    <p class="entry-desc">In the proof, all of the flexibility sits in the off-diagonal entries of \(M\). Most practical models fix \(M\) to \(\sigma_z\) on one qubit, which removes that freedom, so the paper suggests making the observable trainable. Relatedly, a classical rescaling or a product feature like \(x_1x_2\) changes \(\Omega\). Claims of quantum advantage should therefore give a classical model the same preprocessed features.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>A quantum model that loads \(x\) through \(e^{-ixH}\) is a Fourier series whose only possible frequencies are the gaps between eigenvalues of \(H\). The trainable gates and the measurement only choose the coefficients.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>The effect of data encoding on the expressive power of variational quantum machine learning models</strong>, by Maria Schuld, Ryan Sweke and Johannes Jakob Meyer (Xanadu; Freie Universität Berlin), 2020. Published in Physical Review A, 2021.
+  <a href="https://arxiv.org/abs/2008.08605">arxiv.org/abs/2008.08605</a></p>
+  <p class="signoff">Written from the full text (arXiv v2). The binomial pair count and the 1, 3, 9 weights are short derivations added here. The interactives simulate small circuits with random weights, not the paper's trained models.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3";
+
+  function clear(ctx, W, H) {
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = INK;
+  }
+
+  /* ============ Interactive 1: eigenvalues -> frequencies ============ */
+  var mode = "eq";
+  var rq = document.getElementById("rq");
+  var bEq = document.getElementById("wEq"), bTri = document.getElementById("wTri");
+  var cE = document.getElementById("cE"), cF = document.getElementById("cF");
+
+  function spectrum(r) {
+    // Eigenvalues of H = 1/2 sum_q w_q sigma_z^(q), doubled to stay integer.
+    var n = 1 << r, eig2 = [], b, q;
+    for (b = 0; b < n; b++) {
+      var s = 0;
+      for (q = 0; q < r; q++) {
+        var w = mode === "eq" ? 1 : Math.pow(3, q);
+        s += ((b >> q) & 1) ? -w : w;
+      }
+      eig2.push(s); // 2*lambda
+    }
+    var counts = {}, j, k;
+    for (j = 0; j < n; j++) for (k = 0; k < n; k++) {
+      var om = (eig2[j] - eig2[k]) / 2; // always an integer
+      counts[om] = (counts[om] || 0) + 1;
+    }
+    return { eig2: eig2, counts: counts };
+  }
+
+  function drawSpectrum() {
+    var r = +rq.value;
+    document.getElementById("rqv").textContent = r;
+    var S = spectrum(r);
+    var maxE = Math.max.apply(null, S.eig2) / 2;
+    var K = 0, om;
+    for (om in S.counts) K = Math.max(K, +om);
+
+    // eigenvalue strip
+    var ctx = cE.getContext("2d"), W = cE.width, H = cE.height, pad = 24;
+    clear(ctx, W, H);
+    var base = H - 26;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad, base + .5); ctx.lineTo(W - pad, base + .5); ctx.stroke();
+    var span = Math.max(maxE, .5);
+    function ex(v) { return pad + (v + span) / (2 * span) * (W - 2 * pad); }
+    ctx.font = "13px Oswald, sans-serif";
+    ctx.textAlign = "center";
+    // ticks at -max, 0, +max
+    [-span, 0, span].forEach(function (v) {
+      ctx.beginPath(); ctx.moveTo(ex(v), base - 4); ctx.lineTo(ex(v), base + 5); ctx.stroke();
+      var lab = (Math.abs(v - Math.round(v)) < 1e-9) ? String(Math.round(v)) : (v * 2) + "/2";
+      ctx.fillText(lab.replace("-", "−"), ex(v), base + 20);
+    });
+    var stacks = {};
+    S.eig2.forEach(function (e) {
+      var h = stacks[e] || 0; stacks[e] = h + 1;
+      var x = ex(e / 2), y = base - 7 - h * 5;
+      if (y < 4) return;
+      ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 2 * Math.PI); ctx.fill();
+    });
+
+    // frequency bars
+    ctx = cF.getContext("2d"); W = cF.width; H = cF.height;
+    clear(ctx, W, H);
+    var p2 = 12, n = 2 * K + 1, bw = (W - 2 * p2) / n, top = S.counts[0];
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(p2, H - p2 + .5); ctx.lineTo(W - p2, H - p2 + .5); ctx.stroke();
+    for (var i = 0; i < n; i++) {
+      var w0 = i - K, c = S.counts[w0] || 0;
+      if (!c) continue;
+      var h = Math.max(2, (H - 2 * p2) * c / top);
+      var x0 = p2 + i * bw + bw * .15, ww = Math.max(1, bw * .7);
+      ctx.fillRect(x0, H - p2 - h, ww, h);
+    }
+    // mark zero
+    ctx.save(); ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+    var zx = p2 + K * bw + bw / 2;
+    ctx.beginPath(); ctx.moveTo(zx, 4); ctx.lineTo(zx, H - p2); ctx.stroke(); ctx.restore();
+
+    var distinct = Object.keys(stacks).length;
+    document.getElementById("lD").textContent = 1 << r;
+    document.getElementById("lE").textContent = distinct;
+    document.getElementById("lK").textContent = K + "  (" + (2 * K + 1) + " frequencies)";
+    document.getElementById("lP").textContent = S.counts[0] + " / " + S.counts[K];
+  }
+
+  function setMode(m) {
+    mode = m;
+    bEq.setAttribute("aria-pressed", m === "eq");
+    bTri.setAttribute("aria-pressed", m === "tri");
+    drawSpectrum();
+  }
+  bEq.addEventListener("click", function () { setMode("eq"); });
+  bTri.addEventListener("click", function () { setMode("tri"); });
+  rq.addEventListener("input", drawSpectrum);
+  drawSpectrum();
+
+  /* ============ Interactive 2: one-qubit re-uploading circuit ============ */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var seed = 20200819, rand = mulberry32(seed);
+  function gauss() {
+    var u = 0; while (u === 0) u = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+  }
+  // Haar-random SU(2): [[a, -conj(b)], [b, conj(a)]], (a,b) a random unit quaternion.
+  function randU() {
+    var q = [gauss(), gauss(), gauss(), gauss()];
+    var s = Math.sqrt(q[0]*q[0] + q[1]*q[1] + q[2]*q[2] + q[3]*q[3]);
+    var ar = q[0]/s, ai = q[1]/s, br = q[2]/s, bi = q[3]/s;
+    return [ar, ai, -br, bi, br, bi, ar, -ai]; // u00 re,im, u01, u10, u11
+  }
+  var MAXL = 6, Ws = [];
+  function reroll() { Ws = []; for (var i = 0; i <= MAXL; i++) Ws.push(randU()); }
+  reroll();
+
+  // apply 2x2 complex matrix U to state [a_re,a_im,b_re,b_im]
+  function apply(U, s) {
+    return [
+      U[0]*s[0] - U[1]*s[1] + U[2]*s[2] - U[3]*s[3],
+      U[0]*s[1] + U[1]*s[0] + U[2]*s[3] + U[3]*s[2],
+      U[4]*s[0] - U[5]*s[1] + U[6]*s[2] - U[7]*s[3],
+      U[4]*s[1] + U[5]*s[0] + U[6]*s[3] + U[7]*s[2]
+    ];
+  }
+  function rx(x) { var c = Math.cos(x/2), s = Math.sin(x/2); return [c, 0, 0, -s, 0, -s, c, 0]; }
+  function model(x, L) {
+    var st = apply(Ws[0], [1, 0, 0, 0]), R = rx(x);
+    for (var l = 1; l <= L; l++) st = apply(Ws[l], apply(R, st));
+    return st[0]*st[0] + st[1]*st[1] - st[2]*st[2] - st[3]*st[3];
+  }
+
+  var lq = document.getElementById("lq");
+  var cf = document.getElementById("cf"), cc = document.getElementById("cc");
+
+  function drawCircuit() {
+    var L = +lq.value;
+    document.getElementById("lqv").textContent = L;
+
+    // f(x)
+    var ctx = cf.getContext("2d"), W = cf.width, H = cf.height, pad = 14;
+    clear(ctx, W, H);
+    function py(v) { return pad + (1 - v) / 2 * (H - 2 * pad); }
+    ctx.save(); ctx.setLineDash([3, 5]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, py(0)); ctx.lineTo(W - pad, py(0)); ctx.stroke(); ctx.restore();
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, py(1)); ctx.lineTo(W - pad, py(1)); ctx.moveTo(pad, py(-1)); ctx.lineTo(W - pad, py(-1)); ctx.stroke();
+    ctx.font = "12px Oswald, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("+1", pad + 3, py(1) + 13); ctx.fillText("−1", pad + 3, py(-1) - 4);
+    ctx.lineWidth = 2.2; ctx.lineJoin = "round";
+    ctx.beginPath();
+    var N = 400, i;
+    for (i = 0; i <= N; i++) {
+      var x = 2 * Math.PI * i / N, X = pad + i / N * (W - 2 * pad), Y = py(model(x, L));
+      if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+    }
+    ctx.stroke();
+
+    // Fourier coefficients by DFT
+    var T = 64, f = [], n, t;
+    for (t = 0; t < T; t++) f.push(model(2 * Math.PI * t / T, L));
+    var mags = [];
+    for (n = 0; n <= 10; n++) {
+      var re = 0, im = 0;
+      for (t = 0; t < T; t++) { var a = 2 * Math.PI * n * t / T; re += f[t] * Math.cos(a); im -= f[t] * Math.sin(a); }
+      mags.push(Math.sqrt(re * re + im * im) / T);
+    }
+    ctx = cc.getContext("2d"); W = cc.width; H = cc.height;
+    clear(ctx, W, H);
+    var p2 = 12, bw = (W - 2 * p2) / 11, top = Math.max(.5, Math.max.apply(null, mags));
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(p2, H - 22 + .5); ctx.lineTo(W - p2, H - 22 + .5); ctx.stroke();
+    ctx.font = "12px Oswald, sans-serif"; ctx.textAlign = "center";
+    var beyond = 0;
+    for (n = 0; n <= 10; n++) {
+      var h = (H - 34) * mags[n] / top, x0 = p2 + n * bw + bw * .2, ww = bw * .6;
+      if (n <= L) ctx.fillRect(x0, H - 22 - h, ww, h);
+      else {
+        beyond = Math.max(beyond, mags[n]);
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x0 + .6, H - 22 - Math.max(h, 1.2) + .6, ww - 1.2, Math.max(h, 1.2) - 1.2 || 0);
+      }
+      ctx.fillText(String(n), p2 + n * bw + bw / 2, H - 6);
+    }
+    ctx.save(); ctx.setLineDash([4, 5]); ctx.lineWidth = 1;
+    var cx = p2 + (L + 1) * bw;
+    ctx.beginPath(); ctx.moveTo(cx, 4); ctx.lineTo(cx, H - 22); ctx.stroke(); ctx.restore();
+    document.getElementById("lZ").textContent = beyond.toExponential(1);
+  }
+
+  lq.addEventListener("input", drawCircuit);
+  document.getElementById("reroll").addEventListener("click", function () {
+    seed += 7919; rand = mulberry32(seed); reroll(); drawCircuit();
+  });
+  drawCircuit();
+})();
+</script>
+</body>
+</html>
