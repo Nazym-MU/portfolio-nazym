@@ -224,6 +224,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-04-the-effect-of-data-encoding-on-the-expressive-powe.html",
         date: "2026-12-04",
     },
+    {
+        title: "Linear state-space layers",
+        blurb: "Builds a neural network layer for very long sequences out of a simple linear differential equation from control theory, shows the same layer is at once a recurrent network, a sliding filter and a continuous-time model, and uses it to recognise spoken words from 16,000 raw audio samples 24 accuracy points better than earlier methods.",
+        tags: ["paper of the day", "sequence models"],
+        file: "learning/paper-2026-12-05-combining-recurrent-convolutional-and-continuous-t.html",
+        date: "2026-12-05",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

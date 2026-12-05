@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear State-Space Layers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.2rem, 6.4vw, 4.2rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+/* sub-heads inside a section */
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+/* section regime line */
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+/* math inside caps rows must keep its own case */
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+  min-width:6.2em;
+}
+.dial label .katex{text-transform:none;letter-spacing:0}
+.dial output{display:inline-block;min-width:1.4em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.picks{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  margin:.2rem 0 1rem;
+}
+.picks button{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.74rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--ink);
+  padding:.45em .8em .35em;
+  cursor:pointer;
+  border-radius:0;
+}
+.picks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.picks button:focus-visible{outline:1px dotted var(--ink);outline-offset:3px}
+.bench figure{margin:0 0 1rem}
+.bench figcaption{font-size:1.05rem}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench canvas.sq{aspect-ratio:1 / 1;max-width:300px;margin:0 auto}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin:.6rem auto 0;
+  max-width:var(--measure);
+  line-height:1.35;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a decaying, oscillating impulse response (silhouette) -->
+    <svg class="strip" viewBox="0 0 420 60" fill="currentColor" aria-hidden="true">
+      <rect x="0" y="29" width="420" height="2"/>
+      <rect x="10" y="2" width="14" height="28"/><rect x="36" y="8" width="14" height="22"/>
+      <rect x="62" y="22" width="14" height="8"/><rect x="88" y="30" width="14" height="10"/>
+      <rect x="114" y="30" width="14" height="19"/><rect x="140" y="30" width="14" height="16"/>
+      <rect x="166" y="30" width="14" height="7"/><rect x="192" y="25" width="14" height="5"/>
+      <rect x="218" y="18" width="14" height="12"/><rect x="244" y="19" width="14" height="11"/>
+      <rect x="270" y="25" width="14" height="5"/><rect x="296" y="30" width="14" height="3"/>
+      <rect x="322" y="30" width="14" height="7"/><rect x="348" y="30" width="14" height="6"/>
+      <rect x="374" y="30" width="14" height="3"/><rect x="400" y="28" width="14" height="2"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; NeurIPS 2021 &middot; 1,351 citations</p>
+      <h1>Linear State-Space Layers</h1>
+    </div>
+    <p class="tagline">Combining Recurrent, Convolutional, and Continuous-time Models with Linear State-Space Layers</p>
+    <p class="tagline-hand">Albert Gu, Isys Johnson, Karan Goel et al. &middot; 2021 &middot;
+    <a href="https://arxiv.org/abs/2110.13985">arXiv:2110.13985</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>The paper builds a neural-network layer for long sequences out of one linear differential equation borrowed from control theory. It shows that this single layer can be read three ways (as a recurrent network, as a convolution, and as a continuous-time model), and that with the right choice of one matrix it remembers inputs from thousands of steps back.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: spectrum and memory</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">three families, three flaws</span></div>
+    <p class="entry-desc">Data that arrives in order (audio samples, sensor readings, the pixels of an image read one at a time) is handled by three families of neural network. A <em>recurrent network</em> keeps a memory vector and updates it at each step; it is cheap per step but forgets distant inputs and cannot be parallelised. A <em>temporal convolution</em> slides a fixed-width filter along the sequence; it is fast, but sees only as far back as the filter is wide. A <em>neural differential equation</em> treats the sequence as a function of continuous time and evolves a state by an ODE; it copes with irregular sampling, but is slow to solve.</p>
+    <p class="entry-desc">None of the three is good at sequences tens of thousands of steps long, such as raw audio.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\dot x = Ax + Bu\)</span></div>
+    <p class="entry-desc">Use the simplest model control engineers have: a hidden state vector \(x(t)\) driven linearly by the input signal \(u(t)\), with the output \(y(t)\) read off linearly. One layer maps the sequence \(u\) to the sequence \(y\) by simulating that system; layers are stacked with ordinary nonlinearities in between.</p>
+    <p class="entry-desc">Because the system is linear, the same layer is a continuous-time model by definition, a recurrence once time is discretised, and a convolution once the recurrence is unrolled. The remaining question is which state matrix \(A\) makes the state a good memory. The paper takes one from earlier theory (a matrix whose state stores a polynomial summary of the whole input history) and generalises it into a trainable family of structured matrices.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">+24 points</span></div>
+    <p class="entry-desc">A plain stack of these layers set new best results on long-range benchmarks: classifying images fed in one pixel at a time, predicting vital signs from hospital sensor recordings, and speech. On classifying spoken words from raw audio, where each clip is a sequence of 16,000 numbers, it beat earlier methods by 24 accuracy points. It also beat models that were given hand-engineered audio features, which shorten the sequence a hundredfold.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>One system, three readings</b></p>
+
+  <p>A <em>state-space model</em> is a pair of equations. The input \(u(t)\) is a scalar signal (one feature of the sequence), \(x(t)\in\mathbb R^N\) is a hidden state, and \(y(t)\) is the output:</p>
+  $$\dot x(t) = A\,x(t) + B\,u(t), \qquad y(t) = C\,x(t) + D\,u(t).$$
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(A\in\mathbb R^{N\times N}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">state matrix</span></div>
+    <p class="entry-desc">Governs how the state evolves on its own. Everything about memory lives in its spectrum: an eigenvalue \(\lambda\) contributes a mode \(e^{\lambda t}\), which decays iff \(\operatorname{Re}\lambda\lt 0\). Not symmetric in general. The paper's choices are highly structured (below).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(B\in\mathbb R^{N\times 1}\), \(C\in\mathbb R^{1\times N}\), \(D\in\mathbb R\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">in, out, skip</span></div>
+    <p class="entry-desc">\(B\) writes the input into the state, \(C\) reads the output from it, and \(D\) is a direct input-to-output connection. \(C\) and \(D\) are ordinary dense trainable weights.</p>
+  </div>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 150" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+      <g font-family="Oswald, sans-serif" font-size="15" fill="currentColor" stroke="none" text-anchor="middle">
+        <text x="22" y="56">u</text><text x="98" y="56">B</text><text x="250" y="57">&#8747;</text>
+        <text x="374" y="56">C</text><text x="458" y="56">y</text><text x="250" y="121">A</text>
+        <text x="318" y="40" font-size="12">x</text><text x="165" y="56" font-size="14">+</text>
+      </g>
+      <path d="M34 51h40M70 46l6 5-6 5"/>
+      <rect x="78" y="34" width="40" height="34"/>
+      <path d="M118 51h32M146 46l6 5-6 5"/>
+      <circle cx="165" cy="51" r="13"/>
+      <path d="M178 51h48M222 46l6 5-6 5"/>
+      <rect x="228" y="34" width="44" height="34"/>
+      <path d="M272 51h78M346 46l6 5-6 5"/>
+      <rect x="354" y="34" width="40" height="34"/>
+      <path d="M394 51h48M438 46l6 5-6 5"/>
+      <!-- feedback through A -->
+      <circle cx="318" cy="51" r="3" fill="currentColor"/>
+      <path d="M318 51v65h-46M276 111l-6 5 6 5"/>
+      <rect x="228" y="99" width="44" height="34"/>
+      <path d="M228 116h-63V64M160 70l5-6 5 6"/>
+    </svg>
+    <figcaption>the input is written into the state through B, the state feeds back on itself through A, and the output is read through C. (the skip path D is left out.)</figcaption>
+  </figure>
+
+  <h3 class="sub">Reading 1: a recurrence, via the Cayley transform</h3>
+
+  <p>Sample time in steps of size \(\Delta t\), so \(x_k \approx x(k\Delta t)\). The paper discretises with the <em>bilinear</em> (trapezoid) rule, which averages the right-hand side at the old and new step. Solving for the new state gives a linear recurrence</p>
+  $$x_k = \bar A\,x_{k-1} + \bar B\,u_k,\qquad \bar A = \big(I - \tfrac{\Delta t}{2}A\big)^{-1}\big(I + \tfrac{\Delta t}{2}A\big),\quad \bar B = \Delta t\,\big(I - \tfrac{\Delta t}{2}A\big)^{-1}B .$$
+  <p>So the layer is a recurrent network with a linear update, and \(\Delta t\) is a trainable number that sets how fast the layer's clock runs.</p>
+
+  <div class="callout">
+    <span class="callout-label">The spectral fact: left half-plane goes to unit disc</span>
+    <p>\(\bar A\) is a rational function of \(A\), so it has the same eigenvectors, and each eigenvalue \(\lambda\) of \(A\) becomes</p>
+    $$\mu = \frac{1 + \tfrac{\Delta t}{2}\lambda}{1 - \tfrac{\Delta t}{2}\lambda}.$$
+    <p>This is the Cayley map. \(|\mu|\lt 1\) exactly when \(\lambda\) is closer to \(-2/\Delta t\) than to \(+2/\Delta t\), that is when \(\operatorname{Re}\lambda\lt 0\). So a stable continuous system gives a stable recurrence for <em>every</em> step size. The naive rule \(\bar A = I + \Delta t\,A\) (forward Euler) has \(\mu = 1+\Delta t\,\lambda\), which leaves the unit disc as soon as \(\Delta t\) is too large for the fastest mode.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example</span>
+    <p>\(N=2\), \(\Delta t=1\), with \(A=\begin{pmatrix}-1&0\\-\sqrt3&-2\end{pmatrix}\), \(B=\begin{pmatrix}1\\\sqrt3\end{pmatrix}\) (the size-2 memory matrix defined below). Then</p>
+    <p>\(I-\tfrac12A=\begin{pmatrix}3/2&0\\\sqrt3/2&2\end{pmatrix}\), \(\;I+\tfrac12A=\begin{pmatrix}1/2&0\\-\sqrt3/2&0\end{pmatrix}\), so \(\bar A=\begin{pmatrix}1/3&0\\-1/\sqrt3&0\end{pmatrix}\), \(\bar B=\begin{pmatrix}2/3\\1/\sqrt3\end{pmatrix}\).</p>
+    <p>Check the map: \(\lambda=-1\mapsto\frac{1/2}{3/2}=\frac13\) and \(\lambda=-2\mapsto\frac{0}{2}=0\), the diagonal of \(\bar A\).</p>
+  </div>
+
+  <h3 class="sub">Reading 2: a convolution, via powers of \(\bar A\)</h3>
+
+  <p>Unroll the recurrence from a zero initial state. Each past input has been multiplied by \(\bar A\) once per step since it arrived:</p>
+  $$y_k = \sum_{j=0}^{k} h_j\,u_{k-j} + D\,u_k,\qquad h_j = C\,\bar A^{\,j}\bar B .$$
+  <p>That is a convolution of \(u\) with the filter \(h\), whose width is the whole sequence. In continuous time the filter is \(h(t) = C\,e^{tA}B\), the system's <em>impulse response</em>. All the filter taps come from the columns of one \(N\times L\) matrix (\(L\) is the sequence length),</p>
+  $$K = \begin{pmatrix}\bar B & \bar A\bar B & \bar A^2\bar B & \cdots & \bar A^{L-1}\bar B\end{pmatrix},$$
+  <p>the <em>Krylov matrix</em> of \(\bar A\) and \(\bar B\). Compute \(K\) once, form \(h = CK\), and the layer's output for the whole sequence is one convolution, done in parallel with a fast Fourier transform. During training the layer is run this way; when inputs arrive one at a time it is run as the recurrence.</p>
+  <p>By Cayley–Hamilton, \(\bar A\) satisfies its own degree-\(N\) characteristic polynomial, so the taps \(h_j\) obey a linear recurrence of order \(N\). The filter is infinitely long but has only \(N\) degrees of freedom of shape: it is a sum of \(N\) modes \(\mu_i^{\,j}\). In the example above with \(C=(1\ \ 0)\): \(h = \tfrac23,\tfrac29,\tfrac2{27},\dots\), a sampled \(e^{-t}\), and the taps sum to \(1=\int_0^\infty e^{-t}dt\).</p>
+
+  <h3 class="sub">Which \(A\)? A matrix whose state is a compressed history</h3>
+
+  <p>A random \(A\) gives modes that either die quickly or blow up. The paper starts from an earlier construction by the same group (called HiPPO). Ask that at every time \(t\) the state \(x(t)\) hold the first \(N\) coefficients of the input's history \(u(s),\ 0\le s\le t\), expanded in Legendre polynomials (the orthogonal polynomials for the uniform weight) stretched to fit \([0,t]\). Differentiating those coefficients in \(t\) gives a linear ODE with a specific matrix, indexed from \(0\):</p>
+  $$A_{nk} = -\begin{cases}\sqrt{2n+1}\,\sqrt{2k+1} & n \gt k\\ n+1 & n=k\\ 0 & n\lt k\end{cases}\qquad B_n=\sqrt{2n+1}.$$
+  <p>Its structure, with \(p\) the vector of entries \(p_n=\sqrt{2n+1}\):</p>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Lower triangular</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">spectrum \(-1,\dots,-N\)</span></div>
+    <p class="entry-desc">The eigenvalues are the diagonal entries: \(N\) distinct real negative numbers. Every mode decays, and the modes are spread over timescales from \(1\) to \(1/N\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Rank one below the diagonal</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(-\operatorname{tril}(pp^\top)+\operatorname{diag}(n)\)</span></div>
+    <p class="entry-desc">The lower triangle (diagonal included) of the rank-one matrix \(pp^\top\), negated, plus a diagonal correction: \(-(2n+1)+n=-(n+1)\). And \(B=p\). A dense-looking \(N\times N\) matrix described by \(O(N)\) numbers.</p>
+  </div>
+  <p>In the original derivation the system is \(\dot x=\tfrac1t(Ax+Bu)\), where the \(1/t\) keeps stretching the polynomials over a growing history. The layer in this paper uses the matrix in the time-invariant system \(\dot x = Ax+Bu\) and leaves the timescale to the learned \(\Delta t\).</p>
+
+  <h3 class="sub">Making \(A\) trainable without losing the structure</h3>
+
+  <p>The paper proves that the same recipe works for other orthogonal polynomial families and weightings of the past, and that every matrix it produces is <em>quasiseparable</em> of low order: any block taken entirely from below the diagonal, or entirely from above it, has rank at most 3. The matrix above is the cleanest case, with rank 1 below and 0 above.</p>
+  <p>As I recall the paper's parametrisation, the trainable family is</p>
+  $$A = P\,(\Lambda + T^{-1})\,Q,$$
+  <p>with \(P,\Lambda,Q\) diagonal and \(T\) tridiagonal, so about \(6N\) trainable numbers rather than \(N^2\). The fact doing the work is classical: the inverse of a tridiagonal matrix is dense, but its lower and upper triangles are each a triangle of a rank-one matrix. This family contains the memory matrices and stays inside the low-rank-off-diagonal class under training.</p>
+  <p>The structure matters for cost. A general \(\bar A\) needs an \(N\times N\) inverse and \(O(N^2)\) work per step. For quasiseparable \(A\), applying \(\bar A\) to a vector takes \(O(N)\) operations, and the Krylov matrix \(K\) can be computed in time near-linear in \(N+L\).</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Spectrum and Memory</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive 1<b>Discretise a 2&times;2 system</b></p>
+
+  <p>Here \(A=\begin{pmatrix}-0.3&-\omega\\ \omega&-0.3\end{pmatrix}\), with eigenvalues \(-0.3\pm i\omega\): a damped oscillator. \(B=(1,0)^\top\) and \(C=(1\ \ 0)\). The top panel is the complex plane with the unit circle and the two eigenvalues \(\mu\) of \(\bar A\). The bottom panel shows the filter taps \(h_j=C\bar A^{\,j}\bar B\) as stems, over the true impulse response \(e^{-0.3t}\cos\omega t\) as a dashed curve.</p>
+  <p><strong>Try:</strong> with the bilinear rule, drag \(\Delta t\) across its range, then switch to forward Euler and do the same. <strong>Notice:</strong> under the bilinear rule the dots never leave the circle and the stems always decay, though at large \(\Delta t\) they drift off the dashed curve in frequency. Under forward Euler the dots cross the circle almost at once and the filter explodes. Backward Euler stays inside but pulls the dots toward the centre, so the memory dies too soon.</p>
+
+  <div class="bench">
+    <div class="picks" role="group" aria-label="Discretisation rule">
+      <button type="button" data-a="0" aria-pressed="false">Forward Euler</button>
+      <button type="button" data-a="0.5" aria-pressed="true">Bilinear</button>
+      <button type="button" data-a="1" aria-pressed="false">Backward Euler</button>
+    </div>
+    <div class="dial">
+      <label for="sW">\(\omega\) = <output id="oW" for="sW">3.0</output></label>
+      <input id="sW" type="range" min="0" max="6" value="3" step="0.1">
+    </div>
+    <div class="dial">
+      <label for="sD">\(\Delta t\) = <output id="oD" for="sD">0.20</output></label>
+      <input id="sD" type="range" min="0.02" max="1" value="0.2" step="0.02">
+    </div>
+    <figure><canvas id="cP" class="sq" width="360" height="360"></canvas><figcaption>eigenvalues \(\mu\) of \(\bar A\) against the unit circle</figcaption></figure>
+    <figure><canvas id="cK" width="640" height="240"></canvas><figcaption>filter taps \(h_j/\Delta t\) for \(j=0,\dots,47\) (stems), true impulse response (dashed)</figcaption></figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">\(|\mu|\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lM">–</span></div>
+      <div class="entry"><span class="entry-name">recurrence</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lS">–</span></div>
+    </div>
+  </div>
+
+  <p class="regime" style="margin-top:2.6rem">Interactive 2<b>N numbers remember a signal</b></p>
+
+  <p>A signal streams in from the left; “now” is the dashed vertical line. The state \(x\in\mathbb R^N\) is updated once per sample using the memory matrix from Section II, in its original \(\tfrac1t\)-scaled form and discretised with the bilinear rule. The thick line is the history rebuilt from those \(N\) numbers alone, as \(\sum_n x_n\sqrt{2n+1}\,P_n\) with \(P_n\) the Legendre polynomials stretched over \([0,\text{now}]\).</p>
+  <p><strong>Try:</strong> raise \(N\) from 1 to 20 with “now” at the far right. Then fix \(N=8\) and drag “now” from left to right. <strong>Notice:</strong> \(N=1\) stores only the running mean; each extra number adds one polynomial degree of detail. With \(N\) fixed, the same few numbers are spread over a longer and longer past, so the picture blurs evenly instead of dropping old inputs. The narrow bump is the last thing to appear.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="sN">N = <output id="oN" for="sN">8</output></label>
+      <input id="sN" type="range" min="1" max="20" value="8" step="1">
+    </div>
+    <div class="dial">
+      <label for="sT">now = <output id="oT" for="sT">300</output></label>
+      <input id="sT" type="range" min="60" max="300" value="300" step="4">
+    </div>
+    <figure><canvas id="cH" width="640" height="280"></canvas><figcaption>thin: the signal (dotted where not yet seen) &middot; thick: rebuilt from the state</figcaption></figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">numbers stored vs samples seen</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lC">–</span></div>
+      <div class="entry"><span class="entry-name">relative error of the rebuilt history</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lE">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Connections<b>What the linear view explains</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A gate is a step size</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\sigma(z)=\frac{\Delta t}{1+\Delta t}\)</span></div>
+    <p class="entry-desc">Popular recurrent networks (LSTMs, GRUs) update memory as \(x_k=(1-g)\,x_{k-1}+g\,f_k\), where \(f_k\) is a proposed new value and the “gate” \(g\in(0,1)\) is a learned sigmoid. The paper derives this instead of assuming it. Apply backward Euler to the one-dimensional ODE \(\dot x=-x+f\): \(x_k = x_{k-1}+\Delta t(-x_k+f_k)\), so \(x_k=\frac{1}{1+\Delta t}x_{k-1}+\frac{\Delta t}{1+\Delta t}f_k\). Writing \(\Delta t=e^{z}\) makes the weight \(\frac{e^z}{1+e^z}\), exactly the sigmoid of \(z\). The gate is a learned, input-dependent time step.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Depth plays the role of Picard iteration</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">linear layers, nonlinear ODE</span></div>
+    <p class="entry-desc">Picard iteration solves a nonlinear ODE \(\dot x=-x+f(t,x)\) by repeatedly plugging the previous guess into \(f\) and solving what remains, which is a <em>linear</em> ODE driven by a known signal. One round is a linear state-space layer followed by a pointwise nonlinearity. A stack of such layers is therefore running the classical existence-proof iteration, which is why linear recurrences lose less expressive power than one would guess.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Resampling is one number</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\Delta t\)</span></div>
+    <p class="entry-desc">Since \(A,B,C,D\) describe a continuous-time system, the sampling rate enters only through \(\Delta t\) in \(\bar A\) and \(\bar B\). Data sampled twice as fast needs \(\Delta t\) halved and nothing else. A discrete convolution would need a new filter.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The fast algorithm was the weak point</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">sequel: S4</span></div>
+    <p class="entry-desc">The near-linear-time method for the Krylov matrix is correct in exact arithmetic but numerically fragile in floating point. The follow-up paper (S4, by an overlapping group) replaced it by rewriting the memory matrix as a normal matrix plus a low-rank term, which can be diagonalised stably. That structure is visible above: \(-\operatorname{tril}(pp^\top)\) differs from a skew-symmetric matrix by \(\tfrac12pp^\top\) and a diagonal.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>A linear system \(\dot x=Ax+Bu,\ y=Cx+Du\) is at once an ODE, a recurrence \(x_k=\bar Ax_{k-1}+\bar Bu_k\) and a convolution with filter \(C\bar A^{\,j}\bar B\); how far back it remembers is decided by the spectrum and structure of \(A\), and a triangular matrix with a rank-one lower part makes the state a polynomial summary of the entire past.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>Combining Recurrent, Convolutional, and Continuous-time Models with Linear State-Space Layers</strong>, by Albert Gu, Isys Johnson, Karan Goel, Khaled Saab, Tri Dao, Atri Rudra and Christopher R&eacute;, NeurIPS 2021.
+  <a href="https://arxiv.org/abs/2110.13985">arxiv.org/abs/2110.13985</a></p>
+  <p class="signoff">The PDF could not be opened when this page was made, so it is written from the abstract and from memory of the paper, not checked against the full text. The numbers in “In 60 seconds” are the abstract's. The interactives use made-up signals.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", SOFT = css("--ink-soft") || "#4a463f", PAPER = css("--paper") || "#f4efe3";
+  function $(id) { return document.getElementById(id); }
+
+  /* ============ Interactive 1: discretising a 2x2 system ============ */
+  var DAMP = 0.3, TAPS = 48, alpha = 0.5;
+  var sW = $("sW"), sD = $("sD"), cP = $("cP"), cK = $("cK");
+  var picks = document.querySelectorAll(".picks button");
+
+  function drawPlane(re, im) {
+    var ctx = cP.getContext("2d"), W = cP.width, H = cP.height, R = 1.6;
+    function px(x) { return (x + R) / (2 * R) * W; }
+    function py(y) { return H - (y + R) / (2 * R) * H; }
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, py(0)); ctx.lineTo(W, py(0)); ctx.moveTo(px(0), 0); ctx.lineTo(px(0), H); ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px(0), py(0), W / (2 * R), 0, 2 * Math.PI); ctx.stroke();
+    var inside = Math.sqrt(re * re + im * im) < 1;
+    [1, -1].forEach(function (s) {
+      var x = Math.max(-R + 0.08, Math.min(R - 0.08, re));
+      var y = Math.max(-R + 0.08, Math.min(R - 0.08, s * im));
+      ctx.beginPath(); ctx.arc(px(x), py(y), 8, 0, 2 * Math.PI);
+      if (inside) { ctx.fillStyle = INK; ctx.fill(); }
+      else { ctx.fillStyle = PAPER; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+             ctx.beginPath(); ctx.moveTo(px(x) - 5, py(y) - 5); ctx.lineTo(px(x) + 5, py(y) + 5);
+             ctx.moveTo(px(x) + 5, py(y) - 5); ctx.lineTo(px(x) - 5, py(y) + 5); ctx.stroke(); }
+    });
+  }
+
+  function drawKernel(h, w, dt) {
+    var ctx = cK.getContext("2d"), W = cK.width, H = cK.height, pad = 14, Y = 1.5;
+    function px(j) { return pad + (j + 0.5) * (W - 2 * pad) / TAPS; }
+    function py(v) { v = Math.max(-Y, Math.min(Y, v)); return H / 2 - v / Y * (H / 2 - pad); }
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, py(0)); ctx.lineTo(W - pad, py(0)); ctx.stroke();
+    // true impulse response, dashed
+    ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = SOFT; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (var s = 0; s <= 480; s++) {
+      var j = s / 10, t = j * dt, v = Math.exp(-DAMP * t) * Math.cos(w * t);
+      if (s === 0) ctx.moveTo(px(j), py(v)); else ctx.lineTo(px(j), py(v));
+    }
+    ctx.stroke(); ctx.restore();
+    // stems
+    ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 2;
+    for (var k = 0; k < TAPS; k++) {
+      var clipped = Math.abs(h[k]) > Y;
+      ctx.beginPath(); ctx.moveTo(px(k), py(0)); ctx.lineTo(px(k), py(h[k])); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px(k), py(h[k]), 3.5, 0, 2 * Math.PI);
+      if (clipped) { ctx.fillStyle = PAPER; ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; }
+      else ctx.fill();
+    }
+  }
+
+  function update1() {
+    var w = +sW.value, dt = +sD.value, a = alpha, b = 1 - alpha;
+    $("oW").textContent = w.toFixed(1);
+    $("oD").textContent = dt.toFixed(2);
+    // eigenvalue of A-bar: (1 + b dt lam) / (1 - a dt lam), lam = -DAMP + i w
+    var nr = 1 - b * dt * DAMP, ni = b * dt * w, dr = 1 + a * dt * DAMP, di = -a * dt * w;
+    var den = dr * dr + di * di;
+    var re = (nr * dr + ni * di) / den, im = (ni * dr - nr * di) / den;
+    var mod = Math.sqrt(re * re + im * im);
+    // A-bar = M1^{-1} M2, B-bar = dt M1^{-1} B, with A = [[-DAMP,-w],[w,-DAMP]]
+    var p = 1 + a * dt * DAMP, q = a * dt * w, det = p * p + q * q;
+    var i11 = p / det, i12 = -q / det, i21 = q / det, i22 = p / det;
+    var m11 = 1 - b * dt * DAMP, m12 = -b * dt * w, m21 = b * dt * w, m22 = m11;
+    var a11 = i11 * m11 + i12 * m21, a12 = i11 * m12 + i12 * m22;
+    var a21 = i21 * m11 + i22 * m21, a22 = i21 * m12 + i22 * m22;
+    var x0 = dt * i11, x1 = dt * i21, h = [];
+    for (var k = 0; k < TAPS; k++) {
+      h.push(x0 / dt);
+      var y0 = a11 * x0 + a12 * x1, y1 = a21 * x0 + a22 * x1;
+      x0 = y0; x1 = y1;
+    }
+    drawPlane(re, im);
+    drawKernel(h, w, dt);
+    $("lM").textContent = mod.toFixed(3);
+    $("lS").textContent = mod < 1 ? "stable: filter decays" : "unstable: filter blows up";
+  }
+
+  Array.prototype.forEach.call(picks, function (btn) {
+    btn.addEventListener("click", function () {
+      alpha = +btn.getAttribute("data-a");
+      Array.prototype.forEach.call(picks, function (o) { o.setAttribute("aria-pressed", o === btn ? "true" : "false"); });
+      update1();
+    });
+  });
+  sW.addEventListener("input", update1);
+  sD.addEventListener("input", update1);
+  update1();
+
+  /* ============ Interactive 2: N numbers remember a signal ============ */
+  var L = 300, f = [], s;
+  for (s = 1; s <= L; s++) {
+    var bump = (s - 200) / 12;
+    f.push(Math.sin(2 * Math.PI * s / 110) + 0.6 * Math.sin(2 * Math.PI * s / 47 + 1) + 0.8 * Math.exp(-bump * bump));
+  }
+  var sN = $("sN"), sT = $("sT"), cH = $("cH");
+
+  // State after seeing samples 1..T, for the system  dx/dt = (1/t)(-M x + p u),
+  // M lower triangular (the memory matrix with its sign flipped), bilinear rule:
+  // (I + M/2k) x_k = (I - M/2k) x_{k-1} + p u_k / k.   Solved by forward substitution.
+  function runState(N, T) {
+    var p = [], n, k, j, x = [], rhs = [];
+    for (n = 0; n < N; n++) { p.push(Math.sqrt(2 * n + 1)); x.push(0); rhs.push(0); }
+    function M(a, b) { return a > b ? p[a] * p[b] : (a === b ? a + 1 : 0); }
+    for (k = 1; k <= T; k++) {
+      var c = 1 / (2 * k);
+      for (n = 0; n < N; n++) {
+        var acc = x[n] + p[n] * f[k - 1] / k;
+        for (j = 0; j <= n; j++) acc -= c * M(n, j) * x[j];
+        rhs[n] = acc;
+      }
+      for (n = 0; n < N; n++) {
+        var v = rhs[n];
+        for (j = 0; j < n; j++) v -= c * M(n, j) * x[j];   // x[j], j<n, already updated
+        x[n] = v / (1 + c * (n + 1));
+      }
+    }
+    return { x: x, p: p };
+  }
+
+  function rebuild(st, N, T) {
+    var out = [], i, n;
+    for (i = 1; i <= T; i++) {
+      var z = 2 * (i - 0.5) / T - 1, P0 = 1, P1 = z, v = st.x[0];
+      for (n = 1; n < N; n++) {
+        v += st.x[n] * st.p[n] * P1;
+        var P2 = ((2 * n + 1) * z * P1 - n * P0) / (n + 1);
+        P0 = P1; P1 = P2;
+      }
+      out.push(v);
+    }
+    return out;
+  }
+
+  function update2() {
+    var N = +sN.value, T = +sT.value;
+    $("oN").textContent = N;
+    $("oT").textContent = T;
+    var st = runState(N, T), g = rebuild(st, N, T);
+    var ctx = cH.getContext("2d"), W = cH.width, H = cH.height, pad = 12, lo = -2.3, hi = 2.7, i;
+    function px(i) { return pad + (i - 1) / (L - 1) * (W - 2 * pad); }
+    function py(v) { v = Math.max(lo, Math.min(hi, v)); return H - pad - (v - lo) / (hi - lo) * (H - 2 * pad); }
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, py(0)); ctx.lineTo(W - pad, py(0)); ctx.stroke();
+    // truth: seen part solid, unseen dotted
+    ctx.strokeStyle = SOFT; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (i = 1; i <= T; i++) { if (i === 1) ctx.moveTo(px(i), py(f[i - 1])); else ctx.lineTo(px(i), py(f[i - 1])); }
+    ctx.stroke();
+    if (T < L) {
+      ctx.save(); ctx.setLineDash([2, 5]);
+      ctx.beginPath();
+      for (i = T; i <= L; i++) { if (i === T) ctx.moveTo(px(i), py(f[i - 1])); else ctx.lineTo(px(i), py(f[i - 1])); }
+      ctx.stroke(); ctx.restore();
+    }
+    // reconstruction
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (i = 1; i <= T; i++) { if (i === 1) ctx.moveTo(px(i), py(g[i - 1])); else ctx.lineTo(px(i), py(g[i - 1])); }
+    ctx.stroke();
+    // "now"
+    ctx.save(); ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(px(T), 4); ctx.lineTo(px(T), H - 4); ctx.stroke(); ctx.restore();
+    var e = 0, nrm = 0;
+    for (i = 0; i < T; i++) { e += (g[i] - f[i]) * (g[i] - f[i]); nrm += f[i] * f[i]; }
+    $("lC").textContent = N + " / " + T;
+    $("lE").textContent = Math.sqrt(e / nrm).toFixed(3);
+  }
+
+  sN.addEventListener("input", update2);
+  sT.addEventListener("input", update2);
+  update2();
+})();
+</script>
+</body>
+</html>
