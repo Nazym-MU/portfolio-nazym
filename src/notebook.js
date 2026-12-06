@@ -231,6 +231,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-05-combining-recurrent-convolutional-and-continuous-t.html",
         date: "2026-12-05",
     },
+    {
+        title: "TuckER: knowledge graphs as a factorised tensor",
+        blurb: "Predicts missing facts in a database of (subject, relation, object) triples by giving every relation its own matrix built as a blend of a small set of prototype matrices shared by all relations, a simple linear model that beat the deep networks of its day on all four standard benchmarks.",
+        tags: ["paper of the day", "tensors"],
+        file: "learning/paper-2026-12-06-tucker-tensor-factorization-for-knowledge-graph-co.html",
+        date: "2026-12-06",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

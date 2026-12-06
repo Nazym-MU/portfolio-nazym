@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TuckER: Tensor Factorization for Knowledge Graphs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.6rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+/* sub-heads inside a section */
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+/* section regime line */
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+/* math inside caps rows must keep its own case */
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+  min-width:6.2em;
+}
+.dial output{display:inline-block;min-width:2.2em;text-align:left;font-variant-numeric:tabular-nums}
+.dial-note{
+  font-family:var(--font-hand);
+  font-size:1.1rem;
+  color:var(--ink-soft);
+  margin:-.7rem 0 .6rem;
+  line-height:1.3;
+}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.maps{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(.6rem, 3vw, 1.4rem);
+}
+.maps figure{margin:0}
+.maps figcaption{font-size:1.05rem}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench canvas.sq{aspect-ratio:1 / 1}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a small graph of facts (silhouette) -->
+    <svg class="strip" viewBox="0 0 420 60" fill="currentColor" stroke="currentColor" stroke-width="3" aria-hidden="true">
+      <path d="M30 44 100 14 170 40 240 12 310 42 390 18M100 14 240 12M170 40 310 42" fill="none"/>
+      <circle cx="30" cy="44" r="9"/><circle cx="100" cy="14" r="9"/><circle cx="170" cy="40" r="9"/>
+      <circle cx="240" cy="12" r="9"/><circle cx="310" cy="42" r="9"/><circle cx="390" cy="18" r="9"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; EMNLP 2019</p>
+      <h1>TuckER</h1>
+    </div>
+    <p class="tagline">Tensor Factorization for Knowledge Graph Completion</p>
+    <p class="tagline-hand">Ivana Bala&#382;evi&#263;, Carl Allen, Timothy M. Hospedales &middot; 2019 &middot; 959 citations &middot;
+    <a href="https://arxiv.org/abs/1901.09590">arXiv:1901.09590</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>A database of facts like (Paris, capital of, France) can be stored as a three-way array of 0s and 1s. TuckER guesses the missing facts by factorising that array into one vector per entity, one vector per relation, and a single small three-way array shared by all of them, and this plain trilinear model beat the deep networks of its day.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: mix a relation from two prototypes</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">most facts are missing</span></div>
+    <p class="entry-desc">A <em>knowledge graph</em> is a database of facts stored as triples (subject, relation, object), such as (Paris, capital of, France). The subjects and objects are called <em>entities</em>. Real knowledge graphs hold only a small part of what is true, and adding facts by hand is slow. <em>Link prediction</em> is the task of scoring every triple that is not in the database, so the likely-true ones can be filled in.</p>
+    <p class="entry-desc">Earlier factorisation models were stuck between two bad options. Give each relation its own full square matrix, and the number of trained values grows so fast with the number of relations that rare relations overfit. Give each relation only a diagonal matrix, and the model can no longer tell (a, r, b) from (b, r, a), which is wrong for relations like “parent of”. By 2019 the best results came from convolutional neural networks, which work but are hard to interpret.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">one shared core</span></div>
+    <p class="entry-desc">Give every entity a vector and every relation a vector. Then learn one small three-way array, the <em>core</em>, that is shared by all relations. The core is a stack of “prototype” square matrices. A relation's vector says how much of each prototype to mix, and the mix is that relation's matrix \(W_r\). The score of a triple is the subject vector times \(W_r\) times the object vector.</p>
+    <p class="entry-desc">So each relation still gets a full matrix (which can be asymmetric), but it costs only a short list of mixing weights. Everything relations have in common is learned once, in the core. This is the <em>Tucker decomposition</em> of the fact array, a three-way analogue of a low-rank matrix factorisation.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">best on 4 benchmarks</span></div>
+    <p class="entry-desc">The test: hide a fact, ask the model to rank every entity as the missing object, and record the rank of the right one. The mean reciprocal rank (MRR) averages 1/rank over test facts, so 1.0 is perfect. On FB15k-237 (14,541 entities and 237 relations from Freebase, a database of real-world facts) TuckER scores 0.358, against 0.341 for the best earlier model (a convolutional network) and 0.247 for the best earlier factorisation. On WN18RR (40,943 words linked by 11 dictionary relations) it scores 0.470 against 0.465.</p>
+    <p class="entry-desc">It also needs fewer trained numbers. With 20-dimensional vectors (about 300 thousand numbers) it does almost as well on FB15k-237 as the earlier factorisation models do with 200-dimensional vectors (about 6 million).</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Tucker decomposition</b></p>
+
+  <p>Write \(n_e\) for the number of entities and \(n_r\) for the number of relations. The paper picks two small dimensions: \(d_e\) for entity vectors and \(d_r\) for relation vectors (200 and 200 on the Freebase data, 200 and 30 on the dictionary data).</p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\mathcal X\in\{0,1\}^{n_e\times n_r\times n_e}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">the data</span></div>
+    <p class="entry-desc">The fact array. Entry \((s,r,o)\) is 1 if the triple (subject \(s\), relation \(r\), object \(o\)) is a known fact, and 0 if it is false <em>or</em> simply missing. Fix \(r\) and you get an \(n_e\times n_e\) slice: the adjacency matrix of the directed graph of that one relation. A relation is symmetric exactly when its slice is a symmetric matrix. The array is huge and extremely sparse, and is never stored in full.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(E\in\mathbb R^{n_e\times d_e}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">trained</span></div>
+    <p class="entry-desc">Entity matrix. Row \(s\) is the vector \(e_s\) for entity \(s\). The same row is used whether the entity appears as subject or object.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(R\in\mathbb R^{n_r\times d_r}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">trained</span></div>
+    <p class="entry-desc">Relation matrix. Row \(r\) is the vector \(w_r\) for relation \(r\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\mathcal W\in\mathbb R^{d_e\times d_r\times d_e}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">trained, shared</span></div>
+    <p class="entry-desc">The core tensor. It is dense and unconstrained: no symmetry, sparsity or orthogonality is imposed. Its size depends only on \(d_e\) and \(d_r\), not on how many entities or relations exist. Write \(W^{(k)}\in\mathbb R^{d_e\times d_e}\) for its \(k\)-th slice (fix the middle index at \(k\)).</p>
+  </div>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 200" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <defs>
+        <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <!-- core cube -->
+      <rect x="52" y="50" width="100" height="100" fill="url(#hatch)"/>
+      <path d="M52 50l30-30h100l-30 30M152 150l30-30V20"/>
+      <!-- e_s bar -->
+      <rect x="24" y="50" width="14" height="100"/>
+      <text x="31" y="40" font-family="Oswald, sans-serif" font-size="14" text-anchor="middle" fill="currentColor" stroke="none">e<tspan dy="4" font-size="10">s</tspan></text>
+      <!-- e_o bar -->
+      <rect x="52" y="164" width="100" height="14"/>
+      <text x="102" y="196" font-family="Oswald, sans-serif" font-size="14" text-anchor="middle" fill="currentColor" stroke="none">e<tspan dy="4" font-size="10">o</tspan></text>
+      <!-- w_r bar along depth -->
+      <path d="M166 162l30-30h12l-30 30z"/>
+      <text x="216" y="152" font-family="Oswald, sans-serif" font-size="14" fill="currentColor" stroke="none">w<tspan dy="4" font-size="10">r</tspan></text>
+      <!-- legend -->
+      <text x="250" y="62" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" fill="currentColor" stroke="none">HATCHED CORE: ONE FOR ALL</text>
+      <text x="250" y="88" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" fill="currentColor" stroke="none">e: ONE VECTOR PER ENTITY</text>
+      <text x="250" y="114" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" fill="currentColor" stroke="none">w: ONE VECTOR PER RELATION</text>
+      <path d="M250 126h200" stroke-width="1"/>
+    </svg>
+    <figcaption>a triple's score: plug one vector into each of the cube's three sides and sum everything up.</figcaption>
+  </figure>
+
+  <h3 class="sub">The score is a bilinear form whose matrix is a mix of slices</h3>
+
+  <p>The paper writes the score with <em>mode products</em>: \(\mathcal W\times_n v\) means “contract the \(n\)-th index of \(\mathcal W\) against the vector \(v\)”. Doing it on all three indices leaves a single number:</p>
+  $$\phi(s,r,o)\;=\;\mathcal W\times_1 e_s\times_2 w_r\times_3 e_o\;=\;\sum_{i,k,j}\mathcal W_{ikj}\,(e_s)_i\,(w_r)_k\,(e_o)_j .$$
+  <p>Do the middle contraction first and it becomes ordinary matrix algebra:</p>
+  $$W_r\;=\;\sum_{k=1}^{d_r}(w_r)_k\,W^{(k)}\in\mathbb R^{d_e\times d_e},\qquad \phi(s,r,o)=e_s^{\top}W_r\,e_o .$$
+  <p>So every relation acts on entity vectors through its own square matrix \(W_r\), and \(W_r\) is a linear combination of the \(d_r\) core slices with the relation vector as coefficients. A logistic sigmoid \(\sigma(x)=1/(1+e^{-x})\) turns the score into a probability that the triple is true. For one relation, all \(n_e^2\) scores at once are the matrix \(E\,W_rE^{\top}\), which has rank at most \(d_e\).</p>
+
+  <div class="callout">
+    <span class="callout-label">The fact that does the work: all relation matrices lie in one small subspace</span>
+    <p>Flatten each \(W_r\) into a row vector of length \(d_e^2\) and stack the rows into a matrix \(M\in\mathbb R^{n_r\times d_e^2}\). Flatten the core the same way into \(W_{(2)}\in\mathbb R^{d_r\times d_e^2}\), one slice per row. Then</p>
+    $$M \;=\; R\,W_{(2)},\qquad \operatorname{rank}M\le d_r .$$
+    <p>That is an ordinary low-rank factorisation. The relation matrices are forced into a \(d_r\)-dimensional subspace of the \(d_e^2\)-dimensional space of all matrices. The core holds a basis of that subspace, and each relation stores only its coordinates.</p>
+    <p>The earlier model with a free matrix per relation (RESCAL) is the case where \(M\) is unconstrained. On the larger Freebase benchmark, with 1,345 relations and \(d_e=200\), that is \(1345\times200^2\approx 53.8\) million numbers. TuckER's core has \(200^3=8\) million, plus \(1345\times200\approx0.27\) million coordinates. A rare relation with few training facts now only has to pin down 200 coordinates in a basis that the common relations have already learned.</p>
+  </div>
+
+  <h3 class="sub">Why a full \(W_r\) matters: symmetric and antisymmetric parts</h3>
+
+  <p>Split \(W_r=H+K\) into its symmetric part \(H=\tfrac12(W_r+W_r^{\top})\) and antisymmetric part \(K=\tfrac12(W_r-W_r^{\top})\). Swapping subject and object leaves \(e_s^{\top}He_o\) unchanged and flips the sign of \(e_s^{\top}Ke_o\). So \(H\) carries whatever is mutual about the relation and \(K\) carries its direction. The reversed relation is just \(W_r^{\top}\).</p>
+  <p>A model whose relation matrices are all diagonal (the earlier model DistMult) has \(K=0\) for every relation, so it must give (a, r, b) and (b, r, a) the same score. TuckER puts no constraint on the core, so \(K\) can be anything.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example</span>
+    <p>\(d_e=d_r=2\). Core slices \(W^{(1)}=\begin{pmatrix}1&0\\0&1\end{pmatrix}\) and \(W^{(2)}=\begin{pmatrix}0&1\\-1&0\end{pmatrix}\). Relation vector \(w_r=(0.5,\ 1)\), so \(W_r=\begin{pmatrix}0.5&1\\-1&0.5\end{pmatrix}\). Entities \(e_a=(1,2)\), \(e_b=(3,1)\).</p>
+    <p>\(\phi(a,r,b)=e_a^{\top}W_re_b=(1\ \ 2)\binom{2.5}{-2.5}=-2.5\), and \(\phi(b,r,a)=(3\ \ 1)\binom{2.5}{0}=7.5\).</p>
+    <p>The symmetric part contributes \(0.5\,(e_a\!\cdot e_b)=2.5\) both ways. The antisymmetric part contributes \(e_a^{\top}W^{(2)}e_b=1\cdot1-2\cdot3=-5\) one way and \(+5\) the other. Totals: \(2.5-5=-2.5\) and \(2.5+5=7.5\). After the sigmoid: probability 0.08 that (a, r, b) holds and 0.999 that (b, r, a) does.</p>
+  </div>
+
+  <h3 class="sub">Older models are TuckER with a hard-wired core</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">RESCAL (2011)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(R=I\)</span></div>
+    <p class="entry-desc">Set \(d_r=n_r\) and \(R\) to the identity. Each relation then owns one whole slice of the core. Fully flexible, nothing shared.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">DistMult (2015)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">superdiagonal core</span></div>
+    <p class="entry-desc">Set \(d_r=d_e\) and \(\mathcal W_{ikj}=1\) when \(i=k=j\), else 0. Then \(W_r=\operatorname{diag}(w_r)\) and the score is \(\sum_i (e_s)_i(w_r)_i(e_o)_i\). A Tucker decomposition with a superdiagonal core is the other classic tensor factorisation, a sum of rank-one terms (called CP). Every \(W_r\) is symmetric, so only symmetric relations fit.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">ComplEx (2016), SimplE (2018)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">a few fixed ±1, ½</span></div>
+    <p class="entry-desc">Both repair DistMult's symmetry with a trick (complex-valued vectors; two vectors per entity). The paper shows each equals TuckER with vectors of length \(2d_e\) and a core that is zero except for a few fixed diagonals of \(\pm1\) or \(\tfrac12\). They are the same model with the core frozen to a sparse pattern. TuckER learns it instead.</p>
+  </div>
+
+  <h3 class="sub">How it is fitted</h3>
+
+  <p>The classical way to compute a Tucker decomposition uses SVDs of the flattened array and gives orthonormal factor matrices. That does not apply here. The targets are 0 and 1 <em>after</em> a sigmoid, so the array being factorised would have entries \(\pm\infty\). Instead \(E\), \(R\) and \(\mathcal W\) are all trained by gradient descent on the cross-entropy between predicted probabilities and the 0/1 labels. For a pair (subject \(s\), relation \(r\)) the scores against every candidate object come from one product, \(E\,(W_r^{\top}e_s)\in\mathbb R^{n_e}\), so each training step scores a whole row of the fact array at once.</p>
+  <p>The factorisation is not unique. For any invertible \(d_r\times d_r\) matrix \(C\), replacing \(R\) by \(RC\) and the slices by \(C^{-1}\)-combinations of themselves leaves every \(W_r\) unchanged, and likewise for \(E\). Only the subspaces are determined, not the individual prototypes.</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Mix a Relation From Two Prototypes</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>\(W_r=w_1W^{(1)}+w_2W^{(2)}\)</b></p>
+
+  <p>A toy TuckER with \(d_e=d_r=2\). Six entities A to F have fixed 2-d vectors on a circle (left panel). The core has two slices: \(W^{(1)}=I\), which is symmetric, and \(W^{(2)}=\begin{pmatrix}0&1\\-1&0\end{pmatrix}\), a quarter-turn, which is antisymmetric. The two sliders are the relation vector \(w_r=(w_1,w_2)\). The right panel shows the predicted probability of every triple (row = subject, column = object, darker = more likely). On the left, an arrow from subject to object is drawn for each pair with probability above 0.8.</p>
+  <p><strong>Try:</strong> start at \(w_1=1,\ w_2=0\). Then set \(w_1=0,\ w_2=1\). Then mix them, and finally make \(w_2\) negative.</p>
+  <p><strong>Notice:</strong> with only \(w_1\) the grid is symmetric about its diagonal and every link has an arrowhead at both ends: the relation means “is close to”. With only \(w_2\) the links become one-way and run around the circle, cells \((s,o)\) and \((o,s)\) always sum to 1, and the diagonal is exactly 0.5 because \(x^{\top}W^{(2)}x=0\) for every \(x\). A negative \(w_2\) reverses every arrow: that is the transpose of \(W_r\), the inverse relation. Through all of this the entity vectors never move. Two numbers pick a whole relation out of the shared core.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="w1">w<sub>1</sub> = <output id="w1v" for="w1">1.0</output></label>
+      <input id="w1" type="range" min="-1" max="1" value="1" step="0.1">
+    </div>
+    <p class="dial-note">weight on the symmetric prototype</p>
+    <div class="dial">
+      <label for="w2">w<sub>2</sub> = <output id="w2v" for="w2">0.0</output></label>
+      <input id="w2" type="range" min="-1" max="1" value="0" step="0.1">
+    </div>
+    <p class="dial-note">weight on the antisymmetric prototype</p>
+    <div class="maps">
+      <figure><canvas id="cP" class="sq" width="360" height="360"></canvas><figcaption>entity vectors; arrows = predicted facts</figcaption></figure>
+      <figure><canvas id="cG" class="sq" width="360" height="360"></canvas><figcaption>probability of (row, r, column)</figcaption></figure>
+    </div>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">relation matrix \(W_r\), by rows</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lW">–</span></div>
+      <div class="entry"><span class="entry-name">P(A, r, B)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lAB">–</span></div>
+      <div class="entry"><span class="entry-name">P(B, r, A)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lBA">–</span></div>
+      <div class="entry"><span class="entry-name">antisymmetric share of \(\|W_r\|_F^2\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lK">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>From the paper</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Complex numbers were a sparse real core all along</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(a+bJ\)</span></div>
+    <p class="entry-desc">ComplEx gives each relation a complex vector with real part \(a\) and imaginary part \(b\), and scores a triple by the real part of a complex product. Stack the real and imaginary parts of each entity vector into one real vector of length \(2d_e\), and that score is \(e_s^{\top}W_re_o\) with</p>
+    $$W_r=\begin{pmatrix}\operatorname{diag}(a)&\operatorname{diag}(b)\\-\operatorname{diag}(b)&\operatorname{diag}(a)\end{pmatrix}.$$
+    <p class="entry-desc">Coordinate pair by coordinate pair this is \(a_iI+b_iJ\) with \(J=\begin{pmatrix}0&1\\-1&0\end{pmatrix}\): the usual way to write a complex number as a real \(2\times2\) matrix. The symmetric part is \(a\), the antisymmetric part is \(b\). The interactive above is this model with \(d_e=1\). In TuckER terms, ComplEx is a core with \(3d_e\) entries fixed to \(+1\), \(d_e\) fixed to \(-1\), and the rest to 0.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The learned matrices show each relation's symmetry</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Figure 3</span></div>
+    <p class="entry-desc">Nobody tells the model which relations are symmetric. After training on the dictionary data, the matrix \(W_r\) for “derivationally related form” (two words built from the same root, a mutual relation) comes out approximately symmetric about its diagonal. The matrix for “hypernym” (the one-way link between a word and its broader category, as with dog and animal) shows no such pattern.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Sharing pays most when relations are many</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">1,345 relations</span></div>
+    <p class="entry-desc">On the Freebase benchmark with 1,345 relations, TuckER puts the right answer first 74.1% of the time, against 59.9% for ComplEx and 66.0% for SimplE. On the 11-relation dictionary data the gap is a few points, and there TuckER uses about 9.4 million trained numbers against their 16.4 million. Across all four benchmarks it is beaten on one metric only (right answer in the top ten on the older dictionary set, 0.958 against a graph neural network's 0.964).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A three-line proof that it can fit anything</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(d_e=n_e,\ d_r=n_r\)</span></div>
+    <p class="entry-desc">Take \(E\) and \(R\) to be identity matrices, so every entity and relation vector is a standard basis vector, and set \(\mathcal W_{sro}\) to \(+1\) for true triples and \(-1\) for false ones. The score of a triple is then just that entry, so any set of facts can be separated. This is a sufficient size, not a necessary one; the comparable known bound for ComplEx is \(n_e\cdot n_r\). The paper stresses that you want far smaller dimensions in practice: a model big enough to memorise the array predicts nothing new.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>Score a fact as \(e_s^{\top}W_re_o\), and make every relation's matrix \(W_r\) a linear combination of a small shared set of prototype matrices: relations keep full, possibly asymmetric matrices, but all of them live in one low-dimensional subspace, and that sharing is what lets a linear model beat deep ones.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>TuckER: Tensor Factorization for Knowledge Graph Completion</strong>, by Ivana Bala&#382;evi&#263;, Carl Allen and Timothy M. Hospedales (University of Edinburgh), EMNLP 2019.
+  <a href="https://arxiv.org/abs/1901.09590">arxiv.org/abs/1901.09590</a></p>
+  <p class="signoff">Written from the full text (arXiv v2). Benchmark numbers are from the paper's tables. The 53.8M-versus-8M parameter count and the stacked-matrix rank statement are my own arithmetic from the paper's definitions. The trained model also uses batch normalisation and dropout. The interactive is a toy, not trained weights.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var names = ["A", "B", "C", "D", "E", "F"];
+  var deg = [10, 50, 95, 160, 205, 300];
+  var SC = 1.6, n = names.length;
+  var E = deg.map(function (d) {
+    var t = d * Math.PI / 180;
+    return [SC * Math.cos(t), SC * Math.sin(t)];
+  });
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3";
+
+  var s1 = document.getElementById("w1"), s2 = document.getElementById("w2");
+  var cP = document.getElementById("cP"), cG = document.getElementById("cG");
+
+  function sig(x) { return 1 / (1 + Math.exp(-x)); }
+  function fmt(x, d) {
+    if (Math.abs(x) < 1e-9) x = 0;
+    return x.toFixed(d).replace("-", "\u2212");
+  }
+
+  // P[s][o] = sigmoid(e_s^T W_r e_o), W_r = w1*I + w2*[[0,1],[-1,0]]
+  function probs(w1, w2) {
+    var P = [], s, o;
+    for (s = 0; s < n; s++) {
+      P.push([]);
+      for (o = 0; o < n; o++) {
+        var dot = E[s][0] * E[o][0] + E[s][1] * E[o][1];
+        var cross = E[s][0] * E[o][1] - E[s][1] * E[o][0];
+        P[s].push(sig(w1 * dot + w2 * cross));
+      }
+    }
+    return P;
+  }
+
+  function drawPlane(P) {
+    var ctx = cP.getContext("2d"), W = cP.width, H = cP.height;
+    var cx = W / 2, cy = H / 2, k = 78, rad = 17;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = INK;
+
+    // axes and guide circle
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 6]);
+    ctx.beginPath();
+    ctx.moveTo(14, cy); ctx.lineTo(W - 14, cy);
+    ctx.moveTo(cx, 14); ctx.lineTo(cx, H - 14);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, SC * k, 0, 2 * Math.PI); ctx.stroke();
+    ctx.restore();
+
+    var pts = E.map(function (e) { return [cx + e[0] * k, cy - e[1] * k]; });
+
+    // arrows for confident predictions
+    ctx.lineWidth = 2;
+    var s, o;
+    for (s = 0; s < n; s++) for (o = 0; o < n; o++) {
+      if (s === o || P[s][o] <= 0.8) continue;
+      var ax = pts[s][0], ay = pts[s][1], bx = pts[o][0], by = pts[o][1];
+      var dx = bx - ax, dy = by - ay, L = Math.sqrt(dx * dx + dy * dy);
+      var ux = dx / L, uy = dy / L;
+      var x0 = ax + ux * (rad + 2), y0 = ay + uy * (rad + 2);
+      var x1 = bx - ux * (rad + 3), y1 = by - uy * (rad + 3);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      var hl = 13, hw = 6;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 - ux * hl - uy * hw, y1 - uy * hl + ux * hw);
+      ctx.lineTo(x1 - ux * hl + uy * hw, y1 - uy * hl - ux * hw);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // entity points
+    ctx.font = "600 20px Oswald, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (s = 0; s < n; s++) {
+      ctx.beginPath(); ctx.arc(pts[s][0], pts[s][1], rad, 0, 2 * Math.PI);
+      ctx.fillStyle = PAPER; ctx.fill();
+      ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.fillText(names[s], pts[s][0], pts[s][1] + 1);
+    }
+  }
+
+  function drawGrid(P) {
+    var ctx = cG.getContext("2d"), W = cG.width, H = cG.height;
+    var m = 34, cell = (W - m - 6) / n, s, o;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, W, H);
+    ctx.font = "600 20px Oswald, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = INK;
+    for (s = 0; s < n; s++) {
+      ctx.fillText(names[s], m / 2, m + s * cell + cell / 2);
+      ctx.fillText(names[s], m + s * cell + cell / 2, m / 2 + 1);
+    }
+    for (s = 0; s < n; s++) for (o = 0; o < n; o++) {
+      ctx.globalAlpha = P[s][o];
+      ctx.fillStyle = INK;
+      ctx.fillRect(m + o * cell, m + s * cell, cell, cell);
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1;
+    for (s = 0; s <= n; s++) {
+      ctx.beginPath();
+      ctx.moveTo(m, m + s * cell); ctx.lineTo(m + n * cell, m + s * cell);
+      ctx.moveTo(m + s * cell, m); ctx.lineTo(m + s * cell, m + n * cell);
+      ctx.stroke();
+    }
+    // dashed main diagonal, to judge symmetry against
+    ctx.save();
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = PAPER;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(m, m); ctx.lineTo(m + n * cell, m + n * cell); ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(m, m); ctx.lineTo(m + n * cell, m + n * cell); ctx.stroke();
+    ctx.restore();
+  }
+
+  function update() {
+    var w1 = +s1.value, w2 = +s2.value;
+    var P = probs(w1, w2);
+    document.getElementById("w1v").textContent = fmt(w1, 1);
+    document.getElementById("w2v").textContent = fmt(w2, 1);
+    drawPlane(P);
+    drawGrid(P);
+    document.getElementById("lW").textContent =
+      "[" + fmt(w1, 1) + ", " + fmt(w2, 1) + "] [" + fmt(-w2, 1) + ", " + fmt(w1, 1) + "]";
+    document.getElementById("lAB").textContent = fmt(P[0][1], 2);
+    document.getElementById("lBA").textContent = fmt(P[1][0], 2);
+    var tot = w1 * w1 + w2 * w2;
+    document.getElementById("lK").textContent = tot < 1e-12 ? "\u2013" : fmt(w2 * w2 / tot, 2);
+  }
+
+  s1.addEventListener("input", update);
+  s2.addEventListener("input", update);
+  update();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
+})();
+</script>
+</body>
+</html>
