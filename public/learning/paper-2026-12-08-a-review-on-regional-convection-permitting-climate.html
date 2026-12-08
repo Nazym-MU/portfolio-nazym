@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convection-Permitting Climate Models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.3rem, 6.5vw, 4.2rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial output{display:inline-block;min-width:2.6em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.bench figure{margin:0}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+  max-width:var(--measure);
+  margin-left:auto;
+  margin-right:auto;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  body{padding:16px 0}
+  .sheet{border-left:none;border-right:none;padding-left:16px;padding-right:16px}
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a mountain ridge (outline) over the blocky terrain a coarse grid sees (hatched) -->
+    <svg class="strip" viewBox="0 0 420 60" fill="none" stroke="currentColor" aria-hidden="true">
+      <defs>
+        <pattern id="hatch0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <path d="M0 60V42H60V26H120V32H180V38H240V22H300V40H360V42H420V60Z" fill="url(#hatch0)" stroke-width="1"/>
+      <path d="M0 50L30 44 55 30 70 36 95 8 110 24 130 18 150 40 175 34 200 46 230 28 250 4 265 20 285 16 305 38 340 42 370 30 395 44 420 48" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M0 59.5H420" stroke-width="1"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; Reviews of Geophysics 2015 &middot; 1,340 citations</p>
+      <h1>Convection-Permitting Climate Models</h1>
+    </div>
+    <p class="tagline">A review on regional convection-permitting climate modeling: demonstrations, prospects, and challenges</p>
+    <p class="tagline-hand">A. Prein, W. Langhans, G. Fosser et al. &middot; 2015 &middot;
+    <a href="https://doi.org/10.1002/2014RG000475">doi:10.1002/2014RG000475</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>This review gathers the first decade of regional climate simulations run on grids fine enough (under 4&nbsp;km) to draw thunderstorms directly instead of estimating them, and sums up what that buys, what it costs, and what is still missing.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: coarse-grain a storm</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">grid &gt; 10&nbsp;km</span></div>
+    <p class="entry-desc">A climate model solves the equations of the atmosphere (wind, temperature, pressure, moisture) on a 3-D grid and steps them forward for decades. A <em>regional</em> model does this over one area, such as Europe, fed at its edges by a coarser global model. Traditional models, which the paper calls large-scale models, use grid boxes more than 10&nbsp;km wide.</p>
+    <p class="entry-desc">A thunderstorm's rising core, the <em>updraft</em>, is a few kilometres wide, so it fits inside one box and the model cannot see it. A <em>convection parameterization</em> fills the gap: a set of rules that estimates, from box averages alone, how much rain and vertical mixing the invisible storms should produce. The review names these schemes a major source of errors and uncertainty.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">grid &lt; 4&nbsp;km</span></div>
+    <p class="entry-desc">Shrink the grid below 4&nbsp;km. Deep storms then span several grid boxes, the equations simulate them directly, and the convection scheme is switched off. These are <em>convection-permitting models</em> (CPMs). Mountains and coastlines also come out sharper. The price is computing power, so the first CPM climate runs appeared only around 2005.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">review</span></div>
+    <p class="entry-desc">Pooling the studies that compared CPMs with coarser models, the clearest gains are for statistics of deep convection (short intense rain, the daily cycle of storms), for mountain regions, and for extreme events. In future-climate runs, CPMs suggest more flash floods, changed hail-storm characteristics, and less snow on mountains. The authors call for coordinated modelling programmes, because the physics still below 4&nbsp;km (turbulence, cloud droplets, shallow clouds) still needs parameterizations.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Projection, circulant, spectral radius</b></p>
+
+  <p>The abstract contains no equations. This section is the standard numerical machinery behind its three claims: coarse models <em>must</em> parameterize storms, fine models can stop, and fine models are expensive. Each claim comes down to one matrix fact. None of these derivations are the paper's own.</p>
+
+  <h3 class="sub">1 &middot; A coarse grid is an orthogonal projection</h3>
+
+  <p>Take a 1-D strip of atmosphere cut into \(N\) fine cells, 1&nbsp;km each. Let \(w\in\mathbb R^N\) be the vertical wind in each cell (positive means rising) and \(q\in\mathbb R^N\) the water-vapour content. A coarse model with boxes of \(m\) fine cells sees only box averages. Averaging is the matrix</p>
+  $$P=\operatorname{blockdiag}\!\Big(\tfrac1m\mathbf 1\mathbf 1^{\top},\ \dots,\ \tfrac1m\mathbf 1\mathbf 1^{\top}\Big)\in\mathbb R^{N\times N},\qquad P=P^{\top}=P^2 ,$$
+  <p>where \(\mathbf 1\) is the all-ones vector of length \(m\). So \(P\) is an orthogonal projection: symmetric, idempotent, eigenvalues \(1\) (multiplicity \(N/m\), eigenvectors constant on each box) and \(0\) (everything that averages to zero within a box). The model's whole state lives in the range of \(P\).</p>
+
+  <p>The quantity that makes rain is the upward transport of moisture, \(\tfrac1N\langle w,q\rangle\): rising air carries vapour up, where it cools and condenses. Because \(P(I-P)=0\), the cross terms vanish and the transport splits exactly in two:</p>
+  $$\langle w,q\rangle=\underbrace{\langle Pw,\,Pq\rangle}_{\text{resolved}}\;+\;\underbrace{\langle (I-P)w,\,(I-P)q\rangle}_{\text{subgrid}} .$$
+  <p>The first term is computable from what the model stores. The second depends on the within-box fluctuations \((I-P)w\) and \((I-P)q\), which lie in the kernel of \(P\) and are therefore lost. A convection parameterization is a guess of the second term as a function of \(Pw, Pq\) and other box averages. No exact such function exists, since \(P\) is not injective. This is the <em>closure problem</em>, and the abstract's “major source of errors” lives here.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: all the transport is invisible</span>
+    <p>One box of \(m=2\) cells: a moist updraft next to dry sinking air, \(w=(2,-2)\), \(q=(2,0)\). Then \(Pw=(0,0)\) and \(Pq=(1,1)\), so the resolved term is \(0\).</p>
+    <p>The true transport is \(\langle w,q\rangle=4+0=4\), so the subgrid term is all of it: \((I-P)w=(2,-2)\), \((I-P)q=(1,-1)\), inner product \(2+2=4\). The coarse model sees still air of average moisture, while a storm is lifting water.</p>
+  </div>
+
+  <p>A CPM shrinks the boxes until \(m\) is smaller than an updraft. The storm's \(w\) and \(q\) then lie mostly in the range of \(P\), and most of the transport moves into the resolved term. Grid spacings between roughly 4 and 10&nbsp;km are often called the “gray zone”: storms are half in each term, and neither the dynamics nor the scheme handles them cleanly.</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 210" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <defs>
+        <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <!-- left: one 12 km column -->
+      <rect x="20" y="30" width="180" height="150"/>
+      <path d="M58 62Q100 46 152 58Q134 68 118 70C121 100 124 140 121 180H95C92 140 95 100 99 70Q80 68 58 62Z" fill="url(#hatch)" stroke-width="1.5"/>
+      <path d="M108 170V86M101 96l7-12 7 12" stroke-width="2.2"/>
+      <text x="110" y="22" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">ONE 12 KM BOX</text>
+      <text x="110" y="200" font-family="Oswald, sans-serif" font-size="11" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">STORM = SUBGRID GUESS</text>
+      <!-- right: four 3 km columns -->
+      <rect x="280" y="30" width="180" height="150"/>
+      <path d="M325 30V180M370 30V180M415 30V180" stroke-width="1" stroke-dasharray="3 4"/>
+      <path d="M318 62Q360 46 412 58Q394 68 378 70C381 100 384 140 381 180H355C352 140 355 100 359 70Q340 68 318 62Z" fill="url(#hatch)" stroke-width="1.5"/>
+      <path d="M368 170V86M361 96l7-12 7 12" stroke-width="2.2"/>
+      <text x="370" y="22" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">FOUR 3 KM BOXES</text>
+      <text x="370" y="200" font-family="Oswald, sans-serif" font-size="11" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">UPDRAFT ON THE GRID</text>
+      <path d="M220 105h40M252 98l8 7-8 7" stroke-width="1.5"/>
+    </svg>
+    <figcaption>same storm, same 12 km of ground. on the left its updraft is averaged away; on the right it occupies its own column.</figcaption>
+  </figure>
+
+  <h3 class="sub">2 &middot; The grid's derivative is a skew-symmetric circulant</h3>
+
+  <p>Even resolved features are only approximately right. Take the simplest piece of the dynamics, <em>advection</em>: a quantity \(u\) carried along by a wind of constant speed \(c\), \(u_t+c\,u_x=0\). On a periodic grid of \(N\) points with spacing \(\Delta x\), the centred difference \((Du)_j=(u_{j+1}-u_{j-1})/(2\Delta x)\) replaces \(\partial_x\). The matrix \(D\) is <em>circulant</em> (each row is the previous one shifted) and <em>skew-symmetric</em> (\(D^{\top}=-D\)). Every circulant is diagonalized by the discrete Fourier transform, so the eigenvectors are the grid waves \(f_j=e^{i\theta j}\), \(\theta=2\pi n/N\), with</p>
+  $$D f=\frac{i\sin\theta}{\Delta x}\,f \qquad\text{vs. the exact}\qquad \partial_x e^{ikx}=ik\,e^{ikx},\quad k=\theta/\Delta x .$$
+  <p>The eigenvalues are purely imaginary, as skew-symmetry demands, so the scheme neither damps nor amplifies. But a wave of wavelength \(\lambda\) moves at \(\sin\theta/\theta\) of the true speed, with \(\theta = 2\pi\Delta x/\lambda\): fine for long waves, badly wrong for waves only a few grid lengths long.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: the 2Δx wave is frozen</span>
+    <p>\(N=4\), \(\Delta x=1\): \(\;D=\tfrac12\begin{pmatrix}0&1&0&-1\\-1&0&1&0\\0&-1&0&1\\1&0&-1&0\end{pmatrix}\).</p>
+    <p>The shortest wave \(v=(1,-1,1,-1)\) gives \(Dv=0\): the grid sees a wave with zero slope, so advection never moves it. The 4-point wave \(f=(1,i,-1,-i)\) gives \(Df=i\,f\), while the true derivative of \(e^{i\pi x/2}\) is \(i\tfrac{\pi}{2}\approx1.571i\). That wave moves at \(1/1.571=64\%\) of the correct speed.</p>
+  </div>
+
+  <p>This is why a model's <em>effective</em> resolution is often quoted as several grid lengths (around 4 to 7&nbsp;\(\Delta x\)). A 3&nbsp;km model draws a storm a few kilometres wide coarsely. It <em>permits</em> convection rather than fully resolving it, hence the name.</p>
+
+  <h3 class="sub">3 &middot; The time step is set by a spectral radius</h3>
+
+  <p>After discretising space, advection becomes the linear ODE \(u'=-cDu\). Its exact flow \(e^{-tcD}\) is orthogonal, since the exponential of a skew-symmetric matrix is orthogonal, so \(\|u\|\) is conserved. A time-stepping method with step \(\Delta t\) replaces that flow by a polynomial \(R(\Delta t\,(-cD))\). It is stable iff \(|R(z)|\le1\) at every eigenvalue \(z=-i\,c\Delta t\sin\theta/\Delta x\). Those eigenvalues fill the imaginary segment up to the spectral radius \(\rho(c\Delta t D)=c\Delta t/\Delta x\), the <em>Courant number</em>.</p>
+
+  <div class="callout">
+    <span class="callout-label">Which time-steppers survive an imaginary spectrum</span>
+    <p>Forward Euler, \(R(z)=1+z\): \(|1+iy|^2=1+y^2&gt;1\) for every \(y\ne0\). It is unstable at <em>any</em> \(\Delta t\).</p>
+    <p>Third-order Runge–Kutta, a common choice in weather models, has \(R(z)=1+z+\tfrac{z^2}{2}+\tfrac{z^3}{6}\):</p>
+    $$|R(iy)|^2=\Big(1-\tfrac{y^2}{2}\Big)^2+\Big(y-\tfrac{y^3}{6}\Big)^2=1-\tfrac{y^4}{12}+\tfrac{y^6}{36}\le1\iff y^2\le3 .$$
+    <p>So the condition is \(c\Delta t/\Delta x\le\sqrt3\): the time step must shrink in proportion to the grid spacing.</p>
+  </div>
+
+  <p>Now count the cost over a fixed region with a fixed number of vertical levels. Halving \(\Delta x\) multiplies the columns by \(4\) and the time steps by \(2\), so</p>
+  $$\text{cost}\;\propto\;\Delta x^{-2}\cdot\Delta x^{-1}=\Delta x^{-3},\qquad 12\text{ km}\to3\text{ km}:\ 4^3=64\times .$$
+  <p>That cube is the “high demand on computational resources” in the abstract, and it is why decade-long CPM runs only became feasible around 2005.</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>Coarse-grain a storm</b></p>
+
+  <p>Below is a made-up 96&nbsp;km strip at 1&nbsp;km resolution: six storms with narrow moist updrafts and gentle sinking air everywhere else. The top trace is vertical wind \(w\) and the bottom is moisture \(q\). Thin lines are the fine truth; thick steps and hatching are what a model with grid spacing \(\Delta x\) stores, namely \(Pw\) and \(Pq\).</p>
+  <p><strong>Try:</strong> start at 12&nbsp;km, then drag down to 3 and 1, and up to 48. <strong>Notice:</strong> at coarse spacing the updraft peaks are smeared into low, wide blocks, and the resolved share \(\langle Pw,Pq\rangle/\langle w,q\rangle\) collapses. Everything else must come from a parameterization. Watch the cost column climb as the cube of the refinement.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="dx">Δx = <output id="dxv" for="dx">12 km</output></label>
+      <input id="dx" type="range" min="0" max="10" value="6" step="1">
+    </div>
+    <figure>
+      <canvas id="cG" width="640" height="300"></canvas>
+      <figcaption>top: vertical wind \(w\) (zero line marked) &middot; bottom: moisture \(q\) &middot; thin: truth &middot; thick + hatched: grid-box average</figcaption>
+    </figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">regime</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="gR">–</span></div>
+      <div class="entry"><span class="entry-name">grid boxes across 96 km</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="gN">–</span></div>
+      <div class="entry"><span class="entry-name">transport resolved by the grid</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="gF">–</span></div>
+      <div class="entry"><span class="entry-name">left for the parameterization</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="gS">–</span></div>
+      <div class="entry"><span class="entry-name">cost vs a 12 km model, \(\propto\Delta x^{-3}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="gC">–</span></div>
+    </div>
+  </div>
+
+  <p class="regime" style="margin-top:2.4rem">Interactive<b>How fast does the grid move a wave?</b></p>
+  <p>A wave \(\lambda\) long (in grid lengths) is carried by the wind for exactly one wavelength. The exact solution ends where it began. The centred scheme from section II moves it at \(\sin\theta/\theta\) of the right speed, so it lags. A wider 4th-order stencil, \((-u_{j+2}+8u_{j+1}-8u_{j-1}+u_{j-2})/(12\Delta x)\), has eigenvalue \(i(8\sin\theta-\sin2\theta)/(6\Delta x)\) and lags less. Time stepping is treated as exact here, so only the spatial error shows.</p>
+  <p><strong>Try:</strong> slide \(\lambda\) from 24 down to 2. <strong>Notice:</strong> above about 8 grid lengths both schemes are close. At 4, the centred scheme is a third of a cycle behind, and at 2 both waves stand still, the frozen wave from the tiny example.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="wl">λ = <output id="wlv" for="wl">4</output> Δx</label>
+      <input id="wl" type="range" min="2" max="24" value="4" step="1">
+    </div>
+    <figure>
+      <canvas id="cW" width="640" height="220"></canvas>
+      <figcaption>solid: exact &middot; dashed, dots at grid points: centred (2nd-order) &middot; dotted: 4th-order</figcaption>
+    </figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">speed, centred scheme</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="w2">–</span></div>
+      <div class="entry"><span class="entry-name">speed, 4th-order scheme</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="w4">–</span></div>
+      <div class="entry"><span class="entry-name">this wave on a 3 km grid</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="wk">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Connections<b>Abstract + background</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Averaging flattens mountains</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\max Ph\le\max h\)</span></div>
+    <p class="entry-desc">Apply \(P\) to a terrain-height profile \(h\) and every peak drops to its box average, as in the header strip. A coarse model's Alps are lower and smoother, so its air is warmer at altitude and air rises and rains out in the wrong places. The abstract's mountain gains and its projected loss of mountain snowpack both rest on getting \(h\) closer to the truth.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Climate-change signals only a CPM can see</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">flash floods, hail</span></div>
+    <p class="entry-desc">Flash floods come from hour-long downpours over a few kilometres, and hail from strong updrafts. Both live in the subgrid term of a coarse model, so a coarse model can only report them through its parameterization. The review's CPM evidence points to more flash floods and changed hail-storm characteristics in a warmer climate.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Same algebra as Schrödinger</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(H=iD\)</span></div>
+    <p class="entry-desc">Set \(H=i c D\). Skew-symmetric \(D\) makes \(H\) Hermitian, and \(u'=-cDu\) becomes \(i\,u'=Hu\), a Schrödinger equation whose propagator \(e^{-iHt}\) is unitary. Grid waves are its energy eigenstates, and \(\sin\theta/\Delta x\) is a lattice dispersion relation, the same one as a tight-binding chain in solid-state physics.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">CPMs as teachers for ML</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">learn the closure</span></div>
+    <p class="entry-desc">Since the review, a popular route to better coarse models has been to run a CPM, apply \(P\), and train a neural network to predict the subgrid term \(\langle (I-P)w,(I-P)q\rangle\) from \(Pw,Pq\). That is the closure problem posed as supervised regression, with the fine model as ground truth.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>A climate grid is a projection \(P\). The storm transport hiding in its kernel, \(\langle (I-P)w,(I-P)q\rangle\), has to be guessed. Shrinking the grid below 4&nbsp;km moves storms into the range of \(P\), so they can be simulated instead of guessed, at a cost that grows like \(\Delta x^{-3}\).</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>A review on regional convection-permitting climate modeling: Demonstrations, prospects, and challenges</strong>, by A. Prein, W. Langhans, G. Fosser, A. Ferrone, N. Ban, K. Goergen, M. Keller, M. Tölle, O. Gutjahr, F. Feser, E. Brisson, S. Kollet, J. Schmidli, N. van Lipzig and R. Leung. <em>Reviews of Geophysics</em>, 2015.
+  <a href="https://doi.org/10.1002/2014RG000475">doi.org/10.1002/2014RG000475</a></p>
+  <p class="signoff">No PDF was available. This page was written from the abstract only. The paper's own claims (the 4 and 10 km thresholds, where CPMs help, the projected changes) come from it. The linear algebra (projection, circulant derivative, stability bound, cost scaling) is standard numerical background chosen to explain those claims, not equations taken from the review. Both interactives use synthetic data.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", SOFT = css("--ink-soft") || "#4a463f", PAPER = css("--paper") || "#f4efe3";
+
+  function hatchPattern(ctx) {
+    var t = document.createElement("canvas");
+    t.width = 6; t.height = 6;
+    var h = t.getContext("2d");
+    h.strokeStyle = INK; h.lineWidth = 1.2;
+    h.beginPath();
+    h.moveTo(-1, 1); h.lineTo(1, -1);
+    h.moveTo(0, 6); h.lineTo(6, 0);
+    h.moveTo(5, 7); h.lineTo(7, 5);
+    h.stroke();
+    return ctx.createPattern(t, "repeat");
+  }
+
+  /* ---------- Interactive 1: coarse-grain a storm ---------- */
+  var N = 96, SIZES = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48];
+  var storms = [[12.3, 9], [17.6, 5], [41.2, 7], [63.5, 10], [67.8, 6], [85.1, 4]];
+  var w = [], q = [], i, j, k;
+  for (i = 0; i < N; i++) {
+    var x = i + 0.5, a = 0, b = 0;
+    for (j = 0; j < storms.length; j++) {
+      var d = x - storms[j][0];
+      a += storms[j][1] * Math.exp(-d * d / 2);        // narrow updraft
+      b += 3 * Math.exp(-d * d / (2 * 2.6));           // moist plume, a little wider
+    }
+    w.push(a); q.push(b);
+  }
+  var mw = 0;
+  for (i = 0; i < N; i++) mw += w[i];
+  mw /= N;
+  for (i = 0; i < N; i++) w[i] -= mw;                   // compensating subsidence: mean w = 0
+
+  function coarse(f, m) {
+    var out = [], s0, s;
+    for (s0 = 0; s0 < N; s0 += m) {
+      s = 0;
+      for (k = 0; k < m; k++) s += f[s0 + k];
+      s /= m;
+      for (k = 0; k < m; k++) out.push(s);
+    }
+    return out;
+  }
+  function dot(a, b) { var s = 0; for (var n = 0; n < a.length; n++) s += a[n] * b[n]; return s; }
+  var total = dot(w, q);
+  var wMax = Math.max.apply(null, w), wMin = Math.min.apply(null, w), qMax = Math.max.apply(null, q);
+
+  var cG = document.getElementById("cG"), gctx = cG.getContext("2d"), gpat = hatchPattern(gctx);
+
+  function panel(f, Pf, m, top, height, lo, hi, label) {
+    var W = cG.width, padL = 34, padR = 10, span = W - padL - padR;
+    function X(n) { return padL + n * span / N; }
+    function Y(v) { return top + height * (hi - v) / (hi - lo); }
+    var y0 = Y(0);
+    // hatched area between zero and the block averages
+    gctx.fillStyle = gpat;
+    for (var s0 = 0; s0 < N; s0 += m) {
+      var yv = Y(Pf[s0]);
+      gctx.fillRect(X(s0), Math.min(y0, yv), X(s0 + m) - X(s0), Math.abs(yv - y0));
+    }
+    // zero line + box ticks
+    gctx.strokeStyle = INK; gctx.lineWidth = 1;
+    gctx.beginPath(); gctx.moveTo(padL, y0 + 0.5); gctx.lineTo(W - padR, y0 + 0.5); gctx.stroke();
+    gctx.beginPath();
+    for (s0 = 0; s0 <= N; s0 += m) { gctx.moveTo(X(s0), y0 - 3); gctx.lineTo(X(s0), y0 + 3); }
+    gctx.stroke();
+    // fine truth
+    gctx.strokeStyle = SOFT; gctx.lineWidth = 1.2;
+    gctx.beginPath();
+    for (var n = 0; n < N; n++) { var px = X(n + 0.5), py = Y(f[n]); if (n) gctx.lineTo(px, py); else gctx.moveTo(px, py); }
+    gctx.stroke();
+    // block steps
+    gctx.strokeStyle = INK; gctx.lineWidth = 2.4;
+    gctx.beginPath();
+    for (s0 = 0; s0 < N; s0 += m) {
+      var yy = Y(Pf[s0]);
+      if (s0) gctx.lineTo(X(s0), yy); else gctx.moveTo(X(s0), yy);
+      gctx.lineTo(X(s0 + m), yy);
+    }
+    gctx.stroke();
+    gctx.fillStyle = INK;
+    gctx.font = "600 18px Oswald, sans-serif";
+    gctx.fillText(label, 8, top + 18);
+  }
+
+  var dxIn = document.getElementById("dx");
+  function updateGrid() {
+    var m = SIZES[+dxIn.value];
+    var Pw = coarse(w, m), Pq = coarse(q, m);
+    gctx.fillStyle = PAPER;
+    gctx.fillRect(0, 0, cG.width, cG.height);
+    panel(w, Pw, m, 12, 130, wMin - 0.6, wMax + 0.3, "w");
+    panel(q, Pq, m, 165, 120, -0.2, qMax + 0.2, "q");
+    var frac = dot(Pw, Pq) / total;
+    document.getElementById("dxv").textContent = m + " km";
+    document.getElementById("gR").textContent = m <= 4 ? "convection-permitting" : (m <= 10 ? "gray zone" : "large-scale");
+    document.getElementById("gN").textContent = N / m;
+    document.getElementById("gF").textContent = Math.round(100 * frac) + "%";
+    document.getElementById("gS").textContent = Math.round(100 * (1 - frac)) + "%";
+    var c = Math.pow(12 / m, 3);
+    document.getElementById("gC").textContent = c >= 10 ? Math.round(c).toLocaleString("en-US") + "×" : (c >= 1 ? c.toFixed(1) + "×" : "1/" + Math.round(1 / c));
+  }
+  dxIn.addEventListener("input", updateGrid);
+  updateGrid();
+
+  /* ---------- Interactive 2: phase speed of grid waves ---------- */
+  var cW = document.getElementById("cW"), wctx = cW.getContext("2d");
+  var wlIn = document.getElementById("wl");
+
+  function curve(f, dash, width) {
+    var W = cW.width, H = cW.height, pad = 14;
+    wctx.save();
+    wctx.setLineDash(dash);
+    wctx.strokeStyle = INK; wctx.lineWidth = width;
+    wctx.beginPath();
+    for (var s = 0; s <= 400; s++) {
+      var t = s / 400, px = pad + t * (W - 2 * pad), py = H / 2 - (H / 2 - pad - 6) * f(2 * t);
+      if (s) wctx.lineTo(px, py); else wctx.moveTo(px, py);
+    }
+    wctx.stroke();
+    wctx.restore();
+  }
+
+  function updateWave() {
+    var n = +wlIn.value, th = 2 * Math.PI / n;
+    var r2 = Math.sin(th) / th;
+    var r4 = (8 * Math.sin(th) - Math.sin(2 * th)) / (6 * th);
+    var W = cW.width, H = cW.height, pad = 14;
+    wctx.fillStyle = PAPER; wctx.fillRect(0, 0, W, H);
+    // axis + grid ticks over two wavelengths
+    wctx.strokeStyle = INK; wctx.lineWidth = 1;
+    wctx.beginPath(); wctx.moveTo(pad, H / 2 + 0.5); wctx.lineTo(W - pad, H / 2 + 0.5); wctx.stroke();
+    wctx.beginPath();
+    for (var g = 0; g <= 2 * n; g++) { var gx = pad + (g / (2 * n)) * (W - 2 * pad); wctx.moveTo(gx, H - pad); wctx.lineTo(gx, H - pad - 6); }
+    wctx.stroke();
+    // x measured in wavelengths, travelled distance = 1 wavelength
+    function exact(xl) { return Math.cos(2 * Math.PI * xl); }
+    function scheme(r) { return function (xl) { return Math.cos(2 * Math.PI * (xl - r)); }; }
+    curve(exact, [], 2.2);
+    curve(scheme(r2), [8, 6], 1.6);
+    curve(scheme(r4), [2, 4], 1.6);
+    // grid-point samples of the centred-scheme wave
+    wctx.fillStyle = INK;
+    for (g = 0; g <= 2 * n; g++) {
+      var xl = g / n, px = pad + (xl / 2) * (W - 2 * pad), py = H / 2 - (H / 2 - pad - 6) * Math.cos(2 * Math.PI * (xl - r2));
+      wctx.beginPath(); wctx.arc(px, py, 3.2, 0, 2 * Math.PI); wctx.fill();
+    }
+    document.getElementById("wlv").textContent = n;
+    document.getElementById("w2").textContent = Math.round(100 * r2) + "% of true";
+    document.getElementById("w4").textContent = Math.round(100 * r4) + "% of true";
+    document.getElementById("wk").textContent = (3 * n) + " km long";
+  }
+  wlIn.addEventListener("input", updateWave);
+  updateWave();
+})();
+</script>
+</body>
+</html>

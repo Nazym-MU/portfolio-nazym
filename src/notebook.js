@@ -238,6 +238,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-06-tucker-tensor-factorization-for-knowledge-graph-co.html",
         date: "2026-12-06",
     },
+    {
+        title: "Climate models that draw thunderstorms",
+        blurb: "Reviews the first decade of regional climate simulations on grids finer than 4 kilometres, fine enough to simulate thunderstorms directly instead of estimating them with rules of thumb, which improves heavy rain, mountain weather and extremes and points to more flash floods and less mountain snow in a warmer climate, at a steep computing cost.",
+        tags: ["paper of the day", "climate"],
+        file: "learning/paper-2026-12-08-a-review-on-regional-convection-permitting-climate.html",
+        date: "2026-12-08",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
