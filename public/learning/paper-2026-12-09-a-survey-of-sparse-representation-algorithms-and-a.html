@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sparse Representation: A Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.4rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+/* sub-heads inside a section */
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+/* section regime line */
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+/* math inside caps rows must keep its own case */
+.entry .katex, .sub .katex, .regime .katex, .callout-label .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial label i{text-transform:none;font-family:var(--font-body);letter-spacing:0}
+.dial output{display:inline-block;min-width:2.6em;text-align:left;font-variant-numeric:tabular-nums}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.bench figure{margin:0 0 1rem}
+.bench figcaption{font-size:1.05rem}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench canvas.sq{aspect-ratio:1 / 1;max-width:360px;margin:0 auto}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a sparse vector: three spikes in a row of zeros (silhouette) -->
+    <svg class="strip" viewBox="0 0 420 60" fill="currentColor" aria-hidden="true">
+      <rect x="0" y="57" width="420" height="3"/>
+      <rect x="62" y="6" width="16" height="54"/>
+      <rect x="202" y="26" width="16" height="34"/>
+      <rect x="328" y="14" width="16" height="46"/>
+      <rect x="20" y="54" width="16" height="6"/><rect x="104" y="55" width="16" height="5"/>
+      <rect x="146" y="54" width="16" height="6"/><rect x="244" y="55" width="16" height="5"/>
+      <rect x="286" y="54" width="16" height="6"/><rect x="370" y="55" width="16" height="5"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; IEEE Access 2015 &middot; arXiv 2016</p>
+      <h1>Sparse Representation</h1>
+    </div>
+    <p class="tagline">A Survey of Sparse Representation: Algorithms and Applications</p>
+    <p class="tagline-hand">Zheng Zhang, Yong Xu, Jian Yang et al. &middot; 2016 &middot;
+    <a href="https://arxiv.org/abs/1602.07017">arXiv:1602.07017</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>This survey collects the algorithms for writing a signal as a combination of only a few columns of a wide matrix, sorts them into four families by how they solve the underlying optimization problem, and times seven of them on image classification.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: corners and paths</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">more unknowns than equations</span></div>
+    <p class="entry-desc">You have a signal \(y\), a list of \(d\) numbers (say, the pixels of a face photo), and a large collection of \(n\) reference signals of the same length, called <em>atoms</em> (say, \(n\) training photos). Stack the atoms as the columns of a \(d\times n\) matrix \(X\), the <em>dictionary</em>. You want one weight per atom, collected in a vector \(\alpha\), so that \(y = X\alpha\).</p>
+    <p class="entry-desc">With more atoms than pixels (\(n \gt d\)) there are infinitely many such \(\alpha\). <em>Sparse representation</em> asks for the one with the fewest non-zero entries: explain \(y\) using as few atoms as possible. Finding it exactly is NP-hard, meaning no efficient exact algorithm is expected to exist; in effect you would have to search over subsets of columns.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">four families</span></div>
+    <p class="entry-desc">There are two ways around the hardness. <em>Greedy</em> methods build the answer one atom at a time, always taking the atom that best matches what is still unexplained. <em>Convex relaxation</em> swaps "number of non-zero weights" for "sum of the absolute values of the weights", which turns the search into a convex problem that still tends to return mostly-zero answers.</p>
+    <p class="entry-desc">The survey sorts dozens of published algorithms into four families: greedy ones, and three ways of solving the relaxed problem. Those three either rewrite it as a smooth problem with constraints, or iterate "gradient step, then shrink every weight toward zero", or follow the solution continuously as the penalty on the weights is turned down.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">no winner</span></div>
+    <p class="entry-desc">The authors run seven algorithms on five image datasets, classifying each test image by which class's training images represent it best. On ORL (400 face photos of 40 people), with 5 training photos per person, all seven score between 92.05% and 95.90%, but average run time ranges from 0.0017&nbsp;s to 7.4&nbsp;s, a factor of about 4,000.</p>
+    <p class="entry-desc">No algorithm is best on every dataset. The simplest greedy method is 36 times faster than the most accurate convex solver on ORL and loses about 2 points (93.75% vs 95.90%). On LFW, face photos collected from the web in uncontrolled conditions, nothing gets past 45%. The penalty weight matters a lot, and its best value differs from dataset to dataset.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Wide matrix, sparse vector</b></p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(X\in\mathbb R^{d\times n},\ n\gt d\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">wide</span></div>
+    <p class="entry-desc">The dictionary. Its columns \(x_1,\dots,x_n\) are the atoms, each scaled to unit length. Being wide, it has a null space of dimension at least \(n-d\), so \(y=X\alpha\) never has a unique solution.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\alpha\in\mathbb R^{n}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">sparse</span></div>
+    <p class="entry-desc">The weights. Its <em>support</em> \(\Lambda\) is the set of positions where it is non-zero; \(\alpha\) is called \(k\)-sparse if \(|\Lambda|\le k\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(X^{\top}X\in\mathbb R^{n\times n}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">PSD, singular</span></div>
+    <p class="entry-desc">The Gram matrix of all atoms: entry \((i,j)\) is the inner product \(x_i^{\top}x_j\). It is symmetric positive semidefinite with rank at most \(d \lt n\), so it is never invertible. It is also the Hessian of the fitting error \(\tfrac12\|y-X\alpha\|_2^2\), which is therefore convex but flat along the null space of \(X\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(X_\Lambda^{\top}X_\Lambda\in\mathbb R^{k\times k}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">small, invertible</span></div>
+    <p class="entry-desc">\(X_\Lambda\) keeps only the \(k\) columns of \(X\) in the support: a tall \(d\times k\) matrix. Its Gram matrix is positive definite whenever those columns are linearly independent. Both the greedy and the path-following algorithms work by inverting this small matrix instead of the big singular one.</p>
+  </div>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 214" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <defs>
+        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <!-- y -->
+      <rect x="30" y="60" width="14" height="84"/>
+      <text x="37" y="166" font-family="Oswald, sans-serif" font-size="13" text-anchor="middle" fill="currentColor" stroke="none">y</text>
+      <path d="M20 60v84M17 60h6M17 144h6" stroke-width="1"/>
+      <text x="13" y="106" font-family="Oswald, sans-serif" font-size="11" text-anchor="end" fill="currentColor" stroke="none">d</text>
+      <!-- equals -->
+      <path d="M58 98h16M58 106h16"/>
+      <!-- X with three used columns hatched -->
+      <rect x="90" y="60" width="224" height="84"/>
+      <rect x="118" y="60" width="14" height="84" fill="url(#hatch)" stroke-width="1.2"/>
+      <rect x="188" y="60" width="14" height="84" fill="url(#hatch)" stroke-width="1.2"/>
+      <rect x="258" y="60" width="14" height="84" fill="url(#hatch)" stroke-width="1.2"/>
+      <text x="202" y="166" font-family="Oswald, sans-serif" font-size="13" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">X &#183; d &#215; n, WIDE</text>
+      <path d="M90 50h224M90 47v6M314 47v6" stroke-width="1"/>
+      <text x="202" y="43" font-family="Oswald, sans-serif" font-size="11" text-anchor="middle" fill="currentColor" stroke="none">n</text>
+      <!-- alpha: 16 cells of 11, three filled -->
+      <rect x="336" y="14" width="14" height="176"/>
+      <path d="M336 25h14M336 36h14M336 47h14M336 58h14M336 69h14M336 80h14M336 91h14M336 102h14M336 113h14M336 124h14M336 135h14M336 146h14M336 157h14M336 168h14M336 179h14" stroke-width=".8"/>
+      <rect x="336" y="36" width="14" height="11" fill="currentColor"/>
+      <rect x="336" y="91" width="14" height="11" fill="currentColor"/>
+      <rect x="336" y="146" width="14" height="11" fill="currentColor"/>
+      <text x="343" y="208" font-family="Oswald, sans-serif" font-size="13" text-anchor="middle" fill="currentColor" stroke="none">&#945;</text>
+      <!-- tally -->
+      <text x="368" y="96" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" fill="currentColor" stroke="none">k NON-ZERO</text>
+      <text x="368" y="116" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" fill="currentColor" stroke="none">n &#8722; k ZERO</text>
+      <path d="M368 124h92" stroke-width="1"/>
+    </svg>
+    <figcaption>inked cells of &alpha; pick out the hatched columns of X; only those atoms are used to build y.</figcaption>
+  </figure>
+
+  <h3 class="sub">Counting non-zeros, and its convex stand-in</h3>
+
+  <p>Write \(\|\alpha\|_0\) for the number of non-zero entries of \(\alpha\) (called the \(\ell_0\) "norm", though it is not a norm) and \(\|\alpha\|_1=\sum_j|\alpha_j|\) for the \(\ell_1\) norm. The problem you want and the problem you can solve are</p>
+  $$\min_{\alpha}\ \|\alpha\|_0\ \ \text{s.t.}\ \ y=X\alpha
+  \qquad\longrightarrow\qquad
+  \min_{\alpha}\ \tfrac12\|y-X\alpha\|_2^2+\lambda\|\alpha\|_1 .$$
+  <p>The right-hand problem is known as the <em>lasso</em>. The number \(\lambda\gt0\) is the penalty weight: it trades fitting error against the size of the weights, and as \(\lambda\to0\) the solution approaches the \(\ell_1\)-smallest exact solution of \(y=X\alpha\). The objective is convex but has a kink wherever a coordinate of \(\alpha\) is zero, so plain gradient descent does not apply.</p>
+  <p>Why \(\ell_1\) and not the smooth \(\ell_2\) norm \(\|\alpha\|_2\)? The solutions of \(y=X\alpha\) form an affine subspace. Inflate a norm's ball from the origin until it first touches that subspace; the touching point is the minimum-norm solution. The \(\ell_1\) ball is a polytope whose corners sit on the coordinate axes, and a generic affine subspace meets it first at a corner or low-dimensional face, where most coordinates are zero. The \(\ell_2\) ball is round and touches at a point with no zero coordinates.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example, used throughout</span>
+    <p>One equation, two unknowns: \(X=\begin{pmatrix}1&amp;2\end{pmatrix}\), \(y=2\), so the solutions are the line \(\alpha_1+2\alpha_2=2\). (The columns are not unit length here, to keep the numbers clean.)</p>
+    <p>Smallest \(\ell_2\) norm: \(\alpha=X^{\top}(XX^{\top})^{-1}y=\tfrac25\binom12=\binom{0.4}{0.8}\). Both entries are non-zero.</p>
+    <p>Smallest \(\ell_1\) norm: on the line \(\alpha_1=2-2\alpha_2\), so \(|\alpha_1|+|\alpha_2|=2-\alpha_2\) for \(0\le\alpha_2\le1\) and grows outside that range. The minimum is \(1\), at \(\binom01\): one atom. (The other axis point, \(\binom20\), costs \(2\).)</p>
+  </div>
+
+  <h3 class="sub">The fact that does the work: \(\ell_1\) has a closed-form shrink step</h3>
+
+  <p>Take the simplest lasso, with the identity in place of \(X\): minimise \(\tfrac12\|\alpha-s\|_2^2+\lambda\|\alpha\|_1\) for a given vector \(s\). It splits into one scalar problem per coordinate, and setting the derivative to zero on each side of the kink gives the <em>soft-thresholding</em> (shrinkage) operator:</p>
+  $$\operatorname{shrink}(s,\lambda)_j=\operatorname{sign}(s_j)\,\max\{|s_j|-\lambda,\ 0\}.$$
+  <p>Every entry moves toward zero by \(\lambda\), and entries smaller than \(\lambda\) become exactly zero. For example \(\operatorname{shrink}\big((3,\,-0.4,\,1.2),\,1\big)=(2,\,0,\,0.2)\). This is where sparsity comes from.</p>
+
+  <div class="callout">
+    <span class="callout-label">From the easy case to any \(X\): replace the Hessian by a multiple of the identity</span>
+    <p>Let \(f(\alpha)=\tfrac12\|X\alpha-y\|_2^2\), with gradient \(\nabla f(\alpha)=X^{\top}(X\alpha-y)\) and Hessian \(X^{\top}X\). Since \(f\) is quadratic, its second-order expansion around the current iterate \(\alpha^t\) is exact. Now pick a step size \(\tau\) with \(1/\tau\ge\sigma_{\max}(X)^2\), the largest eigenvalue of \(X^{\top}X\). Then \(X^{\top}X\preceq\tfrac1\tau I\) and</p>
+    $$f(\alpha)\ \le\ f(\alpha^t)+\nabla f(\alpha^t)^{\top}(\alpha-\alpha^t)+\tfrac{1}{2\tau}\|\alpha-\alpha^t\|_2^2 .$$
+    <p>Minimising this upper bound plus \(\lambda\|\alpha\|_1\), after completing the square, is exactly the easy case above:</p>
+    $$\alpha^{t+1}=\operatorname{shrink}\!\big(\alpha^t-\tau X^{\top}(X\alpha^t-y),\ \lambda\tau\big).$$
+    <p>This is ISTA, the iterative shrinkage-thresholding algorithm: a gradient step on the fit, then a shrink. It needs only products with \(X\) and \(X^{\top}\). The survey's "proximal" family is this recipe with better stand-ins for the Hessian or better sequences of points.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-label">ISTA on the tiny example</span>
+    <p>\(X^{\top}X=\begin{pmatrix}1&amp;2\\2&amp;4\end{pmatrix}\) has eigenvalues \(5\) and \(0\) (PSD, singular), so \(\tau=\tfrac15\). Take \(\lambda=0.5\), threshold \(\lambda\tau=0.1\), start at \(\alpha^0=(0,0)\).</p>
+    <p>Step 1: the gradient step lands on \((0.4,\,0.8)\), the \(\ell_2\) solution; shrinking gives \(\alpha^1=(0.3,\,0.7)\).</p>
+    <p>Steps 2, 3, &hellip;: \((0.26,\,0.72)\), \((0.22,\,0.74)\), &hellip; The first coordinate loses \(0.04\) per step until it is clipped to exactly \(0\); the iterates then converge to \((0,\,0.875)\).</p>
+    <p>The limit is sparse, and slightly shrunk from the exact solution \((0,1)\): the price of \(\lambda\gt0\).</p>
+  </div>
+
+  <h3 class="sub">Greedy: orthogonal projection onto the chosen atoms</h3>
+
+  <p>Orthogonal matching pursuit (OMP) attacks the \(\ell_0\) problem directly. Keep a residual \(r\), the part of \(y\) not yet explained, starting at \(r=y\). Repeat: pick the atom with the largest \(|x_j^{\top}r|\), add its index to the support \(\Lambda\), then refit all chosen atoms at once by least squares and recompute the residual:</p>
+  $$\alpha_\Lambda=(X_\Lambda^{\top}X_\Lambda)^{-1}X_\Lambda^{\top}y,\qquad r=y-X_\Lambda\alpha_\Lambda=(I-P_\Lambda)\,y,$$
+  <p>where \(P_\Lambda=X_\Lambda(X_\Lambda^{\top}X_\Lambda)^{-1}X_\Lambda^{\top}\) is the orthogonal projector onto the span of the chosen atoms. So \(r\) is orthogonal to every atom already chosen, none can be picked twice, and the residual reaches zero in at most \(d\) steps. The older matching pursuit only subtracts the projection onto the newest atom, so its residual is orthogonal to that one atom alone and it can keep re-selecting old ones.</p>
+  <p>OMP is fast because each step is one multiplication by \(X^{\top}\) and one small least-squares solve. Nothing guarantees in general that the greedy choices are the right ones.</p>
+
+  <h3 class="sub">Homotopy: the lasso solution is piecewise linear in \(\lambda\)</h3>
+
+  <p>At a lasso minimiser, zero must be a subgradient of the objective. With \(\Lambda\) the support of \(\alpha\) and \(u\) the vector of signs of its non-zero entries, that condition reads</p>
+  $$X_\Lambda^{\top}(y-X\alpha)=\lambda u,\qquad |x_j^{\top}(y-X\alpha)|\le\lambda\ \ \text{for } j\notin\Lambda .$$
+  <p>In words: every atom in use has correlation exactly \(\pm\lambda\) with the residual, and every unused atom has less. Solving the first equation on the support gives</p>
+  $$\alpha_\Lambda=(X_\Lambda^{\top}X_\Lambda)^{-1}\big(X_\Lambda^{\top}y-\lambda u\big).$$
+  <p>As long as the support and signs stay the same, this is an affine function of \(\lambda\). So the solution, viewed as a function of \(\lambda\), is a path of straight segments. It starts at \(\alpha=0\) for \(\lambda\ge\|X^{\top}y\|_\infty\) (the largest correlation of any atom with \(y\)), and bends only where a weight hits zero and leaves \(\Lambda\), or an unused atom's correlation reaches \(\lambda\) and it enters. Homotopy methods walk this path from breakpoint to breakpoint, changing the support by one atom at each.</p>
+  <p>On the tiny example with \(\Lambda=\{2\}\), \(u=+1\): \(\alpha_2=(4-\lambda)/4\). At \(\lambda=0.5\) that is \(0.875\), the limit ISTA found; it reaches \(1\) at \(\lambda=0\) and \(0\) at \(\lambda=4=\|X^{\top}y\|_\infty\).</p>
+
+  <p>The remaining family, "constrained optimization", removes the kink by adding variables. One version writes \(\alpha=\alpha_+-\alpha_-\) with both parts non-negative, which turns the lasso into a quadratic problem in \(2n\) non-negative unknowns with the PSD matrix \(\begin{pmatrix}X^{\top}X&amp;-X^{\top}X\\-X^{\top}X&amp;X^{\top}X\end{pmatrix}\); it is then solved by projected gradient steps or by Newton steps inside the feasible region.</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Corners and Paths</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive 1<b>Which ball touches at a corner?</b></p>
+
+  <p>The straight line is the tiny example's solution set \(\alpha_1+2\alpha_2=2\). The hatched shape is the smallest ball \(\{|\alpha_1|^p+|\alpha_2|^p\le c\}\) that reaches the line, and the dot is where it touches: the solution with the smallest \(\ell_p\) size. The slider sets \(p\).</p>
+  <p><strong>Try:</strong> start at \(p=2\) and drag down to \(1\), then below. <strong>Notice:</strong> for every \(p\gt1\) the dot is off the axes, so both weights are non-zero. At \(p=1\) the ball becomes a diamond and the dot snaps onto the corner \((0,1)\). Below 1 it stays there, but the ball caves inward and is no longer convex. So \(p=1\) is the only value that is both convex and sparse.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="pk"><i>p</i> = <output id="pv" for="pk">1.00</output></label>
+      <input id="pk" type="range" min="0.3" max="2" value="2" step="0.05">
+    </div>
+    <figure><canvas id="cB" class="sq" width="440" height="440"></canvas></figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">touching point \((\alpha_1,\alpha_2)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="bP">–</span></div>
+      <div class="entry"><span class="entry-name">non-zero weights</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="bN">–</span></div>
+      <div class="entry"><span class="entry-name">ball is</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="bC">–</span></div>
+    </div>
+  </div>
+
+  <p class="regime" style="margin-top:2.6rem">Interactive 2<b>The lasso path</b></p>
+
+  <p>A made-up problem with \(d=10\) equations and \(n=20\) atoms (random unit vectors). The signal \(y\) was built from exactly 3 of them; those true weights are the outlined bars. The solid bars are the lasso solution at the slider's \(\lambda\). The circles are the minimum-\(\ell_2\) solution \(X^{\top}(XX^{\top})^{-1}y\), which also satisfies \(y=X\alpha\) exactly. The lower panel plots every weight of the lasso solution against \(\lambda\).</p>
+  <p><strong>Try:</strong> push the slider fully right, then drag slowly left. <strong>Notice:</strong> past \(\|X^{\top}y\|_\infty\) every weight is zero. Moving left, atoms switch on one at a time, and between switches every curve is a straight segment: the homotopy picture. Near \(\lambda=0\) the solid bars fill the three outlines and nothing else, even though 10 equations cannot pin down 20 unknowns by themselves. At mid-range \(\lambda\) the bars are right in position but too short; that is the shrinkage. The circles never find the three atoms: they smear \(y\) across all twenty.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="lk">&lambda; = <output id="lv" for="lk">–</output></label>
+      <input id="lk" type="range" min="0" max="100" value="100" step="1">
+    </div>
+    <figure>
+      <canvas id="cA" width="640" height="230"></canvas>
+      <figcaption>weights \(\alpha_1,\dots,\alpha_{20}\) &middot; outline: truth &middot; solid: lasso &middot; circle: minimum \(\ell_2\)</figcaption>
+    </figure>
+    <figure>
+      <canvas id="cP" width="640" height="260"></canvas>
+      <figcaption>each curve is one weight as a function of \(\lambda\) &middot; heavy lines: the three true atoms &middot; dashed: current \(\lambda\)</figcaption>
+    </figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">non-zero weights, lasso</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sN">–</span></div>
+      <div class="entry"><span class="entry-name">misfit \(\|y-X\alpha\|_2\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sR">–</span></div>
+      <div class="entry"><span class="entry-name">distance to the true weights</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sE">–</span></div>
+      <div class="entry"><span class="entry-name">minimum \(\ell_2\): non-zeros &middot; distance</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sL">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>Tricks and connections</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Learning the dictionary, one rank-1 SVD at a time</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">K-SVD</span></div>
+    <p class="entry-desc">Instead of fixing the atoms, learn them. Put \(N\) training signals in the columns of \(Y\) and seek a dictionary \(D\) and a coefficient matrix \(C\) with \(k\)-sparse columns minimising \(\|Y-DC\|_F^2\). The K-SVD algorithm alternates: sparse-code every signal with OMP, then update the atoms one by one.</p>
+    <p class="entry-desc">To update atom \(d_l\), form the error with that atom removed, \(E_l=Y-\sum_{j\ne l}d_j c_j^{\top}\) (\(c_j^{\top}\) is row \(j\) of \(C\)), and keep only the columns of signals that use atom \(l\). The best rank-1 fit to that matrix is its top singular triple, so set \(d_l=u_1\) and the row's non-zero entries to \(\sigma_1v_1^{\top}\). Dropping the other columns is what keeps \(C\)'s zeros in place. The survey describes K-SVD as a generalisation of k-means clustering.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A step size that is a Rayleigh quotient</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">three stand-ins for \(X^{\top}X\)</span></div>
+    <p class="entry-desc">The proximal algorithms differ in what scalar they use for the Hessian. ISTA uses a fixed \(1/\tau\). FISTA uses the gradient's Lipschitz constant and takes each step from an extrapolated point \(\alpha^t+\tfrac{\mu_t-1}{\mu_{t+1}}(\alpha^t-\alpha^{t-1})\), a momentum term with \(\mu_{t+1}=\tfrac12\big(1+\sqrt{1+4\mu_t^2}\big)\).</p>
+    <p class="entry-desc">SpaRSA picks the scalar that best explains the last change in gradient. With \(s=\alpha^{t+1}-\alpha^t\), the gradient changed by \(X^{\top}Xs\), and the least-squares fit is \(\tfrac1\tau=\dfrac{s^{\top}X^{\top}Xs}{s^{\top}s}\): the Rayleigh quotient of the Hessian along the direction just travelled.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The dual lives in a cube</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\ell_1\leftrightarrow\ell_\infty\)</span></div>
+    <p class="entry-desc">Because \(\|\alpha\|_1=\max_{\|\theta\|_\infty\le1}\theta^{\top}\alpha\), the dual of "minimise \(\|\alpha\|_1\) subject to \(y=X\alpha\)" is "maximise \(\nu^{\top}y\) subject to \(\|X^{\top}\nu\|_\infty\le1\)", with one dual variable per equation: only \(d\) of them, not \(n\). The shrink step turns into projection onto a cube, which is just clipping each coordinate to \([-1,1]\).</p>
+    <p class="entry-desc">On the tiny example: maximise \(2\nu\) subject to \(|\nu|\le1,\ |2\nu|\le1\). The answer \(\nu=\tfrac12\) has value \(1\), matching \(\|(0,1)\|_1=1\).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Face recognition with no training step</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">dictionary = the photos</span></div>
+    <p class="entry-desc">Use the training photos themselves as atoms. Sparse-code a test photo over all of them, then for each person keep only that person's weights and measure how well they alone rebuild the photo; the smallest residual names the person. This is the classifier behind the survey's experiments.</p>
+    <p class="entry-desc">A two-pass variant that penalises the weights with the \(\ell_2\) norm instead of \(\ell_1\), so it only solves least-squares problems (a coarse pass, then a finer one), scored 95.75% on ORL against 95.90% for the best \(\ell_1\) solver, while running about 80 times faster (0.0017&nbsp;s vs 0.1363&nbsp;s).</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>A wide system \(y=X\alpha\) has infinitely many solutions, and asking for the one with the smallest \(\ell_1\) norm tends to return one with few non-zeros, because the \(\ell_1\) ball has corners on the axes; every algorithm in the survey is a way of reaching that corner cheaply, either greedily by projection or by alternating a gradient step with a shrink toward zero.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>A survey of sparse representation: algorithms and applications</strong>, by Zheng Zhang, Yong Xu, Jian Yang, Xuelong Li and David Zhang, arXiv 2016 (journal version in IEEE Access, 2015).
+  <a href="https://arxiv.org/abs/1602.07017">arxiv.org/abs/1602.07017</a></p>
+  <p class="signoff">Written from the full text (arXiv v1). Accuracy and timing numbers are from the paper's Table I. The interactives use small synthetic problems, not the paper's data.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3", SOFT = css("--ink-soft") || "#4a463f";
+
+  function hatchPattern(ctx) {
+    var t = document.createElement("canvas");
+    t.width = 7; t.height = 7;
+    var h = t.getContext("2d");
+    h.strokeStyle = INK; h.lineWidth = 1;
+    h.beginPath();
+    h.moveTo(-1, 1); h.lineTo(1, -1);
+    h.moveTo(0, 7); h.lineTo(7, 0);
+    h.moveTo(6, 8); h.lineTo(8, 6);
+    h.stroke();
+    return ctx.createPattern(t, "repeat");
+  }
+
+  /* ================= 1. The l_p ball against the line a + 2b = 2 ================= */
+  (function () {
+    var cv = document.getElementById("cB"), ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height, sl = document.getElementById("pk");
+    var lo = -1.5, span = 4.2;
+    var pat = hatchPattern(ctx);
+    function px(x) { return (x - lo) / span * W; }
+    function py(y) { return H - (y - lo) / span * H; }
+    function spow(v, e) { return (v < 0 ? -1 : 1) * Math.pow(Math.abs(v), e); }
+
+    function draw() {
+      var p = +sl.value, a, b;
+      if (p <= 1) { a = 0; b = 1; }
+      else { var g = Math.pow(2, 1 / (p - 1)); a = 2 / (1 + 2 * g); b = a * g; }
+      var c = Math.pow(Math.abs(a), p) + Math.pow(Math.abs(b), p);
+      var r = Math.pow(c, 1 / p), e = 2 / p, i;
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+
+      // axes
+      ctx.strokeStyle = SOFT; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, py(0)); ctx.lineTo(W, py(0));
+      ctx.moveTo(px(0), 0); ctx.lineTo(px(0), H);
+      ctx.stroke();
+
+      // ball
+      ctx.beginPath();
+      for (i = 0; i <= 360; i++) {
+        var ph = i / 360 * 2 * Math.PI;
+        var x = r * spow(Math.cos(ph), e), y = r * spow(Math.sin(ph), e);
+        if (i === 0) ctx.moveTo(px(x), py(y)); else ctx.lineTo(px(x), py(y));
+      }
+      ctx.closePath();
+      ctx.globalAlpha = 0.55; ctx.fillStyle = pat; ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+
+      // solution line a + 2b = 2
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(px(lo), py((2 - lo) / 2));
+      ctx.lineTo(px(lo + span), py((2 - lo - span) / 2));
+      ctx.stroke();
+
+      // touching point
+      ctx.beginPath(); ctx.arc(px(a), py(b), 8, 0, 2 * Math.PI);
+      ctx.fillStyle = PAPER; ctx.fill();
+      ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(px(a), py(b), 3.5, 0, 2 * Math.PI);
+      ctx.fillStyle = INK; ctx.fill();
+
+      // labels
+      ctx.fillStyle = INK;
+      ctx.font = "500 15px Oswald, sans-serif";
+      ctx.textAlign = "right"; ctx.fillText("\u03B1\u2081", W - 8, py(0) - 8);
+      ctx.textAlign = "left"; ctx.fillText("\u03B1\u2082", px(0) + 8, 18);
+      ctx.fillText("\u03B1\u2081 + 2\u03B1\u2082 = 2", px(1.25), py(0.375) - 14);
+
+      document.getElementById("pv").textContent = p.toFixed(2);
+      document.getElementById("bP").textContent = "(" + a.toFixed(3) + ", " + b.toFixed(3) + ")";
+      document.getElementById("bN").textContent = p <= 1 ? "1 of 2 (corner)" : "2 of 2";
+      document.getElementById("bC").textContent = p >= 1 ? "convex" : "not convex";
+    }
+    sl.addEventListener("input", draw);
+    draw();
+  })();
+
+  /* ================= 2. Lasso path on a 10 x 20 problem ================= */
+  (function () {
+    var D = 10, N = 20;
+    var SUP = [3, 9, 15], VAL = [1.6, -1.2, 0.9];
+
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function dot(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+    function sgn(v) { return v > 0 ? 1 : (v < 0 ? -1 : 0); }
+
+    // Gaussian elimination with partial pivoting; null if singular.
+    function solve(A0, b0) {
+      var m = b0.length, A = A0.map(function (r) { return r.slice(); }), b = b0.slice(), i, j, k;
+      for (k = 0; k < m; k++) {
+        var piv = k;
+        for (i = k + 1; i < m; i++) if (Math.abs(A[i][k]) > Math.abs(A[piv][k])) piv = i;
+        if (Math.abs(A[piv][k]) < 1e-10) return null;
+        var tr = A[k]; A[k] = A[piv]; A[piv] = tr;
+        var tb = b[k]; b[k] = b[piv]; b[piv] = tb;
+        for (i = k + 1; i < m; i++) {
+          var f = A[i][k] / A[k][k];
+          for (j = k; j < m; j++) A[i][j] -= f * A[k][j];
+          b[i] -= f * b[k];
+        }
+      }
+      var x = new Array(m);
+      for (i = m - 1; i >= 0; i--) {
+        var s = b[i];
+        for (j = i + 1; j < m; j++) s -= A[i][j] * x[j];
+        x[i] = s / A[i][i];
+      }
+      return x;
+    }
+
+    // X stored by columns: X[j] is atom j (length D), unit norm.
+    function makeX(seed) {
+      var rand = mulberry32(seed), X = [], i, j;
+      function gauss() {
+        var u = 0; while (u === 0) u = rand();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+      }
+      for (j = 0; j < N; j++) {
+        var col = [], s = 0;
+        for (i = 0; i < D; i++) { col.push(gauss()); s += col[i] * col[i]; }
+        s = Math.sqrt(s);
+        X.push(col.map(function (v) { return v / s; }));
+      }
+      return X;
+    }
+    function gram(X, S) {
+      return S.map(function (a) { return S.map(function (b) { return dot(X[a], X[b]); }); });
+    }
+    function comb(X, S, w) {          // sum_k w_k * X[S_k]
+      var v = new Array(D).fill(0);
+      for (var k = 0; k < S.length; k++) for (var i = 0; i < D; i++) v[i] += w[k] * X[S[k]][i];
+      return v;
+    }
+    // Exact-recovery certificate: max off-support |x_j^T X_S (X_S^T X_S)^{-1} u|. Below 1 means
+    // the true weights are the unique l1-smallest solution of y = X alpha.
+    function certificate(X) {
+      var w = solve(gram(X, SUP), VAL.map(sgn));
+      if (!w) return Infinity;
+      var v = comb(X, SUP, w), worst = 0;
+      for (var j = 0; j < N; j++) if (SUP.indexOf(j) < 0) worst = Math.max(worst, Math.abs(dot(X[j], v)));
+      return worst;
+    }
+
+    var X = null, seed = 20160223;
+    for (var tries = 0; tries < 300; tries++) {
+      X = makeX(seed + tries);
+      if (certificate(X) < 0.8) break;
+    }
+    var all = []; for (var q = 0; q < N; q++) all.push(q);
+    var truth = new Array(N).fill(0);
+    SUP.forEach(function (s, k) { truth[s] = VAL[k]; });
+    var y = comb(X, SUP, VAL);
+    function mulX(a) { return comb(X, all, a); }
+    function mulXt(r) { return X.map(function (col) { return dot(col, r); }); }
+
+    // minimum l2-norm solution X^T (X X^T)^{-1} y
+    var XXt = [];
+    for (var i0 = 0; i0 < D; i0++) {
+      XXt.push([]);
+      for (var k0 = 0; k0 < D; k0++) {
+        var s0 = 0; for (var j0 = 0; j0 < N; j0++) s0 += X[j0][i0] * X[j0][k0];
+        XXt[i0].push(s0);
+      }
+    }
+    var mvec = solve(XXt, y), l2 = mvec ? mulXt(mvec) : new Array(N).fill(0);
+
+    // largest eigenvalue of X^T X by power iteration
+    var v = new Array(N).fill(1), L = 1;
+    for (var it0 = 0; it0 < 200; it0++) {
+      var w0 = mulXt(mulX(v)); L = Math.sqrt(dot(w0, w0));
+      v = w0.map(function (t) { return t / L; });
+    }
+    L *= 1.02;
+
+    var corr = mulXt(y), lamMax = 0;
+    corr.forEach(function (c) { lamMax = Math.max(lamMax, Math.abs(c)); });
+
+    function fista(lam, a0, iters) {
+      var a = a0.slice(), z = a0.slice(), t = 1, j;
+      for (var it = 0; it < iters; it++) {
+        var r = mulX(z); for (j = 0; j < D; j++) r[j] -= y[j];
+        var g = mulXt(r), an = new Array(N);
+        for (j = 0; j < N; j++) {
+          var th = z[j] - g[j] / L;
+          an[j] = sgn(th) * Math.max(Math.abs(th) - lam / L, 0);
+        }
+        var tn = (1 + Math.sqrt(1 + 4 * t * t)) / 2;
+        for (j = 0; j < N; j++) z[j] = an[j] + ((t - 1) / tn) * (an[j] - a[j]);
+        a = an; t = tn;
+      }
+      return a;
+    }
+    // Replace the iterate by the exact solution on its support, if that passes the optimality conditions.
+    function polish(a, lam) {
+      var S = [], j, k;
+      for (j = 0; j < N; j++) if (Math.abs(a[j]) > 1e-3) S.push(j);
+      if (S.length === 0) return lam >= lamMax ? new Array(N).fill(0) : a;
+      if (S.length > D) return a;
+      var u = S.map(function (s) { return sgn(a[s]); });
+      var rhs = S.map(function (s, kk) { return dot(X[s], y) - lam * u[kk]; });
+      var w = solve(gram(X, S), rhs);
+      if (!w) return a;
+      for (k = 0; k < S.length; k++) if (sgn(w[k]) !== u[k]) return a;
+      var fit = comb(X, S, w), r = y.map(function (t, i) { return t - fit[i]; });
+      for (j = 0; j < N; j++) {
+        if (S.indexOf(j) >= 0) continue;
+        if (Math.abs(dot(X[j], r)) > lam * (1 + 1e-6) + 1e-9) return a;
+      }
+      var out = new Array(N).fill(0);
+      S.forEach(function (s, kk) { out[s] = w[kk]; });
+      return out;
+    }
+
+    // Solve down a grid of lambda with warm starts.
+    var K = 100, lams = [], path = new Array(K + 1), cur = new Array(N).fill(0), i, j;
+    for (i = 0; i <= K; i++) lams.push(lamMax * (0.005 + 1.045 * i / K));
+    for (i = K; i >= 0; i--) {
+      cur = polish(fista(lams[i], cur, 600), lams[i]);
+      path[i] = cur;
+    }
+
+    var maxAbs = 0;
+    truth.concat(l2).forEach(function (t) { maxAbs = Math.max(maxAbs, Math.abs(t)); });
+    path.forEach(function (a) { a.forEach(function (t) { maxAbs = Math.max(maxAbs, Math.abs(t)); }); });
+    maxAbs = maxAbs || 1;
+
+    function norm(a) { return Math.sqrt(dot(a, a)); }
+    function diff(a, b) { return a.map(function (t, k) { return t - b[k]; }); }
+    function nnz(a) { var c = 0; a.forEach(function (t) { if (Math.abs(t) > 1e-3) c++; }); return c; }
+
+    var cA = document.getElementById("cA"), cP = document.getElementById("cP");
+    var slider = document.getElementById("lk");
+
+    function drawBars(a) {
+      var ctx = cA.getContext("2d"), W = cA.width, H = cA.height;
+      var pad = 12, mid = H / 2, sc = (H / 2 - 16) / maxAbs, bw = (W - 2 * pad) / N;
+      ctx.globalAlpha = 1; ctx.setLineDash([]);
+      ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad, mid + 0.5); ctx.lineTo(W - pad, mid + 0.5); ctx.stroke();
+      for (var j = 0; j < N; j++) {
+        var cx = pad + (j + 0.5) * bw, h;
+        if (truth[j] !== 0) {
+          h = truth[j] * sc;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(cx - bw * 0.36, Math.min(mid, mid - h), bw * 0.72, Math.abs(h));
+        }
+        if (a[j] !== 0) {
+          h = a[j] * sc;
+          ctx.fillStyle = INK;
+          ctx.fillRect(cx - bw * 0.2, Math.min(mid, mid - h), bw * 0.4, Math.max(1, Math.abs(h)));
+        }
+        ctx.beginPath(); ctx.arc(cx, mid - l2[j] * sc, 4.5, 0, 2 * Math.PI);
+        ctx.fillStyle = PAPER; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    }
+
+    function drawPath(idx) {
+      var ctx = cP.getContext("2d"), W = cP.width, H = cP.height;
+      var pl = 14, pr = 14, pt = 12, pb = 28;
+      var mid = pt + (H - pt - pb) / 2, sc = ((H - pt - pb) / 2 - 4) / maxAbs;
+      var top = lams[K];
+      function xx(lam) { return pl + lam / top * (W - pl - pr); }
+      ctx.globalAlpha = 1; ctx.setLineDash([]);
+      ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = SOFT; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pl, mid + 0.5); ctx.lineTo(W - pr, mid + 0.5); ctx.stroke();
+      // curves: others first, true atoms on top
+      for (var pass = 0; pass < 2; pass++) {
+        for (var j = 0; j < N; j++) {
+          var isTrue = SUP.indexOf(j) >= 0;
+          if ((pass === 1) !== isTrue) continue;
+          ctx.strokeStyle = isTrue ? INK : SOFT;
+          ctx.lineWidth = isTrue ? 2.6 : 1;
+          ctx.beginPath();
+          for (var i = 0; i <= K; i++) {
+            var X0 = xx(lams[i]), Y0 = mid - path[i][j] * sc;
+            if (i === 0) ctx.moveTo(X0, Y0); else ctx.lineTo(X0, Y0);
+          }
+          ctx.stroke();
+        }
+      }
+      // tick at lambda_max and axis labels
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xx(lamMax), mid - 6); ctx.lineTo(xx(lamMax), mid + 6); ctx.stroke();
+      ctx.fillStyle = INK; ctx.font = "500 13px Oswald, sans-serif";
+      ctx.textAlign = "left"; ctx.fillText("\u03BB = 0", pl, H - 9);
+      ctx.textAlign = "right"; ctx.fillText("\u03BB = \u2016X\u1D40y\u2016\u221E", xx(lamMax) + 10, H - 9);
+      // current lambda
+      ctx.setLineDash([4, 5]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xx(lams[idx]), 4); ctx.lineTo(xx(lams[idx]), H - pb + 4); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    document.getElementById("sL").textContent = nnz(l2) + " / " + N + " \u00B7 " + norm(diff(l2, truth)).toFixed(3);
+
+    function update() {
+      var idx = +slider.value, a = path[idx];
+      document.getElementById("lv").textContent = lams[idx].toFixed(3);
+      drawBars(a);
+      drawPath(idx);
+      document.getElementById("sN").textContent = nnz(a) + " / " + N;
+      document.getElementById("sR").textContent = norm(diff(y, mulX(a))).toFixed(3);
+      document.getElementById("sE").textContent = norm(diff(a, truth)).toFixed(3);
+    }
+    slider.addEventListener("input", update);
+    slider.value = 35;
+    update();
+  })();
+})();
+</script>
+</body>
+</html>

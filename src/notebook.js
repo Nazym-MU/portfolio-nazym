@@ -245,6 +245,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-08-a-review-on-regional-convection-permitting-climate.html",
         date: "2026-12-08",
     },
+    {
+        title: "Sparse representation: a survey",
+        blurb: "A survey of the algorithms for describing a signal, such as a face photo, as a mix of only a handful of examples picked from a large collection, which sorts them into four families and finds on image-recognition tests that none wins everywhere while their running times differ by a factor of thousands.",
+        tags: ["paper of the day", "sparsity"],
+        file: "learning/paper-2026-12-09-a-survey-of-sparse-representation-algorithms-and-a.html",
+        date: "2026-12-09",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
