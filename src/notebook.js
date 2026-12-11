@@ -252,6 +252,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-09-a-survey-of-sparse-representation-algorithms-and-a.html",
         date: "2026-12-09",
     },
+    {
+        title: "AlphaTensor: faster matrix multiplication",
+        blurb: "Turns the hunt for ways to multiply matrices with fewer multiplications into a one-player game, where each move spends one multiplication and the goal is to finish in as few as possible, and trains a game-playing AI on it that beat a fifty-year-old record for 4-by-4 matrices of 0s and 1s (47 multiplications instead of 49).",
+        tags: ["paper of the day", "tensors"],
+        file: "learning/paper-2026-12-10-discovering-faster-matrix-multiplication-algorithm.html",
+        date: "2026-12-10",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

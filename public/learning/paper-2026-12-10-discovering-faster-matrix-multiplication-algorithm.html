@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlphaTensor: Faster Matrix Multiplication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.3rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+  min-width:4.6em;
+}
+.dial output{display:inline-block;min-width:1.4em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.maps{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(.6rem, 3vw, 1.4rem);
+}
+.maps figure{margin:0}
+.maps figcaption{font-size:1.05rem;margin-top:.1rem}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* move picker */
+.pick{display:flex;align-items:center;gap:.6rem;margin:.45rem 0}
+.pick-l{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  width:4.4em;
+  flex:none;
+  line-height:1.25;
+}
+.pick-b{display:grid;grid-template-columns:repeat(4, 1fr);gap:.35rem;flex:1;min-width:0}
+.tog{
+  font-family:var(--font-head);
+  font-size:.95rem;
+  border:1.5px solid var(--ink);
+  background:var(--paper);
+  color:var(--ink-soft);
+  min-height:40px;
+  padding:0;
+  cursor:pointer;
+  border-radius:0;
+}
+.tog span{padding:0 .25em}
+.tog.on{background:var(--ink);color:var(--paper)}
+.tog.neg{
+  background:repeating-linear-gradient(45deg, var(--ink) 0 1.5px, var(--paper) 1.5px 6px);
+  color:var(--ink);
+  font-weight:600;
+}
+.tog.neg span{background:var(--paper)}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin:.9rem 0 .6rem}
+.btn{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  border:1.5px solid var(--ink);
+  background:var(--paper);
+  color:var(--ink);
+  padding:.55rem .7rem;
+  cursor:pointer;
+  border-radius:0;
+}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.35;cursor:default}
+.tog:focus-visible, .btn:focus-visible{outline:1px dotted var(--ink);outline-offset:3px}
+.movelog{
+  list-style:none;
+  font-size:.92rem;
+  line-height:1.5;
+  margin:.6rem 0 0;
+  border-top:1px dotted var(--ink);
+  padding-top:.6rem;
+}
+.movelog li{margin:0 0 .15rem;max-width:none}
+.movelog:empty{display:none}
+sub{font-size:.7em;line-height:0}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- eight multiplications, one struck out -->
+    <svg class="strip" viewBox="0 0 420 60" fill="currentColor" aria-hidden="true">
+      <rect x="14" y="10" width="40" height="40"/><rect x="64" y="10" width="40" height="40"/>
+      <rect x="114" y="10" width="40" height="40"/><rect x="164" y="10" width="40" height="40"/>
+      <rect x="214" y="10" width="40" height="40"/><rect x="264" y="10" width="40" height="40"/>
+      <rect x="314" y="10" width="40" height="40"/>
+      <rect x="365" y="11" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="M360 54 408 6" fill="none" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; Nature 2022</p>
+      <h1>AlphaTensor</h1>
+    </div>
+    <p class="tagline">Discovering faster matrix multiplication algorithms with reinforcement learning</p>
+    <p class="tagline-hand">Alhussein Fawzi, Matej Balog, Aja Huang et al. &middot; 2022 &middot; Nature &middot; 817 citations &middot;
+    <a href="https://doi.org/10.1038/s41586-022-05172-4">doi:10.1038/s41586-022-05172-4</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>The paper turns “find a way to multiply matrices with fewer multiplications” into a one-player game about taking a fixed three-index array of 0s and 1s apart into simple pieces, and trains a game-playing AI on it. The AI found algorithms that beat the best known ones for many matrix sizes.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: play the game</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">8 &rarr; 7, then stuck</span></div>
+    <p class="entry-desc">Multiplying two 2×2 matrices the way everyone learns it takes 8 multiplications of numbers. In 1969 Volker Strassen found a way with 7, by first adding and subtracting entries cleverly. The saving compounds: his recipe still works when the four “entries” are themselves blocks of a bigger matrix, so it can be applied to the blocks, then to the blocks' blocks, and so on. Large matrices then cost about \(N^{2.81}\) multiplications instead of \(N^3\), where \(N\) is the matrix side.</p>
+    <p class="entry-desc">Every recipe with fewer multiplications for some small size gives a faster method for all sizes. But finding them is brutally hard. Even for 3×3 matrices nobody knows the minimum (the best known recipe uses 23). The number of candidate recipes is astronomical.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">a game of subtraction</span></div>
+    <p class="entry-desc">Matrix multiplication of a given size can be written down as one fixed three-index array of 0s and 1s, a <em>tensor</em>. Each recipe corresponds exactly to a way of writing that tensor as a sum of the simplest possible tensors (“rank-one” pieces), and the number of pieces is the number of multiplications.</p>
+    <p class="entry-desc">So the authors define a one-player game. Start with the tensor. Each move, subtract one rank-one piece. You win when everything is zero, and you want to get there in as few moves as possible. Then they train AlphaTensor, an agent built on AlphaZero (the neural-network-plus-lookahead-search system that mastered Go and chess), to play it. A typical position offers more than \(10^{12}\) legal moves, against a few hundred in Go.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">49 &rarr; 47</span></div>
+    <p class="entry-desc">For 4×4 matrices in arithmetic mod 2 (entries are 0 or 1 and \(1+1=0\)), AlphaTensor found a recipe with 47 multiplications. The record had been 49, Strassen's recipe applied twice, for fifty years. This one is valid only mod 2. In ordinary arithmetic it multiplies a 4×5 by a 5×5 matrix in 76 multiplications instead of 80, and by combining its finds it improves the best known count for more than 70 sizes up to 12×12.</p>
+    <p class="entry-desc">Rewarded for measured running time instead of move count, it found a recipe that multiplies 8,192×8,192 matrices 8.5% faster than the standard library routine on an Nvidia V100 graphics card, where Strassen's recipe applied twice gains 4.3%.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Tensor rank</b></p>
+
+  <p>The map \((A,B)\mapsto AB\) is <em>bilinear</em>: linear in \(A\) with \(B\) held fixed, and linear in \(B\) with \(A\) held fixed. A linear map is stored as a two-index array, a matrix. A bilinear map needs three indices: one for each input and one for the output.</p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(a,\,b,\,c\in\mathbb R^{n^2}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">flattened matrices</span></div>
+    <p class="entry-desc">The entries of the \(n\times n\) matrices \(A\), \(B\) and \(C=AB\), each read off row by row into a vector of length \(n^2\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\mathcal T_n\in\{0,1\}^{n^2\times n^2\times n^2}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">fixed, sparse</span></div>
+    <p class="entry-desc">The <em>matrix multiplication tensor</em>. Its entry \(\mathcal T_{ijk}\) is 1 when the product \(a_ib_j\) is one of the terms of \(c_k\), and 0 otherwise, so that \(c_k=\sum_{i,j}\mathcal T_{ijk}\,a_ib_j\). It depends only on \(n\), not on the matrices being multiplied. It has \(n^6\) entries, of which exactly \(n^3\) are 1: one for each multiplication in the schoolbook method.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(u\otimes v\otimes w\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">rank one</span></div>
+    <p class="entry-desc">Three vectors of length \(n^2\) make a tensor with entries \(u_iv_jw_k\). This is the three-index version of the rank-one matrix \(uv^\top\), and it is called a rank-one tensor.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(U,\,V,\,W\in\mathbb R^{n^2\times R}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">the algorithm</span></div>
+    <p class="entry-desc">A decomposition into \(R\) rank-one terms, stored as three factor matrices whose \(r\)-th columns are \(u^{(r)}, v^{(r)}, w^{(r)}\). The paper restricts their entries to a small set of integers such as \(\{-2,-1,0,1,2\}\), so every answer is exact with no rounding.</p>
+  </div>
+
+  <h3 class="sub">A decomposition is an algorithm</h3>
+
+  <p>Suppose the tensor is a sum of \(R\) rank-one terms:</p>
+  $$\mathcal T_n=\sum_{r=1}^{R}u^{(r)}\otimes v^{(r)}\otimes w^{(r)},\qquad\text{i.e.}\quad \mathcal T_{ijk}=\sum_{r=1}^{R}U_{ir}V_{jr}W_{kr}.$$
+  <p>Substitute into \(c_k=\sum_{i,j}\mathcal T_{ijk}a_ib_j\) and the double sum factors:</p>
+  $$c_k=\sum_{r=1}^{R}W_{kr}\Big(\sum_i U_{ir}a_i\Big)\Big(\sum_j V_{jr}b_j\Big),\qquad\text{or}\qquad c=W\big[(U^{\top}a)\odot(V^{\top}b)\big],$$
+  <p>where \(\odot\) multiplies two vectors entry by entry. Read right to left, this is a recipe. \(U^\top a\) forms \(R\) sums of entries of \(A\), and \(V^\top b\) forms \(R\) sums of entries of \(B\). Multiply them in pairs: that is \(R\) multiplications, call the products \(m_1,\dots,m_R\). Then \(W\) recombines the products into the entries of \(C\). Multiplying by the small fixed integers in \(U,V,W\) counts as addition, so the only real multiplications are the \(R\) in the middle.</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 172" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <g font-family="Oswald, sans-serif" font-size="13" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">
+        <text x="45" y="42">a</text>
+        <text x="45" y="132">b</text>
+        <text x="148" y="42">U<tspan dy="-5" font-size="9">T</tspan></text>
+        <text x="148" y="132">V<tspan dy="-5" font-size="9">T</tspan></text>
+        <text x="340" y="87">W</text>
+        <text x="440" y="87">c</text>
+        <text x="148" y="164" font-size="10">ADDITIONS</text>
+        <text x="340" y="120" font-size="10">ADDITIONS</text>
+        <text x="245" y="126" font-size="10">R PRODUCTS</text>
+      </g>
+      <rect x="15" y="20" width="60" height="34"/>
+      <rect x="15" y="110" width="60" height="34"/>
+      <rect x="118" y="20" width="60" height="34"/>
+      <rect x="118" y="110" width="60" height="34"/>
+      <path d="M75 37h39M108 32l6 5-6 5"/>
+      <path d="M75 127h39M108 122l6 5-6 5"/>
+      <path d="M178 37l50 34M219 71l9 0-4-8"/>
+      <path d="M178 127l50-34M224 101l4-8-9 0"/>
+      <circle cx="245" cy="82" r="18"/>
+      <path d="M238 75l14 14M252 75l-14 14"/>
+      <path d="M263 82h43M300 77l6 5-6 5"/>
+      <rect x="310" y="65" width="60" height="34"/>
+      <path d="M370 82h36M400 77l6 5-6 5"/>
+      <rect x="410" y="65" width="60" height="34"/>
+    </svg>
+    <figcaption>any decomposition has this shape: mix A's entries, mix B's entries, multiply R pairs, mix the results.</figcaption>
+  </figure>
+
+  <p>The smallest \(R\) for which such a decomposition exists is the <em>rank</em> of the tensor. So “the fewest multiplications needed for \(n\times n\) matrices” is “the rank of \(\mathcal T_n\)”.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: 2×2</span>
+    <p>Flatten \(A=\begin{pmatrix}a_1&a_2\\a_3&a_4\end{pmatrix}\), and \(B\), \(C\) the same way. Since \(c_1=a_1b_1+a_2b_3\), the entries \(\mathcal T_{1,1,1}\) and \(\mathcal T_{2,3,1}\) are 1 and the rest of the “\(c_1\) slice” (fix \(k=1\), get a 4×4 matrix in \(i,j\)) is 0. All four slices look like this, two 1s each, eight in total: the schoolbook method's 8 multiplications.</p>
+    <p>Strassen's first product is \(m_1=(a_1+a_4)(b_1+b_4)\), and it is added to \(c_1\) and \(c_4\). As a rank-one term that is \(u=v=w=(1,0,0,1)\). Seven such terms sum to \(\mathcal T_2\) exactly, so \(\operatorname{rank}\mathcal T_2\le 7\). (It is known that 7 cannot be improved.)</p>
+  </div>
+
+  <h3 class="sub">Why a small recipe speeds up big matrices</h3>
+
+  <p>The recipe never swaps the order of a product: it always computes (something from \(A\)) times (something from \(B\)). So it stays correct when \(a_i, b_j\) are matrix blocks, which don't commute. Split an \(N\times N\) matrix into \(n\times n\) blocks and recurse. If \(M(N)\) is the number of scalar multiplications,</p>
+  $$M(N)=R\cdot M(N/n)\quad\Longrightarrow\quad M(N)=N^{\log_n R}.$$
+  <p>The additions cost only \(O(N^2)\) per level and don't change the exponent. Schoolbook is \(R=n^3\), exponent 3. Strassen is \(\log_2 7\approx2.807\). The new mod-2 recipe is \(\log_4 47\approx 2.778\).</p>
+
+  <div class="callout">
+    <span class="callout-label">The fact that makes this hard: three indices break everything you know about rank</span>
+    <p>With two indices, the same sum \(\sum_r u^{(r)}\otimes v^{(r)}=UV^\top\) is an ordinary matrix factorisation. Its minimal length is the matrix rank, which Gaussian elimination computes in polynomial time.</p>
+    <p>With three indices there is no elimination and no analogue of the singular value decomposition. Computing tensor rank is NP-hard. The rank even depends on the number system: the paper's 47-term decomposition of \(\mathcal T_4\) holds only mod 2, where terms can cancel because \(1+1=0\), while the best it finds in ordinary arithmetic is 49. In the other direction, a decomposition with integer entries works over any ring.</p>
+    <p>So there is nothing to compute directly. One has to search, and that is why a game-playing agent is a reasonable tool.</p>
+  </div>
+
+  <h3 class="sub">The symmetries the agent exploits</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Change of basis</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">rank is invariant</span></div>
+    <p class="entry-desc">Take three invertible \(n^2\times n^2\) matrices \(P,Q,S\) and apply one along each index: \(\mathcal T'_{ijk}=\sum_{a,b,c}P_{ia}Q_{jb}S_{kc}\,\mathcal T_{abc}\). A rank-one term \(u\otimes v\otimes w\) becomes \(Pu\otimes Qv\otimes Sw\), still rank one, so \(\mathcal T'\) has the same rank as \(\mathcal T\). This is the three-index version of \(\operatorname{rank}(PMQ^\top)=\operatorname{rank}M\). A decomposition found for \(\mathcal T'\) maps back by applying \(P^{-1},Q^{-1},S^{-1}\) to its factors.</p>
+    <p class="entry-desc">The paper plays the game in about 100,000 random bases at once. The agent only has to win in one of them. A decomposition whose entries lie in \(\{-2,\dots,2\}\) in some other basis can have larger entries once mapped back, so the search reaches recipes outside the entry set it is restricted to.</p>
+    <p class="entry-desc">The basis matrices are sampled with determinant \(\pm1\). An integer matrix with determinant \(\pm1\) has an integer inverse (inverse = adjugate / determinant), so the mapped-back recipe still has integer entries. Example: \(\begin{pmatrix}1&1\\0&1\end{pmatrix}^{-1}=\begin{pmatrix}1&-1\\0&1\end{pmatrix}\).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Signs and order</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">same term, many names</span></div>
+    <p class="entry-desc">\((\lambda_1u)\otimes(\lambda_2v)\otimes(\lambda_3w)=u\otimes v\otimes w\) whenever the signs \(\lambda_i=\pm1\) multiply to 1, so four different moves are the same move. The network is trained on one canonical representative. The order of the terms doesn't matter either, so each finished game is reshuffled into extra training examples.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A cheap upper bound on rank</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">sum of slice ranks</span></div>
+    <p class="entry-desc">If the game runs out of moves, the agent is penalised by an upper bound on the rank of what's left. Fix the third index \(k\) to get a matrix slice \(S_k\). If \(S_k\) has matrix rank \(\rho_k\), it is a sum of \(\rho_k\) terms \(xy^\top\), each of which becomes the tensor term \(x\otimes y\otimes e_k\) with \(e_k\) the \(k\)-th standard basis vector. So tensor rank \(\le\sum_k\rho_k\). For \(\mathcal T_2\) this gives \(2+2+2+2=8\): the schoolbook method again.</p>
+  </div>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Play the Game</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>The 2×2 game</b></p>
+
+  <p>The four grids are the four slices of \(\mathcal T_2\), one per output entry \(c_1,\dots,c_4\). In each, rows are \(a_1,\dots,a_4\) and columns are \(b_1,\dots,b_4\); a filled cell at row \(a_i\), column \(b_j\) means \(c_k\) still needs the product \(a_ib_j\). A move is three vectors with entries in \(\{-1,0,1\}\): tap the buttons to cycle each entry through \(0,+1,-1\). The move computes one product (a mix of \(a\)'s) × (a mix of \(b\)'s) and subtracts it from the chosen \(c\) slices. Clear the board in as few moves as you can; the limit is 12.</p>
+  <p><strong>Try:</strong> press “Schoolbook next” eight times: each move erases one cell. Reset, then press “Strassen next” seven times. Then try your own; there are \(3^{12}=531{,}441\) possible moves per turn. <strong>Notice:</strong> Strassen's first move makes the board <em>worse</em>. The filled cells go from 8 to 12 and the rank bound from 8 to 10, and it only pays off at move 7. A player who greedily shrinks the board never finds it, which is why the paper needs lookahead search guided by a learned sense of which positions are promising.</p>
+
+  <div class="bench">
+    <div class="maps">
+      <figure><svg id="sl0" viewBox="0 0 116 116" aria-hidden="true"></svg><figcaption>slice \(c_1\)</figcaption></figure>
+      <figure><svg id="sl1" viewBox="0 0 116 116" aria-hidden="true"></svg><figcaption>slice \(c_2\)</figcaption></figure>
+      <figure><svg id="sl2" viewBox="0 0 116 116" aria-hidden="true"></svg><figcaption>slice \(c_3\)</figcaption></figure>
+      <figure><svg id="sl3" viewBox="0 0 116 116" aria-hidden="true"></svg><figcaption>slice \(c_4\)</figcaption></figure>
+    </div>
+    <p class="aside-hand" style="margin:.6rem auto .8rem">solid: +1 &middot; hatched: &minus;1 &middot; a number marks anything bigger</p>
+
+    <div class="pick"><span class="pick-l">u: mix of A</span><div class="pick-b" id="pu"></div></div>
+    <div class="pick"><span class="pick-l">v: mix of B</span><div class="pick-b" id="pv"></div></div>
+    <div class="pick"><span class="pick-l">w: sent to C</span><div class="pick-b" id="pw"></div></div>
+    <p class="aside-hand" id="preview" style="margin:.7rem auto 0" aria-live="polite"></p>
+
+    <div class="btns">
+      <button type="button" class="btn primary" id="bPlay">Play this move</button>
+      <button type="button" class="btn" id="bStr">Strassen next</button>
+      <button type="button" class="btn" id="bSch">Schoolbook next</button>
+      <button type="button" class="btn" id="bUndo">Undo</button>
+      <button type="button" class="btn" id="bReset">Reset</button>
+    </div>
+
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">moves played (= multiplications)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="gM">0</span></div>
+      <div class="entry"><span class="entry-name">non-zero cells left</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="gZ">8</span></div>
+      <div class="entry"><span class="entry-name">rank bound on what's left (sum of slice ranks)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="gB">8</span></div>
+    </div>
+    <p class="aside-hand" id="status" style="margin:.8rem auto 0" aria-live="polite"></p>
+    <ol class="movelog" id="mlog"></ol>
+  </div>
+
+  <h3 class="sub">What a rank buys you</h3>
+  <p>Here \(n\) is the size of the small recipe and \(R\) its number of multiplications. Used recursively it multiplies \(N\times N\) matrices in \(N^{\log_nR}\) multiplications.</p>
+  <p><strong>Try:</strong> \(n=2,R=7\) (Strassen); \(n=4,R=49\) (Strassen twice, same exponent); \(n=4,R=47\) (the paper, mod 2); \(n=3,R=23\) (best known 3×3). <strong>Notice:</strong> a 3×3 recipe would need \(R\le 21\) to beat Strassen's exponent, and nobody knows whether one exists.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="en">n = <output id="env" for="en">2</output></label>
+      <input id="en" type="range" min="2" max="5" value="2" step="1">
+    </div>
+    <div class="dial">
+      <label for="er">R = <output id="erv" for="er">7</output></label>
+      <input id="er" type="range" min="4" max="8" value="7" step="1">
+    </div>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">exponent \(\log_n R\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="eX">2.807</span></div>
+      <div class="entry"><span class="entry-name">schoolbook for this n: R = n³</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="eS">8</span></div>
+      <div class="entry"><span class="entry-name">multiplications vs schoolbook at N = 4096</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="eF">–</span></div>
+    </div>
+    <p class="aside-hand" style="margin:.8rem auto 0">the slider stops at R = n², exponent 2: no recipe is known to get there, and none can go below</p>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>From the paper</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Training data made by running the problem backwards</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">5 million</span></div>
+    <p class="entry-desc">Decomposing a tensor is NP-hard, but building one from factors is trivial: pick random \(u^{(r)},v^{(r)},w^{(r)}\) and add up the rank-one terms. That yields a tensor together with a known decomposition of it. The authors generate 5 million such solved puzzles and train the network to imitate them, alongside its own games. The mixture beats either source alone, even though random tensors look nothing like \(\mathcal T_n\).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">It rediscovers the Fourier transform</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">rank n</span></div>
+    <p class="entry-desc">The game works for any bilinear map. Take cyclic convolution of two length-\(n\) vectors (entry \(k\) of the output is \(\sum_j x_j\,y_{k-j}\), indices mod \(n\)), whose tensor is \(n\times n\times n\). Working in the integers mod 17, AlphaTensor found the optimal \(n\)-term decompositions for \(n=2,4,8\), out of about \(10^{29}\) possible moves per turn at \(n=8\).</p>
+    <p class="entry-desc">Its factors \(U\) and \(V\) are the discrete Fourier transform matrix (entries \(z^{kr}\), where \(z\) is a number whose powers first return to 1 at the \(n\)-th) and \(W\) is the inverse transform. That is the convolution theorem: transform both inputs, multiply entry by entry (\(n\) multiplications), transform back. A rank-\(n\) decomposition of an \(n\times n\times n\) tensor is a diagonalisation of a bilinear map, and the agent found the diagonalising basis by itself.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A new theorem, read off the agent's answers</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\tfrac12 n^2\) vs \(n^2\)</span></div>
+    <p class="entry-desc">A matrix is skew-symmetric when \(A^\top=-A\). Multiplying one by a vector \(b\) the obvious way uses each above-diagonal entry \(a_{ij}\) twice, as \(a_{ij}b_j\) and as \(-a_{ij}b_i\): about \(n^2\) multiplications. AlphaTensor's decompositions for \(n=3,\dots,6\) showed a pattern built on the products \(a_{ij}(b_j-b_i)\), one per entry instead of two, with \(n\) extra products to correct the result.</p>
+    <p class="entry-desc">The authors extended the pattern to every \(n\) and proved it: \((n-1)(n+2)/2\approx\tfrac12n^2\) multiplications, which is asymptotically optimal.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The space of recipes is far bigger than anyone had seen</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">1 &rarr; 14,000+</span></div>
+    <p class="entry-desc">For 2×2, Strassen's 7-term recipe is essentially the only one: every other is a symmetry transform of it. For 4×4 at 49 terms, the only recipe known was Strassen applied twice. AlphaTensor found more than 14,000 that cannot be turned into one another by any symmetry.</p>
+    <p class="entry-desc">That variety is useful. The recipe that ran fastest on the graphics card has the same 49 multiplications as Strassen-twice and more additions. It wins because of how its operations get grouped on that hardware. Run on Google's TPU chip instead, it gains only 2.8%, while the recipe tuned for the TPU gains 10.3%.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>A way to multiply matrices with \(R\) multiplications is exactly a way to write one fixed three-index array of 0s and 1s as a sum of \(R\) rank-one pieces, and because rank for three-index arrays has no elimination and no SVD, the best decompositions have to be searched for, which a game-playing AI turned out to do better than fifty years of people.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>Discovering faster matrix multiplication algorithms with reinforcement learning</strong>, by Alhussein Fawzi, Matej Balog, Aja Huang, Thomas Hubert, Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Francisco J. R. Ruiz, Julian Schrittwieser, Grzegorz Swirszcz, David Silver, Demis Hassabis and Pushmeet Kohli (DeepMind). <em>Nature</em> 610, 47–53 (2022).
+  <a href="https://doi.org/10.1038/s41586-022-05172-4">doi.org/10.1038/s41586-022-05172-4</a></p>
+  <p class="signoff">Written from the full article, methods and extended data; the supplementary information was not read. Numbers are the paper's. The 2×2 game and the exponent dial are this page's own illustrations.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var LIMIT = 12;
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3";
+
+  // ---------- the 2x2 matrix multiplication tensor ----------
+  // a index = 2i+k (entry A[i][k]), b index = 2k+j (B[k][j]), c index = 2i+j (C[i][j]).
+  function freshT() {
+    var T = [], a, b, c, i, j, k;
+    for (a = 0; a < 4; a++) { T.push([]); for (b = 0; b < 4; b++) { T[a].push([]); for (c = 0; c < 4; c++) T[a][b].push(0); } }
+    for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) for (k = 0; k < 2; k++) T[2 * i + k][2 * k + j][2 * i + j] = 1;
+    return T;
+  }
+  function unitVec(p) { var e = [0, 0, 0, 0]; e[p] = 1; return e; }
+
+  var SCH = [];
+  (function () {
+    var i, j, k;
+    for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) for (k = 0; k < 2; k++)
+      SCH.push({ u: unitVec(2 * i + k), v: unitVec(2 * k + j), w: unitVec(2 * i + j) });
+  })();
+
+  var STR = [
+    { u: [1, 0, 0, 1],  v: [1, 0, 0, 1],  w: [1, 0, 0, 1] },
+    { u: [0, 0, 1, 1],  v: [1, 0, 0, 0],  w: [0, 0, 1, -1] },
+    { u: [1, 0, 0, 0],  v: [0, 1, 0, -1], w: [0, 1, 0, 1] },
+    { u: [0, 0, 0, 1],  v: [-1, 0, 1, 0], w: [1, 0, 1, 0] },
+    { u: [1, 1, 0, 0],  v: [0, 0, 0, 1],  w: [-1, 1, 0, 0] },
+    { u: [-1, 0, 1, 0], v: [1, 1, 0, 0],  w: [0, 0, 0, 1] },
+    { u: [0, 1, 0, -1], v: [0, 0, 1, 1],  w: [1, 0, 0, 0] }
+  ];
+
+  var S, log, si, ki;
+  var cur = { u: [1, 0, 0, 1], v: [1, 0, 0, 1], w: [1, 0, 0, 1] };
+  var LET = { u: "a", v: "b", w: "c" };
+
+  function apply(m, sign) {
+    var a, b, c;
+    for (a = 0; a < 4; a++) for (b = 0; b < 4; b++) for (c = 0; c < 4; c++)
+      S[a][b][c] += sign * m.u[a] * m.v[b] * m.w[c];
+  }
+  function nonzeros() {
+    var n = 0, a, b, c;
+    for (a = 0; a < 4; a++) for (b = 0; b < 4; b++) for (c = 0; c < 4; c++) if (S[a][b][c] !== 0) n++;
+    return n;
+  }
+  function matRank(M0) {
+    var M = M0.map(function (r) { return r.slice(); }), r = 0, col, i, j, p, f, t;
+    for (col = 0; col < 4 && r < 4; col++) {
+      p = -1;
+      for (i = r; i < 4; i++) if (Math.abs(M[i][col]) > 1e-9) { p = i; break; }
+      if (p < 0) continue;
+      t = M[p]; M[p] = M[r]; M[r] = t;
+      for (i = 0; i < 4; i++) if (i !== r) {
+        f = M[i][col] / M[r][col];
+        if (f !== 0) for (j = col; j < 4; j++) M[i][j] -= f * M[r][j];
+      }
+      r++;
+    }
+    return r;
+  }
+  function slice(c) {
+    var M = [], a, b;
+    for (a = 0; a < 4; a++) { M.push([]); for (b = 0; b < 4; b++) M[a].push(S[a][b][c]); }
+    return M;
+  }
+  function bound() { var s = 0, c; for (c = 0; c < 4; c++) s += matRank(slice(c)); return s; }
+  function isZeroVec(x) { return !x[0] && !x[1] && !x[2] && !x[3]; }
+
+  // ---------- drawing ----------
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name), k;
+    for (k in attrs) if (attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function drawSlice(c) {
+    var svg = document.getElementById("sl" + c), M = slice(c), a, b, v, x, y;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var defs = el("defs", {});
+    var pat = el("pattern", { id: "hk" + c, width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    pat.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: INK, "stroke-width": 1.8 }));
+    defs.appendChild(pat);
+    svg.appendChild(defs);
+    var m0 = 18, cell = 24;
+    for (a = 0; a < 4; a++) {
+      svg.appendChild(el("text", { x: 8, y: m0 + a * cell + 15, "font-family": "Oswald, sans-serif", "font-size": 9, "text-anchor": "middle", fill: INK }, "a" + (a + 1)));
+      svg.appendChild(el("text", { x: m0 + a * cell + 12, y: 12, "font-family": "Oswald, sans-serif", "font-size": 9, "text-anchor": "middle", fill: INK }, "b" + (a + 1)));
+    }
+    for (a = 0; a < 4; a++) for (b = 0; b < 4; b++) {
+      v = M[a][b]; x = m0 + b * cell; y = m0 + a * cell;
+      svg.appendChild(el("rect", {
+        x: x, y: y, width: cell, height: cell,
+        fill: v > 0 ? INK : (v < 0 ? "url(#hk" + c + ")" : "none"),
+        stroke: INK, "stroke-width": 1
+      }));
+      if (Math.abs(v) > 1) {
+        svg.appendChild(el("circle", { cx: x + 12, cy: y + 12, r: 8, fill: PAPER, stroke: INK, "stroke-width": 1 }));
+        svg.appendChild(el("text", { x: x + 12, y: y + 15.5, "font-family": "Oswald, sans-serif", "font-size": 9, "text-anchor": "middle", fill: INK }, String(v)));
+      }
+    }
+  }
+
+  // ---------- text ----------
+  function mix(x, L) {
+    var out = "", i, first = true;
+    for (i = 0; i < 4; i++) if (x[i]) {
+      var t = L + "<sub>" + (i + 1) + "</sub>";
+      if (first) out += (x[i] < 0 ? "−" : "") + t;
+      else out += (x[i] < 0 ? " − " : " + ") + t;
+      first = false;
+    }
+    return first ? "0" : out;
+  }
+  function count(x) { var n = 0, i; for (i = 0; i < 4; i++) if (x[i]) n++; return n; }
+  function par(x, L) { var s = mix(x, L); return (count(x) > 1 || x.some(function (t) { return t < 0; })) ? "(" + s + ")" : s; }
+  function dest(w) {
+    var out = [], i;
+    for (i = 0; i < 4; i++) if (w[i]) out.push((w[i] > 0 ? "+" : "−") + "c<sub>" + (i + 1) + "</sub>");
+    return out.length ? out.join(" ") : "nowhere";
+  }
+  function describe(m) { return par(m.u, "a") + " × " + par(m.v, "b") + " &rarr; " + dest(m.w); }
+
+  // ---------- controls ----------
+  var togs = { u: [], v: [], w: [] };
+  ["u", "v", "w"].forEach(function (key) {
+    var box = document.getElementById("p" + key), i;
+    for (i = 0; i < 4; i++) (function (i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.addEventListener("click", function () {
+        var x = cur[key][i];
+        cur[key][i] = x === 0 ? 1 : (x === 1 ? -1 : 0);
+        refresh();
+      });
+      box.appendChild(b);
+      togs[key].push(b);
+    })(i);
+  });
+
+  var bPlay = document.getElementById("bPlay"), bStr = document.getElementById("bStr"),
+      bSch = document.getElementById("bSch"), bUndo = document.getElementById("bUndo"),
+      bReset = document.getElementById("bReset");
+
+  function over() { return nonzeros() === 0 || log.length >= LIMIT; }
+
+  function refresh() {
+    var c, i;
+    for (c = 0; c < 4; c++) drawSlice(c);
+    ["u", "v", "w"].forEach(function (key) {
+      for (i = 0; i < 4; i++) {
+        var x = cur[key][i], b = togs[key][i];
+        b.className = "tog" + (x > 0 ? " on" : (x < 0 ? " neg" : ""));
+        b.innerHTML = "<span>" + (x > 0 ? "+" : (x < 0 ? "−" : "")) + LET[key] + "<sub>" + (i + 1) + "</sub></span>";
+        b.setAttribute("aria-label", LET[key] + (i + 1) + " coefficient " + x);
+      }
+    });
+    var blank = isZeroVec(cur.u) || isZeroVec(cur.v) || isZeroVec(cur.w);
+    var nz = nonzeros(), bd = bound(), done = over();
+    document.getElementById("preview").innerHTML = blank
+      ? "pick at least one entry in each row"
+      : "next move: " + describe(cur);
+    bPlay.disabled = blank || done;
+    bStr.disabled = done || si >= STR.length;
+    bSch.disabled = done || ki >= SCH.length;
+    bUndo.disabled = log.length === 0;
+    bStr.textContent = "Strassen next (" + si + "/7)";
+    bSch.textContent = "Schoolbook next (" + ki + "/8)";
+    document.getElementById("gM").textContent = log.length;
+    document.getElementById("gZ").textContent = nz;
+    document.getElementById("gB").textContent = bd;
+
+    var st;
+    if (nz === 0) {
+      st = "Board cleared in " + log.length + " moves: a correct algorithm with " + log.length + " multiplications.";
+      if (log.length === 7) st += " That matches Strassen, and 7 is the minimum.";
+      else if (log.length === 8) st += " Same as the schoolbook method.";
+      else if (log.length > 8) st += " Schoolbook does it in 8.";
+    } else if (log.length >= LIMIT) {
+      st = "Out of moves. The game ends with a penalty of " + bd + " for what is left on the board.";
+    } else if (log.length === 0) {
+      st = "8 cells to clear. Every move costs one multiplication.";
+    } else {
+      st = log.length + " played + at most " + bd + " more = an algorithm with at most " + (log.length + bd) + " multiplications from here.";
+    }
+    document.getElementById("status").textContent = st;
+
+    var ol = document.getElementById("mlog");
+    ol.innerHTML = log.map(function (m, r) {
+      return "<li>m<sub>" + (r + 1) + "</sub> = " + describe(m) + "</li>";
+    }).join("");
+  }
+
+  function play(m, src) {
+    if (over()) return;
+    var mv = { u: m.u.slice(), v: m.v.slice(), w: m.w.slice(), src: src };
+    apply(mv, -1);
+    log.push(mv);
+    if (src === "s") si++;
+    if (src === "k") ki++;
+  }
+  function loadNext() {
+    // show Strassen's upcoming move in the picker when the player is following it
+    if (si < STR.length && log.length === si && log.every(function (m) { return m.src === "s"; })) {
+      cur = { u: STR[si].u.slice(), v: STR[si].v.slice(), w: STR[si].w.slice() };
+    }
+  }
+  function reset() {
+    S = freshT(); log = []; si = 0; ki = 0;
+    cur = { u: STR[0].u.slice(), v: STR[0].v.slice(), w: STR[0].w.slice() };
+    refresh();
+  }
+
+  bPlay.addEventListener("click", function () { play(cur, null); refresh(); });
+  bStr.addEventListener("click", function () { if (si < STR.length) { play(STR[si], "s"); loadNext(); refresh(); } });
+  bSch.addEventListener("click", function () { if (ki < SCH.length) { play(SCH[ki], "k"); refresh(); } });
+  bUndo.addEventListener("click", function () {
+    var m = log.pop();
+    if (!m) return;
+    apply(m, +1);
+    if (m.src === "s") si--;
+    if (m.src === "k") ki--;
+    refresh();
+  });
+  bReset.addEventListener("click", reset);
+  reset();
+
+  // ---------- exponent dial ----------
+  var en = document.getElementById("en"), er = document.getElementById("er");
+  function fmtInt(x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function expo() {
+    var n = +en.value, lo = n * n, hi = n * n * n;
+    er.min = lo; er.max = hi;
+    var R = Math.min(hi, Math.max(lo, +er.value));
+    er.value = R;
+    var w = Math.log(R) / Math.log(n);
+    document.getElementById("env").textContent = n;
+    document.getElementById("erv").textContent = R;
+    document.getElementById("eX").textContent = w.toFixed(3);
+    document.getElementById("eS").textContent = fmtInt(hi);
+    var frac = Math.pow(4096, w - 3) * 100;
+    document.getElementById("eF").textContent = (frac >= 10 ? frac.toFixed(0) : frac.toFixed(1)) + "%";
+  }
+  en.addEventListener("input", function () {
+    // jump to the best-known rank for each n so the dial starts somewhere meaningful
+    var n = +en.value, best = { 2: 7, 3: 23, 4: 49, 5: 98 };
+    er.min = n * n; er.max = n * n * n;
+    er.value = best[n];
+    expo();
+  });
+  er.addEventListener("input", expo);
+  expo();
+})();
+</script>
+</body>
+</html>
