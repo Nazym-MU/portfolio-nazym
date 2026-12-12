@@ -259,6 +259,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-10-discovering-faster-matrix-multiplication-algorithm.html",
         date: "2026-12-10",
     },
+    {
+        title: "Deep learning for time series classification",
+        blurb: "A head-to-head test of nine neural network designs for labelling sequences of measurements, such as heartbeat traces or motion-sensor readings, on 97 public datasets, which finds that a deep network that slides small learned filters along the sequence and then averages over time matches the best existing method, a slow committee of 37 classifiers.",
+        tags: ["paper of the day", "time series"],
+        file: "learning/paper-2026-12-11-deep-learning-for-time-series-classification-a-rev.html",
+        date: "2026-12-11",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

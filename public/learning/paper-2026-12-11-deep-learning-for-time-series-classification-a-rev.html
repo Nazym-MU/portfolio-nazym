@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Learning for Time Series Classification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.2rem, 6.4vw, 4.2rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+/* sub-heads inside a section */
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+/* section regime line */
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+/* math inside caps rows must keep its own case */
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+  min-width:6.4em;
+}
+.dial.tap{margin:.1rem 0 .3rem}
+.dial.tap label{font-size:.82rem;font-weight:500}
+.dial output{display:inline-block;min-width:1.4em;text-align:left;font-variant-numeric:tabular-nums}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  margin:.6rem 0 .8rem;
+}
+.chip{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.74rem;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--ink);
+  border-radius:0;
+  padding:.4em .8em .35em;
+  cursor:pointer;
+}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.chip:focus-visible{outline:1px dotted var(--ink);outline-offset:3px}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench figure{margin:1rem 0 0}
+.bench figcaption{font-size:1.05rem}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a time series silhouette: flat, rise, plateau, fall, flat -->
+    <svg class="strip" viewBox="0 0 420 60" fill="currentColor" aria-hidden="true">
+      <path d="M0 60V46l14 2 14-3 14 2 14-2 14 3 14-2 12 1 10-6 8-18 8-12 10-4 14 2 14-3 14 2 14-1 14 2 14-2 14 1 10 3 8 12 8 18 10 7 14-2 14 3 14-2 14 2 14-3 14 2 14-1V60z"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; Data Mining &amp; Knowledge Discovery</p>
+      <h1>Time Series Classification</h1>
+    </div>
+    <p class="tagline">Deep learning for time series classification: a review</p>
+    <p class="tagline-hand">Hassan Ismail Fawaz, Germain Forestier, Jonathan Weber et al. &middot; 2018 (journal 2019) &middot; 3,597 citations &middot;
+    <a href="https://arxiv.org/abs/1809.04356">arXiv:1809.04356</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>The paper re-implements nine neural networks for labelling sequences of measurements, trains all of them on 97 public datasets, and finds that the winners share one structure: slide small learned filters along the sequence, then average over time.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: slide the pattern</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">37 classifiers to beat</span></div>
+    <p class="entry-desc">A <em>time series</em> is an ordered list of measurements: a heartbeat trace, the position of a hand over two seconds, a power meter reading. <em>Time series classification</em> assigns one label to a whole series, such as “healthy” or “abnormal”.</p>
+    <p class="entry-desc">The classic method compares a new series to every training series and copies the label of the closest one, with closeness measured by <em>dynamic time warping</em>, a distance that lets one series stretch and compress in time to line up with the other. The most accurate method known was HIVE-COTE, a vote among 37 different classifiers. One of its members takes training time proportional to \(N^2T^4\) for \(N\) series of length \(T\), so it is impractical on large data.</p>
+    <p class="entry-desc">Neural networks had barely been tested. A 2017 comparison of 18 methods on 85 datasets included none.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">8,730 trained models</span></div>
+    <p class="entry-desc">Put nine published neural networks in one code base and run them all under the same conditions. The data: 85 single-channel datasets from the UCR/UEA archive (the field's standard benchmark collection) and 12 multi-channel ones. Each network is trained on each dataset ten times from different random starting weights: \(9\times97\times10=8{,}730\) models, about 100 days of GPU time.</p>
+    <p class="entry-desc">For each dataset the networks are ranked by accuracy, 1 for the best. Average ranks are then compared with a paired significance test across datasets.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">avg rank ≈ 2 of 9</span></div>
+    <p class="entry-desc">The winner is ResNet: nine layers of sliding filters, with shortcut connections that add each block's input to its output. Its average rank is close to 2 and it is the most accurate network on 50 of the 85 single-channel datasets. HIVE-COTE still ranks slightly better, but the test finds no significant difference, and ResNet used one fixed design for every dataset with no tuning.</p>
+    <p class="entry-desc">Second place is FCN, the same recipe with three layers. Both end by averaging over time. Networks that end in an ordinary fully connected layer land mid-table, and the two that chop each series into windows come last.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Matrices that commute with shifts</b></p>
+
+  <p>A series of length \(T\) is a vector \(x\in\mathbb R^{T}\); the task is to pick one of \(K\) classes. Every network in the study alternates a linear map with a nonlinearity \(\sigma\) applied entry by entry (usually ReLU, \(\sigma(u)=\max(0,u)\)), and ends with \(K\) scores, one per class. The networks differ in the <em>structure</em> they force on the linear maps.</p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Dense layer \(W\in\mathbb R^{500\times T}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">no structure</span></div>
+    <p class="entry-desc">The plain network in the study (a “multilayer perceptron”) uses three of these. Every time step gets its own column, so a pattern learned at step 10 tells the layer nothing about the same pattern at step 50. The size grows with \(T\): for the longest series in the archive, \(T=2{,}709\), the first layer alone has 1.35 million weights.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Convolution \(C_w\in\mathbb R^{T\times T}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">banded, Toeplitz</span></div>
+    <p class="entry-desc">A <em>filter</em> is a short vector \(w\in\mathbb R^{\ell}\). Convolving slides it along the series and takes a dot product at each position: \((C_wx)_t=\sum_j w_j\,x_{t+j}\). As a matrix, \(C_w\) is zero outside a band of width \(\ell\) and constant along each diagonal (a <em>Toeplitz</em> matrix). It has \(\ell\) free numbers whatever \(T\) is. FCN's first layer holds 128 filters of length 8: 1,024 weights, for any series length.</p>
+    <p class="entry-desc">Each filter turns the series into a new series, so \(F\) filters produce an \(F\times T\) array, one row (“channel”) per filter.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Global average pooling \(\tfrac1T\mathbf 1^{\top}\in\mathbb R^{1\times T}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">rank one, 0 weights</span></div>
+    <p class="entry-desc">Replace each channel by its mean over time. \(F\) channels become a vector in \(\mathbb R^{F}\) whose length does not depend on \(T\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Classifier \(W\in\mathbb R^{K\times F}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">small, dense</span></div>
+    <p class="entry-desc">Maps the \(F\) averages to \(K\) class scores. A softmax (exponentiate, then normalise to sum to 1) turns the scores into probabilities.</p>
+  </div>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 182" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <defs>
+        <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <!-- dense -->
+      <rect x="20" y="20" width="110" height="110" fill="url(#hatch)"/>
+      <text x="75" y="152" font-family="Oswald, sans-serif" font-size="13" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">DENSE</text>
+      <text x="75" y="172" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">500 &#183; T WEIGHTS</text>
+      <!-- banded Toeplitz -->
+      <rect x="185" y="20" width="110" height="110"/>
+      <path d="M185 20h14l96 96v14h-14l-96-96z" fill="url(#hatch)"/>
+      <text x="240" y="152" font-family="Oswald, sans-serif" font-size="13" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">CONVOLUTION</text>
+      <text x="240" y="172" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">&#8467; WEIGHTS</text>
+      <!-- GAP row -->
+      <rect x="350" y="68" width="110" height="14" fill="url(#hatch)"/>
+      <text x="405" y="152" font-family="Oswald, sans-serif" font-size="13" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">AVERAGE</text>
+      <text x="405" y="172" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">0 WEIGHTS</text>
+    </svg>
+    <figcaption>hatching marks the nonzero entries. a dense matrix is full; a convolution is one short filter repeated down the diagonal; averaging is a single constant row.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="callout-label">The fact that does the work: a convolution commutes with the shift</span>
+    <p>Let \(S\) be the shift, the permutation matrix with \((Sx)_t=x_{t-1}\), wrapping around at the ends. (Real networks pad with zeros instead of wrapping, so what follows is exact away from the edges.) With wrap-around, \(C_w\) is a polynomial in \(S\), a <em>circulant</em> matrix:</p>
+    $$C_w=\sum_j w_j\,S^{-j}\qquad\Longrightarrow\qquad C_wS=SC_w .$$
+    <p>Two consequences follow, one spectral and one about invariance.</p>
+  </div>
+
+  <h3 class="sub">Consequence 1: a filter is diagonal in the Fourier basis</h3>
+
+  <p>Matrices that commute with \(S\) share its eigenvectors. Those are the Fourier modes \(f_k\in\mathbb C^{T}\), \(f_k(t)=e^{2\pi i kt/T}\), for \(k=0,\dots,T-1\). Applying \(C_w\) to one gives</p>
+  $$C_wf_k=\lambda_kf_k,\qquad \lambda_k=\sum_j w_j\,e^{2\pi i jk/T}.$$
+  <p>So a convolution layer multiplies the frequency-\(k\) component of its input by \(\lambda_k\) and mixes nothing. Learning a filter is learning which frequencies to pass. The paper's own example is the moving average \(w=(\tfrac13,\tfrac13,\tfrac13)\), which gives \(\lambda_k=\tfrac13\big(1+2\cos(2\pi k/T)\big)\): 1 for the constant mode, shrinking as the frequency rises.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example</span>
+    <p>\(T=4\), moving average with wrap-around:</p>
+    $$C=\frac13\begin{pmatrix}1&1&0&1\\1&1&1&0\\0&1&1&1\\1&0&1&1\end{pmatrix},\qquad \lambda_k=\tfrac13\big(1+2\cos\tfrac{\pi k}{2}\big)=1,\ \tfrac13,\ -\tfrac13,\ \tfrac13 .$$
+    <p>Check \(k=2\), the fastest oscillation \(f_2=(1,-1,1,-1)\): the first row gives \(\tfrac13(1-1+0-1)=-\tfrac13\). The average keeps a constant series intact and shrinks the oscillation to a third (with its sign flipped). The eigenvalues sum to \(\tfrac43\), the trace.</p>
+    <p>A symmetric filter gives a symmetric \(C\) and real \(\lambda_k\). An antisymmetric one, such as the difference \(w=(-1,0,1)\), gives a skew-symmetric \(C\) and purely imaginary \(\lambda_k=2i\sin(2\pi k/T)\), which is zero on the constant mode.</p>
+  </div>
+
+  <h3 class="sub">Consequence 2: convolve, then average, and position drops out</h3>
+
+  <p>Take one filter, a bias \(b\), the entrywise \(\sigma\), and the average. The resulting feature is \(g(x)=\tfrac1T\mathbf 1^{\top}\sigma(C_wx+b\mathbf 1)\). Shift the input:</p>
+  $$g(Sx)=\tfrac1T\mathbf 1^{\top}\sigma\big(S(C_wx+b\mathbf 1)\big)=\tfrac1T\mathbf 1^{\top}S\,\sigma(C_wx+b\mathbf 1)=g(x).$$
+  <p>The three steps use \(C_wS=SC_w\) with \(S\mathbf 1=\mathbf 1\); the fact that an entrywise function commutes with any permutation; and \(\mathbf 1^{\top}S=\mathbf 1^{\top}\). Stacking more convolution layers changes nothing in the argument. So a network built from convolutions and one final average responds to <em>what</em> shape occurs, not <em>where</em>. A dense matrix has no reason to commute with \(S\), so a dense layer anywhere breaks the chain.</p>
+  <p>This matches the ranking. FCN and ResNet (convolutions, then average) are first and second. The two networks that follow their convolutions with a dense layer perform about like the plain dense network, and the paper attributes this to losing time-invariant features.</p>
+
+  <h3 class="sub">A bonus from linearity: the score splits exactly over time</h3>
+
+  <p>Let \(A\in\mathbb R^{F\times T}\) be the output of the last convolution layer, with entry \(A_m(t)\) for filter \(m\) at time \(t\). The class scores are \(z=W(A\mathbf 1)\) (the paper drops the factor \(\tfrac1T\)). Matrix multiplication is associative, so \(z=(WA)\mathbf 1\): each score is a row sum of the \(K\times T\) matrix \(WA\). The paper calls row \(c\) the <em>class activation map</em>:</p>
+  $$\mathrm{CAM}_c(t)=(WA)_{c,t}=\sum_{m}w^{c}_{m}A_m(t),\qquad z_c=\sum_t \mathrm{CAM}_c(t).$$
+  <p>It says how much each time step contributed to class \(c\)'s score. This is an identity, not an approximation, and it exists only because nothing nonlinear sits between \(A\) and \(z\).</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example</span>
+    <p>\(F=2\) filters, \(T=3\) steps, \(K=2\) classes:</p>
+    $$A=\begin{pmatrix}0&2&1\\1&0&1\end{pmatrix},\quad W=\begin{pmatrix}1&-1\\0&2\end{pmatrix},\quad WA=\begin{pmatrix}-1&2&0\\2&0&2\end{pmatrix}.$$
+    <p>Row sums give \(z=(1,4)\), the same as \(W(A\mathbf 1)=W\binom{3}{2}\). Class 2 wins, on evidence from steps 1 and 3. Step 2 argued for class 1.</p>
+  </div>
+
+  <p>On a dataset of mid-infrared spectra of chicken, pork and turkey, ResNet scores 97% and FCN 83%. Their maps show why: FCN puts weight on a bump that two of the classes share, and ResNet's map ignores it.</p>
+
+  <h3 class="sub">What the shortcut adds</h3>
+
+  <p>A ResNet block computes \(x\mapsto x+F(x)\), where \(F\) is three convolution layers (filter lengths 8, 5, 3). Its Jacobian is \(I+\partial F/\partial x\). Backpropagation multiplies the Jacobians of all blocks, and the product always contains the term \(I\), so the gradient reaches the early layers even when the \(\partial F/\partial x\) factors are small. That is what makes nine convolution layers trainable on a few hundred series.</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Slide the Pattern</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>One filter, one average</b></p>
+
+  <p>The top panel is a series of length 64 containing one raised plateau. The middle panel is that series after a 3-tap filter \(w=(w_{-1},w_0,w_{+1})\) and a ReLU. The bottom panel shows \(|\lambda_k|\), the size of the filter's eigenvalue at each frequency \(k=0,\dots,32\). The ledger compares two features: the time average of the middle panel (convolution, then averaging), and one dense neuron whose weight vector is the plateau at its starting position, drawn dashed.</p>
+  <p><strong>Try:</strong> drag <em>shift</em>. <strong>Notice:</strong> the middle panel slides along with the input, the averaged feature does not change in any digit, and the dense neuron's output falls to zero once the plateau leaves the dashed outline.</p>
+  <p><strong>Then:</strong> switch the filter to <em>difference</em>. The middle panel now fires only on the rising edge (the ReLU removes the falling one), and the bottom panel is zero at \(k=0\): the filter ignores the series' level. On a hand-motion dataset in the paper, the class activation maps light up the same kind of place, the points of steepest change. <em>Second difference</em> fires on the corners and passes mostly high frequencies. Or set the three taps yourself.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="sh">shift = <output id="shv" for="sh">0</output></label>
+      <input id="sh" type="range" min="-20" max="20" value="0" step="1">
+    </div>
+    <div class="chips" role="group" aria-label="Filter presets">
+      <button type="button" class="chip" data-w="0.3333333333,0.3333333333,0.3333333333" aria-pressed="true">average</button>
+      <button type="button" class="chip" data-w="-1,0,1" aria-pressed="false">difference</button>
+      <button type="button" class="chip" data-w="-1,2,-1" aria-pressed="false">second difference</button>
+    </div>
+    <div class="dial tap">
+      <label for="w0">w&#8331;&#8321; = <output id="w0v" for="w0">0.33</output></label>
+      <input id="w0" type="range" min="-1" max="2" value="0.3333" step="any">
+    </div>
+    <div class="dial tap">
+      <label for="w1">w&#8320; = <output id="w1v" for="w1">0.33</output></label>
+      <input id="w1" type="range" min="-1" max="2" value="0.3333" step="any">
+    </div>
+    <div class="dial tap">
+      <label for="w2">w&#8330;&#8321; = <output id="w2v" for="w2">0.33</output></label>
+      <input id="w2" type="range" min="-1" max="2" value="0.3333" step="any">
+    </div>
+
+    <figure>
+      <canvas id="cX" width="640" height="150"></canvas>
+      <figcaption>input series \(x\) (solid) and the dense neuron's weight vector (dashed)</figcaption>
+    </figure>
+    <figure>
+      <canvas id="cC" width="640" height="130"></canvas>
+      <figcaption>after the filter and ReLU: \(\sigma(C_wx)\)</figcaption>
+    </figure>
+    <figure>
+      <canvas id="cF" width="640" height="130"></canvas>
+      <figcaption>\(|\lambda_k|\) for \(k=0\) (constant, left) to \(k=32\) (fastest oscillation, right)</figcaption>
+    </figure>
+
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">convolve, ReLU, average over time</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sG">–</span></div>
+      <div class="entry"><span class="entry-name">dense neuron fixed at the start position</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sD">–</span></div>
+      <div class="entry"><span class="entry-name">frequency k with the largest |λ|</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sK">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>From the paper's tables</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Deep works on tiny data, until it doesn't</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">16 training series</span></div>
+    <p class="entry-desc">Twenty of the 85 datasets have 50 or fewer training series, and ResNet still ranks first among datasets with under 100 (average rank 1.67). The exception is the smallest dataset in the archive, with 16 training series: ResNet and FCN both score 30%, while the smallest network in the study, with 18 filters in total, scores 95%.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Cutting the series into windows loses the signal</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">ranks 8 and 9</span></div>
+    <p class="entry-desc">Two networks enlarge their training set by slicing each series into shorter windows, classifying every window, and taking a majority vote. They come last, with a single winning dataset to show for it. A window that misses the part of the series that separates the classes still gets a vote.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A recurrent network ruled by one spectral radius</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\rho(W)\)</span></div>
+    <p class="entry-desc">The one non-convolutional sequence model is an <em>echo state network</em>. It keeps a hidden state \(h(t)\in\mathbb R^{N}\) updated by \(h(t)=\tanh\!\big(W_{\text{in}}x(t)+Wh(t-1)\big)\), where \(W\in\mathbb R^{N\times N}\) is sparse, random and never trained. Only the linear readout from \(h(t)\) to class scores is fitted, by ridge regression, a single linear solve in place of gradient descent.</p>
+    <p class="entry-desc">The setting that matters is the spectral radius \(\rho(W)\), the largest eigenvalue magnitude. The standard reasoning: near zero \(\tanh\) is roughly the identity, so \(h(t)\approx\sum_{k\ge0}W^{k}W_{\text{in}}x(t-k)\), and \(\|W^{k}\|\) behaves like \(\rho^{k}\). With \(\rho&lt;1\), old inputs fade geometrically, like an echo. It ranks mid-table but reaches 96.8% on the meat spectra, whose series are 448 steps long.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The benchmark size changed the answer</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">44 vs 85 datasets</span></div>
+    <p class="entry-desc">The study that introduced these FCN and ResNet designs tested on 44 datasets and reported FCN ahead of ResNet on 18 of them. On 85 datasets with ten random starts each, ResNet is significantly ahead, and steadier: accuracy varies across starts with an average standard deviation of 1.48 points, against 1.70 for FCN.</p>
+    <p class="entry-desc">The authors add a caution about their own headline. They did not rerun HIVE-COTE or the other non-neural methods; those numbers come from earlier papers, and the networks may have been given more training time.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>A convolution commutes with the time shift and an average is unchanged by it, so a network made of convolutions followed by one average over time detects a pattern wherever it occurs; in a test of nine networks on 97 datasets, the two built that way came first and second.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>Deep learning for time series classification: a review</strong>, by Hassan Ismail Fawaz, Germain Forestier, Jonathan Weber, Lhassane Idoumghar and Pierre-Alain Muller. Data Mining and Knowledge Discovery, 2019 (arXiv 2018).
+  <a href="https://arxiv.org/abs/1809.04356">arxiv.org/abs/1809.04356</a></p>
+  <p class="signoff">Written from the full text (arXiv v4). All numbers are from the paper. The paper describes convolution as a sliding filter with shared weights; the circulant and Fourier reading here is the standard matrix form of that, and the interactive uses a synthetic series.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var T = 64, L = 20, S0 = 22;
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3";
+
+  // Plateau with raised-cosine edges, compact support of length L.
+  var tmpl = [], i;
+  for (i = 0; i < L; i++) {
+    if (i < 5) tmpl.push(0.5 - 0.5 * Math.cos(Math.PI * (i + 1) / 6));
+    else if (i >= 15) tmpl.push(0.5 - 0.5 * Math.cos(Math.PI * (L - i) / 6));
+    else tmpl.push(1);
+  }
+  function series(start) {
+    var x = [], t;
+    for (t = 0; t < T; t++) x.push(t >= start && t < start + L ? tmpl[t - start] : 0);
+    return x;
+  }
+
+  // Dense neuron: weight vector = plateau at the start position, scaled so its output there is 1.
+  var ref = series(S0), refNorm = 0;
+  for (i = 0; i < T; i++) refNorm += ref[i] * ref[i];
+
+  var w = [1 / 3, 1 / 3, 1 / 3];
+
+  function conv(x) {
+    var c = [], t, v;
+    for (t = 0; t < T; t++) {
+      v = w[0] * (t > 0 ? x[t - 1] : 0) + w[1] * x[t] + w[2] * (t < T - 1 ? x[t + 1] : 0);
+      c.push(v > 0 ? v : 0);
+    }
+    return c;
+  }
+
+  function spectrum() {
+    var out = [], k, th, re, im;
+    for (k = 0; k <= T / 2; k++) {
+      th = 2 * Math.PI * k / T;
+      re = w[0] * Math.cos(th) + w[1] + w[2] * Math.cos(th);
+      im = -w[0] * Math.sin(th) + w[2] * Math.sin(th);
+      out.push(Math.sqrt(re * re + im * im));
+    }
+    return out;
+  }
+
+  // Diagonal pen hatching.
+  function hatch(ctx) {
+    var t = document.createElement("canvas");
+    t.width = 6; t.height = 6;
+    var h = t.getContext("2d");
+    h.strokeStyle = INK; h.lineWidth = 1.4;
+    h.beginPath();
+    h.moveTo(-1, 1); h.lineTo(1, -1);
+    h.moveTo(0, 6); h.lineTo(6, 0);
+    h.moveTo(5, 7); h.lineTo(7, 5);
+    h.stroke();
+    return ctx.createPattern(t, "repeat");
+  }
+
+  var PAD = 12;
+
+  function blank(canvas) {
+    var ctx = canvas.getContext("2d");
+    ctx.setLineDash([]);
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = INK;
+    return ctx;
+  }
+
+  function drawSeries(canvas, x) {
+    var ctx = blank(canvas), W = canvas.width, H = canvas.height;
+    var lo = -0.15, hi = 1.2;
+    function px(t) { return PAD + t * (W - 2 * PAD) / (T - 1); }
+    function py(v) { return H - PAD - (v - lo) / (hi - lo) * (H - 2 * PAD); }
+    function path(arr) {
+      ctx.beginPath();
+      for (var t = 0; t < T; t++) { if (t === 0) ctx.moveTo(px(t), py(arr[t])); else ctx.lineTo(px(t), py(arr[t])); }
+      ctx.stroke();
+    }
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(PAD, py(0) + 0.5); ctx.lineTo(W - PAD, py(0) + 0.5); ctx.stroke();
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.5;
+    path(ref);
+    ctx.setLineDash([]);
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    path(x);
+  }
+
+  function drawBars(canvas, arr, hatched) {
+    var ctx = blank(canvas), W = canvas.width, H = canvas.height, n = arr.length;
+    var top = 0, k;
+    for (k = 0; k < n; k++) top = Math.max(top, arr[k]);
+    var bw = (W - 2 * PAD) / n;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(PAD, H - PAD + 0.5); ctx.lineTo(W - PAD, H - PAD + 0.5); ctx.stroke();
+    if (top < 1e-9) return;
+    var pat = hatched ? hatch(ctx) : null;
+    for (k = 0; k < n; k++) {
+      var h = (H - 2 * PAD) * arr[k] / top;
+      if (h < 0.5) continue;
+      var x0 = PAD + k * bw + bw * 0.15, bwid = bw * 0.7;
+      if (hatched) {
+        ctx.fillStyle = pat;
+        ctx.fillRect(x0, H - PAD - h, bwid, h);
+        ctx.strokeRect(x0 + 0.75, H - PAD - h + 0.75, bwid - 1.5, Math.max(0, h - 1.5));
+      } else {
+        ctx.fillStyle = INK;
+        ctx.fillRect(x0, H - PAD - h, bwid, h);
+      }
+    }
+  }
+
+  var sh = document.getElementById("sh");
+  var taps = [document.getElementById("w0"), document.getElementById("w1"), document.getElementById("w2")];
+  var tapOut = [document.getElementById("w0v"), document.getElementById("w1v"), document.getElementById("w2v")];
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var cX = document.getElementById("cX"), cC = document.getElementById("cC"), cF = document.getElementById("cF");
+
+  function fmt(v) { return (Math.abs(v) < 0.005 ? 0 : v).toFixed(2); }
+
+  function update() {
+    var d = +sh.value;
+    var x = series(S0 + d);
+    var c = conv(x);
+    var lam = spectrum();
+    var t, g = 0, dn = 0, kmax = 0;
+    for (t = 0; t < T; t++) { g += c[t]; dn += ref[t] * x[t]; }
+    g /= T; dn = Math.max(0, dn / refNorm);
+    for (t = 1; t < lam.length; t++) if (lam[t] > lam[kmax] + 1e-9) kmax = t;
+
+    document.getElementById("shv").textContent = (d > 0 ? "+" : "") + d;
+    for (t = 0; t < 3; t++) tapOut[t].textContent = fmt(w[t]);
+    drawSeries(cX, x);
+    drawBars(cC, c, false);
+    drawBars(cF, lam, true);
+    document.getElementById("sG").textContent = g.toFixed(4);
+    document.getElementById("sD").textContent = dn.toFixed(4);
+    document.getElementById("sK").textContent = lam[kmax] < 1e-9 ? "–" : String(kmax);
+  }
+
+  sh.addEventListener("input", update);
+  taps.forEach(function (el, idx) {
+    el.addEventListener("input", function () {
+      w[idx] = +el.value;
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+      update();
+    });
+  });
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var vals = chip.getAttribute("data-w").split(",").map(Number);
+      for (var k = 0; k < 3; k++) { w[k] = vals[k]; taps[k].value = vals[k]; }
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+      update();
+    });
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
