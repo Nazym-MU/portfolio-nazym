@@ -266,6 +266,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-11-deep-learning-for-time-series-classification-a-rev.html",
         date: "2026-12-11",
     },
+    {
+        title: "3DMatch: learning to match 3D scans",
+        blurb: "Trains a neural network to recognise the same spot in two noisy, partial depth-camera scans of a room by summarising the 30-centimetre cube of shape around each point as a list of 512 numbers, using millions of matching examples harvested for free from existing 3D reconstructions, and cuts the matching error of the best hand-designed method from 61% to 35%.",
+        tags: ["paper of the day", "3d vision"],
+        file: "learning/paper-2026-12-12-3dmatch-learning-local-geometric-descriptors-from.html",
+        date: "2026-12-12",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3DMatch: Learning Local Geometric Descriptors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.6rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial output{display:inline-block;min-width:2.2em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.maps{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(.6rem, 3vw, 1.4rem);
+}
+.maps figure{margin:0}
+.maps figcaption{font-size:1.05rem}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench canvas.sq{aspect-ratio:1 / 1}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+.btn{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+  padding:.35em .9em .3em;
+  cursor:pointer;
+}
+.btn:hover{background:var(--paper-inset)}
+.btn:focus-visible{outline:1px dotted var(--ink);outline-offset:3px}
+.btnrow{text-align:center;margin:.2rem 0 1rem}
+
+/* convolution matrix grid */
+.cmat{
+  display:grid;
+  grid-template-columns:repeat(10, 1fr);
+  border-top:1px solid var(--ink);
+  border-left:1px solid var(--ink);
+  margin:.4rem 0 1rem;
+  font-family:var(--font-head);
+  font-size:.66rem;
+  font-variant-numeric:tabular-nums;
+}
+.cmat span{
+  border-right:1px solid var(--ink);
+  border-bottom:1px solid var(--ink);
+  text-align:center;
+  padding:.25em 0;
+  min-width:0;
+  overflow:hidden;
+}
+.cmat span.nz{background:var(--paper-inset);font-weight:600}
+.cmat span.z{color:var(--ink-soft)}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+  .dial{gap:.6rem}
+  .dial label{font-size:.85rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- two scan silhouettes joined by correspondence lines -->
+    <svg class="strip" viewBox="0 0 420 70" aria-hidden="true">
+      <path d="M6 64 L6 30 L30 30 L30 14 L70 14 L70 34 L96 34 L96 22 L128 22 L128 64 Z" fill="currentColor"/>
+      <path d="M292 64 L292 40 L316 40 L316 20 L352 20 L352 10 L384 10 L384 30 L414 30 L414 64 Z" fill="currentColor"/>
+      <g fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M30 14 C140 -4 250 -4 316 20"/>
+        <path d="M70 34 C160 46 250 46 352 20" stroke-dasharray="4 4"/>
+        <path d="M128 22 C200 26 300 20 384 30"/>
+      </g>
+      <g fill="var(--paper)" stroke="currentColor" stroke-width="1.6">
+        <circle cx="30" cy="14" r="4"/><circle cx="70" cy="34" r="4"/><circle cx="128" cy="22" r="4"/>
+        <circle cx="316" cy="20" r="4"/><circle cx="352" cy="20" r="4"/><circle cx="384" cy="30" r="4"/>
+      </g>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; CVPR 2017</p>
+      <h1>3DMatch</h1>
+    </div>
+    <p class="tagline">Learning Local Geometric Descriptors from RGB-D Reconstructions</p>
+    <p class="tagline-hand">Andy Zeng, Shuran Song, Matthias Nie&szlig;ner et al. &middot; 2016 &middot;
+    <a href="https://arxiv.org/abs/1603.08182">arXiv:1603.08182</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>To stitch two depth-camera scans of a room together, you first have to find the same physical spots in both. 3DMatch trains a 3D neural network to turn the small cube of geometry around any surface point into 512 numbers. The same spot seen from two viewpoints lands close together in that 512-dimensional space, so matching becomes nearest-neighbour search. The training labels come for free from 3D reconstructions that already exist.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: matches to a rotation</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">61% wrong</span></div>
+    <p class="entry-desc">An <em>RGB-D camera</em> (a Kinect-style sensor) records a colour image plus a distance for every pixel, so each frame is a partial 3D scan. Building a 3D model of a room means aligning many such scans. The core subproblem is <em>correspondence</em>: decide which point in scan A is the same physical point as which point in scan B. Real scans are noisy, coarse and full of holes where something blocked the view.</p>
+    <p class="entry-desc">The usual tool is a hand-designed <em>descriptor</em>: a fixed recipe that summarises the shape near a point as a vector, typically a histogram of angles between surface normals. Points with similar vectors are declared matches. On single noisy depth frames these recipes break down. On the paper's benchmark the best one, FPFH (“Fast Point Feature Histograms”), still accepts 61.3% of wrong pairs when tuned to accept 95% of right ones.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">learn \(\psi\)</span></div>
+    <p class="entry-desc">Learn the descriptor instead. Around a surface point, cut out a 30&nbsp;cm cube and store it as a 30×30×30 grid of numbers saying how close each cell is to the surface. A 3D convolutional network \(\psi\) maps that grid to a vector of 512 numbers. It is trained so that the same point seen from two viewpoints gives nearby vectors and different points give far-apart ones.</p>
+    <p class="entry-desc">Training needs millions of labelled matching pairs, which nobody wants to click by hand. The trick: existing RGB-D reconstructions have already solved the alignment, so they record where the camera was for every frame. Any surface point seen from two frames with cameras at least 1&nbsp;m apart is a free, labelled match. The authors harvest 8 million matches (plus 8 million non-matches) from 54 scanned scenes.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">35.3% vs 61.3%</span></div>
+    <p class="entry-desc">On matching single-frame patches, 3DMatch's error is 35.3%, against 61.3% for FPFH and 83.7% for spin images (another classic descriptor), even though both baselines were given cleaner input fused from 50 frames.</p>
+    <p class="entry-desc">For aligning pairs of real scan fragments it correctly aligns 66.8% of overlapping pairs, against 51.8% for the best baseline. With no retraining it also finds matching parts across different 3D models, such as handles on a cart and on a bike. After fine-tuning, it estimates where objects sit on a warehouse shelf for a robot (correct orientation 61.0% of the time vs 49.0% for the competition's baseline).</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Embed, then Procrustes</b></p>
+
+  <p>The pipeline has three stages, each built on a different matrix. A network turns a patch into a vector. A distance matrix between all those vectors picks the matches. A rotation fitted to the matches by an SVD aligns the scans.</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 520 150" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <defs>
+        <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <!-- voxel cube -->
+      <path d="M20 50h60v60H20z"/><path d="M20 50l18-16h60L80 50M98 34v60L80 110"/>
+      <path d="M40 50v60M60 50v60M20 70h60M20 90h60" stroke-width="1"/>
+      <path d="M26 96 C40 80 52 74 74 60" stroke-width="3"/>
+      <text x="58" y="134" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">30&#179; PATCH</text>
+      <!-- arrow psi -->
+      <path d="M110 72h46M148 66l8 6-8 6"/>
+      <text x="132" y="62" font-family="Spectral, serif" font-style="italic" font-size="17" text-anchor="middle" fill="currentColor" stroke="none">&#968;</text>
+      <!-- descriptor column -->
+      <rect x="168" y="30" width="16" height="84" fill="url(#hatch)"/>
+      <text x="176" y="134" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">&#8477;&#8309;&#185;&#178;</text>
+      <!-- arrow -->
+      <path d="M196 72h40M228 66l8 6-8 6"/>
+      <!-- distance matrix -->
+      <rect x="248" y="36" width="72" height="72"/>
+      <path d="M248 36l72 72" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle cx="266" cy="58" r="4" fill="currentColor"/><circle cx="296" cy="50" r="4" fill="currentColor"/><circle cx="282" cy="92" r="4" fill="currentColor"/>
+      <text x="284" y="134" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">DISTANCES D</text>
+      <!-- arrow -->
+      <path d="M332 72h40M364 66l8 6-8 6"/>
+      <!-- rotation -->
+      <path d="M396 100 L396 52 L444 52" stroke-width="1.4"/>
+      <path d="M396 100 L430 66 M396 100 L452 92" stroke-width="2.4"/>
+      <path d="M420 100 A24 24 0 0 0 413 83" stroke-width="1.2"/>
+      <text x="430" y="134" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">R, t BY SVD</text>
+    </svg>
+    <figcaption>patch &rarr; vector &rarr; nearest neighbours &rarr; rigid motion. only the first arrow is learned.</figcaption>
+  </figure>
+
+  <h3 class="sub">Stage 1: the patch and the network \(\psi\)</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(x\in\mathbb R^{30\times30\times30}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">27,000 numbers</span></div>
+    <p class="entry-desc">The input patch: a 30 cm cube around the point, cut into 1&nbsp;cm cells (<em>voxels</em>). Each voxel holds a <em>truncated distance function</em> (TDF) value. With \(\operatorname{dist}(v,S)\) the distance from the voxel centre \(v\) to the nearest scanned surface \(S\), and a truncation radius \(\delta\) of 5 voxels,</p>
+    $$x_v \;=\; 1-\frac{\min\big(\operatorname{dist}(v,S),\,\delta\big)}{\delta}\;\in[0,1].$$
+    <p class="entry-desc">So \(x_v=1\) on the surface and \(0\) farther than 5 cm away: a thin shell of nonzeros, with every other entry exactly 0. The grid is aligned to the camera's axes, not to anything intrinsic to the surface.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\psi:\mathbb R^{27000}\to\mathbb R^{512}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">the descriptor</span></div>
+    <p class="entry-desc">Eight convolution layers, each with a 3×3×3 kernel and a ReLU (\(\max(0,\cdot)\) applied entrywise), plus one 2×2×2 max-pool after the second. Channel widths are 64, 64, 128, 128, 256, 256, 512, 512. No padding is used, so each convolution trims one voxel per side. The spatial size runs \(30\to28\to26\to13\to11\to9\to7\to5\to3\to1\): the last layer outputs a 1×1×1 grid with 512 channels, which <em>is</em> the descriptor. (That shrinkage is my arithmetic from the paper's architecture figure; so is the total of about 14 million weights.)</p>
+  </div>
+
+  <p>Each convolution layer is a linear map with very rigid structure. For one input and one output channel with kernel \(w\in\mathbb R^{3\times3\times3}\),</p>
+  $$(Cx)_{i} \;=\; \sum_{\delta\in\{0,1,2\}^3} w_\delta\, x_{i+\delta},\qquad C=\sum_{\delta} w_\delta\, S_\delta ,$$
+  <p>where \(i\) is a 3D voxel index and \(S_\delta\) is the 0/1 matrix that reads the input shifted by \(\delta\). So \(C\) is a combination of just 27 shift matrices. Written out, it is <em>three-level block Toeplitz</em> (constant along diagonals in each of the three axes), <em>sparse</em> (27 nonzeros per row), and <em>shift-equivariant</em>: moving the input by one voxel moves the output by one voxel. The first layer, as a dense matrix, would be about 1.4 million × 27,000, yet it has only 64·27 = 1,728 free numbers.</p>
+  <p>ReLU and max-pool are piecewise linear, so \(\psi\) is continuous and piecewise linear. \(\mathbb R^{27000}\) splits into polyhedral regions, and on each one \(\psi(x)=J x+b\) for a fixed \(512\times27000\) matrix \(J\).</p>
+
+  <div class="callout">
+    <span class="callout-label">Why TDF and not the signed version</span>
+    <p>The standard alternative, TSDF (truncated <em>signed</em> distance), stores \(+1\) in seen-empty space and \(-1\) in space hidden behind the surface. The jump from \(+1\) to \(-1\) then also happens along <em>shadow boundaries</em>, the edges of what this camera happened not to see. Those edges depend on the viewpoint, not the object.</p>
+    <p>Dropping the sign means the only large differences between neighbouring voxels sit on the actual surface. Convolution kernels respond to exactly such local differences, so the features they compute become far less viewpoint-dependent.</p>
+  </div>
+
+  <h3 class="sub">Training: a contrastive loss on distances</h3>
+  <p>Training shows the network pairs of patches \((x_1,x_2)\) with a label \(y=1\) (same physical point) or \(y=0\) (points at least 10 cm apart), half of each. Let \(d=\|\psi(x_1)-\psi(x_2)\|_2\) be the Euclidean distance between their descriptors. The paper uses the standard contrastive loss with margin \(m=1\) (it cites the loss without writing it out; this is the usual form):</p>
+  $$\mathcal L \;=\; y\,d^2 \;+\;(1-y)\,\max(0,\,m-d)^2 .$$
+  <p>Matches are pulled together without limit. Non-matches are pushed apart only until they are \(m\) apart, after which their gradient is exactly zero. Both streams use the same weights (a <em>Siamese</em> network), so \(\psi\) is a single function and \(d\) is a genuine metric on descriptors.</p>
+
+  <h3 class="sub">Stage 2: matching is a distance matrix</h3>
+  <p>To align two scans, sample \(n=5000\) keypoints in each and stack their descriptors as rows of \(X,Y\in\mathbb R^{n\times512}\). All pairwise squared distances form an \(n\times n\) matrix, which costs one matrix product:</p>
+  $$D_{ij}=\|X_i-Y_j\|^2=\|X_i\|^2+\|Y_j\|^2-2\,(XY^{\top})_{ij}.$$
+  <p>The cross term \(XY^{\top}\) has rank at most 512. The paper keeps a pair \((i,j)\) only if it is a <em>mutual</em> nearest neighbour: \(j\) minimises row \(i\) of \(D\) and \(i\) minimises column \(j\). Because the metric is plain Euclidean, a KD-tree (a spatial search tree) can find neighbours without ever forming \(D\).</p>
+
+  <h3 class="sub">Stage 3: from matches to a rigid motion (the SVD step)</h3>
+  <p>The answer to an alignment is a rigid motion: a 4×4 matrix</p>
+  $$T=\begin{pmatrix}R&t\\0^{\top}&1\end{pmatrix},\qquad R^{\top}R=I,\ \det R=+1,$$
+  <p>where \(R\) is a 3×3 rotation and \(t\) a translation in metres. Given matched 3D points \(p_k\) in scan A and \(q_k\) in scan B, the least-squares fit is the <em>orthogonal Procrustes</em> problem. The paper hands this to RANSAC (described below) without naming the inner solver; the standard one is the SVD solution below, often called Kabsch's algorithm.</p>
+  $$\min_{R\in SO(3),\,t}\ \sum_k\|Rp_k+t-q_k\|^2 .$$
+  <p>The best \(t\) matches the centroids, \(t=\bar q-R\bar p\). Write \(p_k'=p_k-\bar p\) and \(q_k'=q_k-\bar q\) for the centred points. Expanding the square leaves only one term that depends on \(R\):</p>
+  $$\sum_k\|Rp_k'-q_k'\|^2=\text{const}-2\operatorname{tr}(RH),\qquad H=\sum_k p_k' q_k'^{\top}\in\mathbb R^{3\times3}.$$
+  <p>\(H\) is the cross-covariance of the two point sets. Take its SVD, \(H=U\Sigma V^{\top}\). Then \(\operatorname{tr}(RH)=\operatorname{tr}(Z\Sigma)=\sum_i\sigma_i Z_{ii}\) with \(Z=V^{\top}RU\) orthogonal, so \(|Z_{ii}|\le1\). The maximum is at \(Z=I\):</p>
+  $$R^\star=V\,\operatorname{diag}\!\big(1,\,1,\,\det(VU^{\top})\big)\,U^{\top}.$$
+  <p>The determinant factor handles the case where \(VU^{\top}\) is a reflection: it flips the axis with the smallest singular value, which costs the least.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example (2D, so \(R\) is 2×2)</span>
+    <p>Points \(p=(1,0),(-1,0),(0,2),(0,-2)\) (centroid 0). Rotate them by 90°: \(q=(0,1),(0,-1),(-2,0),(2,0)\).</p>
+    <p>\(H=\sum p\,q^{\top}=\begin{pmatrix}0&1\\0&0\end{pmatrix}+\begin{pmatrix}0&1\\0&0\end{pmatrix}+\begin{pmatrix}0&0\\-4&0\end{pmatrix}+\begin{pmatrix}0&0\\-4&0\end{pmatrix}=\begin{pmatrix}0&2\\-8&0\end{pmatrix}.\)</p>
+    <p>\(H^{\top}H=\operatorname{diag}(64,4)\), so \(V=I\) and \(\sigma=(8,2)\). The columns of \(U\) are \(He_1/8=(0,-1)\) and \(He_2/2=(1,0)\), so \(U=\begin{pmatrix}0&1\\-1&0\end{pmatrix}\).</p>
+    <p>\(R^\star=VU^{\top}=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\), exactly the 90° rotation, and \(\det=+1\) so no flip is needed. The singular values 8 and 2 are the spreads of the point cloud along its two axes.</p>
+  </div>
+
+  <p><strong>The spectral fact that matters.</strong> \(R^\star\) is unique only if \(H\) has rank at least 2. If all matched points lie on a line, \(\sigma_2=\sigma_3=0\) and any rotation about that line fits equally well. So a fit needs at least 3 non-collinear matches. Geometry with no variation (a bare wall) is ambiguous for the same reason, at the descriptor level as well as here.</p>
+
+  <p><strong>RANSAC</strong> (“random sample consensus”) makes this robust to wrong matches, which are common. Repeat: pick 3 random matches, solve Procrustes, and count how many other matches the resulting \(T\) maps to within a tolerance. Keep the \(T\) with the most agreeing matches (its <em>inliers</em>), then refit on all of them.</p>
+
+  <p>The benchmark accepts a predicted \(T_{ij}\) between fragments \(P_i\) and \(P_j\) if it brings the known true correspondences \(K^*_{ij}\) within \(\tau=0.2\) in root-mean-square distance (paper's Eq. 1):</p>
+  $$\frac{1}{|K^*_{ij}|}\sum_{(p^*,q^*)\in K^*_{ij}}\|T_{ij}p^*-q^*\|^2<\tau^2 .$$
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive 1<b>Procrustes vs RANSAC</b></p>
+
+  <p>A 2D floor plan with 18 keypoints (filled dots) has been rotated by 35° and shifted, with slight noise. Each keypoint in the original has been “matched” to one in the moved copy, but some matches are wrong, as descriptor matches often are. Both panels draw the original keypoints moved by the estimated motion (hollow circles), with a line to each one's match: short for good matches, long and dashed for wrong ones. Left: one Procrustes fit using every match. Right: RANSAC, which here samples 2 matches at a time (2 suffice in 2D) and refits on the inliers. In 2D the SVD solution reduces to one angle, \(\theta=\operatorname{atan2}\big(\sum(p_x'q_y'-p_y'q_x'),\ \sum(p_x'q_x'+p_y'q_y')\big)\), where the primes mean centred points as above.</p>
+  <p><strong>Try:</strong> start at 0% wrong, then raise it to 20%, 50% and 70%, and press resample a few times. <strong>Notice:</strong> one wrong match in five already throws the plain fit visibly off, because a squared loss lets every long outlier line pull hard. RANSAC stays exact until the good matches are a small minority. This is why the paper always pairs its descriptor with RANSAC.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="ow">wrong = <output id="owv" for="ow">20%</output></label>
+      <input id="ow" type="range" min="0" max="75" value="20" step="5">
+    </div>
+    <div class="btnrow"><button class="btn" id="reseed" type="button">resample matches</button></div>
+    <div class="maps">
+      <figure><canvas id="cL" class="sq" width="320" height="320"></canvas><figcaption>Procrustes on all matches</figcaption></figure>
+      <figure><canvas id="cRn" class="sq" width="320" height="320"></canvas><figcaption>RANSAC, then refit on inliers</figcaption></figure>
+    </div>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">true rotation</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">35.0&deg;</span></div>
+      <div class="entry"><span class="entry-name">all-match fit: angle &middot; rms error</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oL">–</span></div>
+      <div class="entry"><span class="entry-name">RANSAC fit: angle &middot; rms error</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oR">–</span></div>
+      <div class="entry"><span class="entry-name">RANSAC inliers found</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oI">–</span></div>
+    </div>
+    <p class="aside-hand" style="margin:.8rem auto 0">rms error = the paper's Eq. 1 on the true correspondences; under 0.10 counts as aligned here</p>
+  </div>
+
+  <p class="regime" style="margin-top:2.6rem">Interactive 2<b>A convolution is a Toeplitz matrix</b></p>
+  <p>The same structure as \(\psi\)'s layers, in 1D. A 10-sample signal (a bump, like the TDF shell where it crosses a surface) goes through one 3-tap convolution. The grid is the 8×10 matrix \(C\) that does it. Edit the three kernel weights and slide the bump.</p>
+  <p><strong>Notice:</strong> every row of \(C\) is the row above shifted one step right, so the whole matrix has only 3 free numbers. Sliding the input slides the output by the same amount without changing its shape: \(C\) commutes with shifts. The default kernel \((-0.5,\,1,\,-0.5)\) is a negative second difference, which peaks on the bump, the way a surface detector would.</p>
+
+  <div class="bench">
+    <div class="dial"><label for="k0">w&#8320; = <output id="k0v" for="k0">-0.5</output></label><input id="k0" type="range" min="-1" max="1" step="0.1" value="-0.5"></div>
+    <div class="dial"><label for="k1">w&#8321; = <output id="k1v" for="k1">1.0</output></label><input id="k1" type="range" min="-1" max="1" step="0.1" value="1"></div>
+    <div class="dial"><label for="k2">w&#8322; = <output id="k2v" for="k2">-0.5</output></label><input id="k2" type="range" min="-1" max="1" step="0.1" value="-0.5"></div>
+    <div class="dial"><label for="sh">shift = <output id="shv" for="sh">3</output></label><input id="sh" type="range" min="0" max="7" step="1" value="3"></div>
+    <div class="cmat" id="cmat" aria-label="convolution matrix"></div>
+    <canvas id="cSig" width="640" height="240"></canvas>
+    <p class="aside-hand" style="margin:.6rem auto 0">top: input x (10 samples) &middot; bottom: output Cx (8 samples, each under the centre of its window) &middot; hatched = negative</p>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>From the paper</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Old answers become new labels</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">self-supervised</span></div>
+    <p class="entry-desc">A finished reconstruction is a solved registration problem: it stores a \(T\) for every one of its 214,569 training frames. Projecting a surface point into every frame that sees it gives as many labelled matches as you want. Small drift in those poses jitters the patches a little, which the authors count as free robustness to small shifts.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Rotation invariance is learned, not built in</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">camera axes</span></div>
+    <p class="entry-desc">Convolution is equivariant to shifts, not rotations, and the voxel grid follows the camera's axes. Classic descriptors such as spin images get rotation invariance by construction, using the surface normal as an axis. 3DMatch gets it only from data: its matching pairs come from cameras at least 1 m apart, so it sees the same geometry at many orientations. It still wins by a wide margin.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A plain metric beats a smarter one in practice</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">33.1 vs 35.3</span></div>
+    <p class="entry-desc">Replacing the Euclidean distance with a small learned network that scores each pair lowers the error to 33.1%. But that score is not a metric, so matching \(n\) keypoints to \(n\) needs all \(n^2\) network evaluations (25 million for \(n=5000\)), and KD-trees no longer apply. The authors keep \(\ell_2\): a slightly worse embedding into a real metric space is worth more than a better black-box score.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">3D beats 2D at equal size</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">35.3 vs 38.5</span></div>
+    <p class="entry-desc">A 2D network fed the same crops as 64×64 depth images, with extra layers to match the parameter count, errs 38.5% against 35.3%. The voxel grid encodes real metric scale and empty space, which a depth image only implies.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>3DMatch learns a map from local 3D shape into a Euclidean space where “same point” means “nearby”, trained on matches harvested for free from old reconstructions. Everything after that is classical linear algebra: nearest neighbours on a distance matrix, then an SVD of a 3×3 cross-covariance, inside RANSAC, to recover the rotation.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>3DMatch: Learning Local Geometric Descriptors from RGB-D Reconstructions</strong>, by Andy Zeng, Shuran Song, Matthias Nie&szlig;ner, Matthew Fisher, Jianxiong Xiao and Thomas Funkhouser, 2016 (CVPR 2017).
+  <a href="https://arxiv.org/abs/1603.08182">arxiv.org/abs/1603.08182</a></p>
+  <p class="signoff">Written from the full text (arXiv v3). Numbers are from the paper's tables. The contrastive-loss formula and the Procrustes/SVD solver are the standard forms; the paper cites them without writing them out. The interactives use synthetic 2D and 1D data.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3", SOFT = css("--ink-soft") || "#4a463f";
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ================= Interactive 1: Procrustes vs RANSAC ================= */
+  var P = [[-0.8,-0.6],[-0.4,-0.6],[0,-0.6],[0.4,-0.6],[0.8,-0.6],[0.8,-0.2],[0.8,0.2],[0.4,0.2],
+           [0.4,0.6],[0,0.6],[-0.4,0.6],[-0.8,0.6],[-0.8,0.2],[-0.8,-0.2],[-0.25,-0.15],[0.1,-0.15],
+           [0.1,0.15],[-0.25,0.15]];
+  var N = P.length;
+  var TH = 35 * Math.PI / 180, TX = 0.25, TY = -0.1;
+  function apply(th, tx, ty, p) {
+    var c = Math.cos(th), s = Math.sin(th);
+    return [c * p[0] - s * p[1] + tx, s * p[0] + c * p[1] + ty];
+  }
+  var Qtrue = P.map(function (p) { return apply(TH, TX, TY, p); });
+  var seed = 7;
+  var Q, match;
+
+  function gaussFrom(rand) {
+    var u = 0; while (u === 0) u = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+  }
+
+  function build(frac) {
+    var rand = mulberry32(seed * 7919 + 13);
+    Q = Qtrue.map(function (q) { return [q[0] + 0.012 * gaussFrom(rand), q[1] + 0.012 * gaussFrom(rand)]; });
+    var order = [], i;
+    for (i = 0; i < N; i++) order.push(i);
+    for (i = N - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+    var nBad = Math.round(frac * N);
+    match = [];
+    for (i = 0; i < N; i++) match.push(i);
+    for (i = 0; i < nBad; i++) {
+      var a = order[i], b;
+      do { b = Math.floor(rand() * N); } while (b === a);
+      match[a] = b;
+    }
+    return rand;
+  }
+
+  // 2D Procrustes (closed form of the SVD solution).
+  function fit(idx) {
+    var m = idx.length, px = 0, py = 0, qx = 0, qy = 0, k;
+    for (k = 0; k < m; k++) { var i = idx[k]; px += P[i][0]; py += P[i][1]; qx += Q[match[i]][0]; qy += Q[match[i]][1]; }
+    px /= m; py /= m; qx /= m; qy /= m;
+    var sc = 0, ss = 0;
+    for (k = 0; k < m; k++) {
+      var ii = idx[k];
+      var ax = P[ii][0] - px, ay = P[ii][1] - py, bx = Q[match[ii]][0] - qx, by = Q[match[ii]][1] - qy;
+      sc += ax * bx + ay * by; ss += ax * by - ay * bx;
+    }
+    var th = Math.atan2(ss, sc), c = Math.cos(th), s = Math.sin(th);
+    return { th: th, tx: qx - (c * px - s * py), ty: qy - (s * px + c * py) };
+  }
+  function resid(T, i) {
+    var p = apply(T.th, T.tx, T.ty, P[i]), q = Q[match[i]];
+    return Math.hypot(p[0] - q[0], p[1] - q[1]);
+  }
+  function ransac(rand) {
+    var best = null, bestIn = [], it, all = [], i;
+    for (i = 0; i < N; i++) all.push(i);
+    for (it = 0; it < 400; it++) {
+      var a = Math.floor(rand() * N), b = Math.floor(rand() * N);
+      if (a === b) continue;
+      if (Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]) < 0.2) continue;
+      var T = fit([a, b]);
+      var inl = all.filter(function (k) { return resid(T, k) < 0.08; });
+      if (inl.length > bestIn.length) { bestIn = inl; best = T; }
+    }
+    if (bestIn.length >= 2) best = fit(bestIn);
+    return { T: best, inl: bestIn };
+  }
+  function rms(T) {
+    var s = 0;
+    for (var i = 0; i < N; i++) {
+      var p = apply(T.th, T.tx, T.ty, P[i]);
+      s += (p[0] - Qtrue[i][0]) * (p[0] - Qtrue[i][0]) + (p[1] - Qtrue[i][1]) * (p[1] - Qtrue[i][1]);
+    }
+    return Math.sqrt(s / N);
+  }
+
+  function draw(canvas, T, inl) {
+    var ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+    var sc = W / 3.0;
+    function X(x) { return W / 2 + x * sc; }
+    function Y(y) { return H / 2 - y * sc; }
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+    var isIn = {};
+    if (inl) inl.forEach(function (k) { isIn[k] = true; });
+    var i, est = P.map(function (p) { return apply(T.th, T.tx, T.ty, p); });
+    // match lines
+    ctx.strokeStyle = INK;
+    for (i = 0; i < N; i++) {
+      var good = match[i] === i;
+      ctx.save();
+      ctx.lineWidth = good ? 1.6 : 1;
+      if (!good) ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(X(est[i][0]), Y(est[i][1])); ctx.lineTo(X(Q[match[i]][0]), Y(Q[match[i]][1])); ctx.stroke();
+      ctx.restore();
+    }
+    // target points
+    ctx.fillStyle = INK;
+    for (i = 0; i < N; i++) { ctx.beginPath(); ctx.arc(X(Q[i][0]), Y(Q[i][1]), 4, 0, 2 * Math.PI); ctx.fill(); }
+    // estimated positions
+    ctx.lineWidth = 1.5;
+    for (i = 0; i < N; i++) {
+      ctx.beginPath(); ctx.arc(X(est[i][0]), Y(est[i][1]), 7, 0, 2 * Math.PI); ctx.stroke();
+      if (inl && isIn[i]) { ctx.beginPath(); ctx.arc(X(est[i][0]), Y(est[i][1]), 10, 0, 2 * Math.PI); ctx.stroke(); }
+    }
+  }
+
+  var ow = document.getElementById("ow");
+  function deg(th) { var d = th * 180 / Math.PI; return d.toFixed(1) + "\u00b0"; }
+  function update1() {
+    var frac = +ow.value / 100;
+    document.getElementById("owv").textContent = ow.value + "%";
+    var rand = build(frac);
+    var all = []; for (var i = 0; i < N; i++) all.push(i);
+    var TL = fit(all);
+    var R = ransac(rand);
+    draw(document.getElementById("cL"), TL, null);
+    var eL = rms(TL);
+    document.getElementById("oL").textContent = deg(TL.th) + " \u00b7 " + eL.toFixed(3) + (eL < 0.1 ? " \u2713" : " \u2717");
+    if (R.T) {
+      draw(document.getElementById("cRn"), R.T, R.inl);
+      var eR = rms(R.T);
+      document.getElementById("oR").textContent = deg(R.T.th) + " \u00b7 " + eR.toFixed(3) + (eR < 0.1 ? " \u2713" : " \u2717");
+      var trueGood = 0; for (i = 0; i < N; i++) if (match[i] === i) trueGood++;
+      document.getElementById("oI").textContent = R.inl.length + " (true good: " + trueGood + ")";
+    }
+  }
+  ow.addEventListener("input", update1);
+  document.getElementById("reseed").addEventListener("click", function () { seed++; update1(); });
+  update1();
+
+  /* ================= Interactive 2: convolution as a Toeplitz matrix ================= */
+  var L = 10, M = L - 2;
+  var ks = ["k0", "k1", "k2"].map(function (id) { return document.getElementById(id); });
+  var sh = document.getElementById("sh");
+  var grid = document.getElementById("cmat");
+  var cells = [];
+  for (var r = 0; r < M; r++) for (var c = 0; c < L; c++) {
+    var sp = document.createElement("span");
+    grid.appendChild(sp); cells.push(sp);
+  }
+  function fmt(v) { return (Math.abs(v) < 1e-9 ? "0" : v.toFixed(1)).replace("-", "\u2212"); }
+
+  function hatchPattern(ctx) {
+    var t = document.createElement("canvas"); t.width = 6; t.height = 6;
+    var h = t.getContext("2d"); h.strokeStyle = INK; h.lineWidth = 1.4;
+    h.beginPath(); h.moveTo(-1, 1); h.lineTo(1, -1); h.moveTo(0, 6); h.lineTo(6, 0); h.moveTo(5, 7); h.lineTo(7, 5); h.stroke();
+    return ctx.createPattern(t, "repeat");
+  }
+  var sig = document.getElementById("cSig"), sctx = sig.getContext("2d"), pat = hatchPattern(sctx);
+
+  function bars(vals, offset, y0, half, scale) {
+    var W = sig.width, pad = 16, bw = (W - 2 * pad) / L;
+    sctx.strokeStyle = INK; sctx.lineWidth = 1.2;
+    sctx.beginPath(); sctx.moveTo(pad, y0 + 0.5); sctx.lineTo(W - pad, y0 + 0.5); sctx.stroke();
+    for (var i = 0; i < vals.length; i++) {
+      var v = vals[i] / scale, h = Math.min(1, Math.abs(v)) * half;
+      var x = pad + (i + offset) * bw + bw * 0.18, w = bw * 0.64;
+      if (h < 0.5) continue;
+      if (v >= 0) { sctx.fillStyle = INK; sctx.fillRect(x, y0 - h, w, h); }
+      else { sctx.fillStyle = pat; sctx.fillRect(x, y0, w, h); sctx.strokeRect(x + 0.6, y0 + 0.6, w - 1.2, h - 1.2); }
+    }
+  }
+
+  function update2() {
+    var w = ks.map(function (k) { return +k.value; });
+    ks.forEach(function (k, i) { document.getElementById("k" + i + "v").textContent = fmt(w[i]); });
+    var s = +sh.value;
+    document.getElementById("shv").textContent = s;
+    var x = []; for (var i = 0; i < L; i++) x.push(0);
+    [[0, 0.5], [1, 1], [2, 0.5]].forEach(function (b) { var j = s + b[0]; if (j >= 0 && j < L) x[j] = b[1]; });
+    var y = [];
+    for (var r = 0; r < M; r++) {
+      var acc = 0;
+      for (var c = 0; c < L; c++) {
+        var d = c - r, v = (d >= 0 && d < 3) ? w[d] : 0;
+        var cell = cells[r * L + c];
+        var inBand = d >= 0 && d < 3;
+        cell.textContent = inBand ? fmt(v) : "\u00b7";
+        cell.className = inBand ? "nz" : "z";
+        acc += v * x[c];
+      }
+      y.push(acc);
+    }
+    sctx.fillStyle = PAPER; sctx.fillRect(0, 0, sig.width, sig.height);
+    bars(x, 0, 100, 80, 1);
+    var ymax = y.reduce(function (a, v) { return Math.max(a, Math.abs(v)); }, 0.6);
+    bars(y, 1, 180, 50, ymax);
+    sctx.fillStyle = SOFT; sctx.font = "14px Oswald, sans-serif";
+    sctx.fillText("x", 4, 20); sctx.fillText("Cx", 4, 140);
+  }
+  ks.concat([sh]).forEach(function (el) { el.addEventListener("input", update2); });
+  update2();
+})();
+</script>
+</body>
+</html>
