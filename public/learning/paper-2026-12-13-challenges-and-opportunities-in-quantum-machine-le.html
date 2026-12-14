@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Challenges and Opportunities in Quantum Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+@media(max-width:560px){ body{padding:16px 16px} }
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.4rem, 7vw, 4.2rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+/* sub-heads inside a section */
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+/* section regime line */
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+  .entry-tag{white-space:normal}
+}
+/* math inside caps rows must keep its own case */
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial output{display:inline-block;min-width:1.4em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.maps{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(.6rem, 3vw, 1.4rem);
+}
+.maps figure{margin:0}
+.maps figcaption{font-size:1.05rem}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench canvas.sq{aspect-ratio:1 / 1}
+.bench figure{margin:1rem 0 0}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.btn-row{display:flex;justify-content:center;margin:.9rem 0 0}
+.btn{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink);
+  padding:.5em 1.1em .4em;
+  cursor:pointer;
+}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- halving bars: a gradient's variance shrinking with every added qubit -->
+    <svg class="strip" viewBox="0 0 420 60" fill="currentColor" aria-hidden="true">
+      <rect x="10" y="4" width="22" height="56"/><rect x="40" y="32" width="22" height="28"/>
+      <rect x="70" y="46" width="22" height="14"/><rect x="100" y="53" width="22" height="7"/>
+      <rect x="130" y="56" width="22" height="4"/><rect x="160" y="58" width="22" height="2"/>
+      <rect x="190" y="59" width="22" height="1"/><rect x="220" y="59" width="22" height="1"/>
+      <rect x="250" y="59" width="22" height="1"/><rect x="280" y="59" width="22" height="1"/>
+      <rect x="310" y="59" width="22" height="1"/><rect x="340" y="59" width="22" height="1"/>
+      <rect x="370" y="59" width="22" height="1"/><rect x="400" y="59" width="20" height="1"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; Review &middot; arXiv 2023</p>
+      <h1>Quantum Machine Learning</h1>
+    </div>
+    <p class="tagline">Challenges and Opportunities in Quantum Machine Learning</p>
+    <p class="tagline-hand">M. Cerezo, Guillaume Verdon, Hsin-Yuan Huang et al. &middot; 2023 &middot;
+    <a href="https://arxiv.org/abs/2303.09491">arXiv:2303.09491</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>A short review of machine learning on quantum computers: what the models are, why they so often stop learning as the number of quantum bits grows, and where a genuine advantage over classical computers is most likely to appear.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: watch a landscape go flat</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">2<sup>n</sup> dimensions</span></div>
+    <p class="entry-desc">A quantum computer with \(n\) quantum bits (<em>qubits</em>) stores its state as a unit vector of \(2^n\) complex numbers, and every operation it performs is a unitary matrix applied to that vector. Writing down a general 50-qubit state classically takes about \(10^{15}\) complex numbers; the paper counts \(2^n-1\) in general. <em>Quantum machine learning</em> (QML) asks whether models built from these operations can learn from data better than classical models can.</p>
+    <p class="entry-desc">Nobody yet knows where they can, and the models are hard to train. The hardware is noisy. Every number you read out is an average over repeated random measurements (<em>shots</em>), so it carries statistical error. And many training landscapes turn out to be almost perfectly flat.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">structure beats generality</span></div>
+    <p class="entry-desc">This is a review, not a new method. It sorts the field into <em>data</em>: classical data, which must first be encoded into quantum states, or quantum data, which already are states. It then covers two model families. A <em>quantum neural network</em> (QNN) is a circuit of gates with tunable angles, trained like a neural net. A <em>quantum kernel</em> has the quantum computer measure how similar two encoded data points are, and feeds those similarities to a classical kernel method. Last come <em>training and generalisation</em>.</p>
+    <p class="entry-desc">The thread through all of it is <em>inductive bias</em>, the built-in preference a model has for some functions over others. A circuit general enough to reach almost any state in the \(2^n\)-dimensional space cannot be trained. Circuits with built-in structure (symmetry, locality, limited entanglement) can.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">exponential, in samples</span></div>
+    <p class="entry-desc">The central obstacle is the <em>barren plateau</em>. The loss's slope shrinks exponentially with the number of qubits, so estimating it takes exponentially many shots. The paper lists four causes: circuits that are too expressive, losses that measure all qubits at once, too much entanglement, and hardware noise in deep circuits.</p>
+    <p class="entry-desc">On the positive side, for data coming from quantum experiments an exponential saving in the <em>number of experiments</em> needed has been proven. It cannot be erased by a cleverer classical algorithm, and it has been demonstrated on Google's Sycamore quantum processor. For purely classical data (images, text, recommendations) no exponential advantage is known, though quadratic speedups are provable. QNNs can also generalise well from about as many training examples as they have trainable parameters.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Unit vectors in \(2^n\) dimensions</b></p>
+
+  <p>The review is written almost entirely in prose. This section writes out the objects it talks about and the one fact behind most of its challenges. Throughout, \(D=2^n\) is the dimension of the state space.</p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(|\psi\rangle\in\mathbb C^{D}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">unit vector</span></div>
+    <p class="entry-desc">An \(n\)-qubit <em>state</em>. Basis vectors \(|b\rangle\) are labelled by bit strings \(b\in\{0,1\}^n\). Qubits combine by tensor (Kronecker) product, \(\mathbb C^2\otimes\cdots\otimes\mathbb C^2=\mathbb C^{2^n}\), so dimension multiplies while hardware only adds. An \(n\)-bit classical string fits on \(n\) qubits as a single basis vector. The converse fails: a general state has \(2^n\) amplitudes. <em>Quantum data</em> is a set of states \(|\psi_j\rangle=U_j|0\rangle\), each given by a circuit \(U_j\) that prepares it from the all-zeros state \(|0\rangle=|0\cdots0\rangle\). Classical data \(x\) must first go through an <em>embedding</em> \(x\mapsto|\psi(x)\rangle\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\rho=|\psi\rangle\langle\psi|\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Hermitian, PSD, trace 1</span></div>
+    <p class="entry-desc">The <em>density matrix</em>, a \(D\times D\) matrix. It is rank one for a single known state, and higher rank once noise acts or once we look at only part of the qubits. Everything measurable is linear in \(\rho\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(U(\boldsymbol\theta)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">unitary &middot; the QNN</span></div>
+    <p class="entry-desc">A <em>parameterised quantum circuit</em>, which is what the paper calls a QNN. It is a product of fixed gates \(W_l\) (for example CNOT, a permutation matrix on basis states that entangles two qubits) and rotations by trainable angles \(\theta_l\):</p>
+    $$U(\boldsymbol\theta)=\prod_{l=1}^{L}W_l\,e^{-i\theta_lP_l/2},\qquad e^{-i\theta P/2}=\cos\tfrac\theta2\,I-i\sin\tfrac\theta2\,P .$$
+    <p class="entry-desc">Each \(P_l\) is a <em>Pauli string</em>: a tensor product of the \(2\times2\) matrices \(I,X,Y,Z\). It is Hermitian and unitary, so \(P^2=I\) and its eigenvalues are \(\pm1\). That is why the exponential collapses to a cosine and a sine. In the paper's dissipative and convolutional QNNs, some qubits are also measured or thrown away midway. That makes the overall map on \(\rho\) a partial trace of a unitary conjugation, no longer unitary itself.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(O\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Hermitian &middot; the readout</span></div>
+    <p class="entry-desc">An <em>observable</em>: the quantity measured at the end. The model's output on input \(\rho\) and the training loss are</p>
+    $$f_{\boldsymbol\theta}(\rho)=\operatorname{Tr}\!\big[O\,U(\boldsymbol\theta)\,\rho\,U(\boldsymbol\theta)^{\dagger}\big],\qquad \mathcal L(\boldsymbol\theta)=\frac1N\sum_{j=1}^{N}\ell\big(f_{\boldsymbol\theta}(\rho_j),\,y_j\big),$$
+    <p class="entry-desc">where \(y_j\) is the label of training example \(j\) and \(\ell\) is any classical loss, such as squared error. One shot returns a single random eigenvalue of \(O\), so \(f\) is only ever <em>estimated</em>, with error of order \(1/\sqrt{\text{shots}}\). Note that \(f\) is <em>linear</em> in \(\rho\). This is the linearity the paper warns about: no activation function can sit between layers. Nonlinearity in the data enters only through the embedding, through measuring and discarding qubits, or through the classical \(\ell\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(K_{ij}=|\langle\psi(x_i)|\psi(x_j)\rangle|^2\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">PSD Gram matrix</span></div>
+    <p class="entry-desc">The <em>quantum kernel</em> on training inputs \(x_1,\dots,x_N\). Since \(|\langle\psi|\phi\rangle|^2=\operatorname{Tr}[\rho_\psi\rho_\phi]\), and \(\operatorname{Tr}[AB]\) is an inner product on Hermitian matrices, \(K\) is a Gram matrix of the vectors \(\rho(x_i)\). It is therefore positive semidefinite, so it is a valid kernel. The feature space is the real \(4^n\)-dimensional space of Hermitian matrices, and a classical kernel method (for example a support vector machine) fits a separating hyperplane there using only \(K\).</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-label">How gradients are measured: the spectrum of \(P\) does it</span>
+    <p>Because \(P_l\) has eigenvalues \(\pm1\), each angle enters \(f\) only through \(\cos\tfrac{\theta_l}{2},\sin\tfrac{\theta_l}{2}\), and quadratically (once in \(U\), once in \(U^\dagger\)). So along one angle, \(f=a+b\cos\theta_l+c\sin\theta_l\), and the derivative is exact from two runs of the same circuit:</p>
+    $$\partial_{\theta_l}f=\tfrac12\big[f(\theta_l+\tfrac\pi2)-f(\theta_l-\tfrac\pi2)\big].$$
+    <p>This "parameter-shift" rule is standard background, not from the review. It shows why a small slope is fatal. The gradient is a difference of two shot-noise estimates, and if the slope is \(10^{-6}\) you need on the order of \(10^{12}\) shots to see it.</p>
+  </div>
+
+  <h3 class="sub">The fact doing the work: in \(2^n\) dimensions, everything concentrates</h3>
+
+  <p>Draw \(|\psi\rangle\) uniformly from the unit sphere of \(\mathbb C^D\) (the <em>Haar</em> distribution, the only one invariant under all unitaries). For any Hermitian \(O\), the second-moment (Weingarten) calculation gives</p>
+  $$\mathbb E\,\langle\psi|O|\psi\rangle=\frac{\operatorname{Tr}O}{D},\qquad \operatorname{Var}\langle\psi|O|\psi\rangle=\frac{D\operatorname{Tr}(O^2)-(\operatorname{Tr}O)^2}{D^2(D+1)} .$$
+  <p>For a Pauli string, \(\operatorname{Tr}O=0\) and \(O^2=I\), so the variance is \(1/(D+1)\approx2^{-n}\). Taking \(O=|\phi\rangle\langle\phi|\) instead gives \(\mathbb E|\langle\phi|\psi\rangle|^2=1/D\): random states are nearly orthogonal.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny check, one qubit</span>
+    <p>\(n=1\), \(D=2\), \(O=Z=\operatorname{diag}(1,-1)\). A Haar-random qubit is a uniform point on the Bloch sphere, the unit sphere on which every single-qubit state is a point, and \(\langle Z\rangle\) is its height. By Archimedes' hat-box theorem the height is uniform on \([-1,1]\), with variance \(1/3=1/(D+1)\). ✓</p>
+    <p>At \(n=10\) the same formula gives \(1/1025\). At \(n=50\), about \(10^{-15}\).</p>
+  </div>
+
+  <p>If a circuit at random angles scatters states roughly as evenly as Haar, the loss is the same number almost everywhere. Cost concentration of this kind is provably equivalent to vanishing gradients (the paper's ref.&nbsp;71). Each of the review's four causes of barren plateaus is a way of landing in this regime:</p>
+  <p><strong>Too expressive.</strong> A deep "hardware-efficient" circuit, built from whatever gates the chip runs natively with no problem knowledge, explores nearly all of the unitary group \(U(2^n)\). The Haar formula then applies directly, and gradient variance is \(O(2^{-n})\).</p>
+  <p><strong>Global observable.</strong> If \(O\) acts on all qubits at once, for example the rank-one projector \(|0\cdots0\rangle\langle0\cdots0|\), its expectation is a product of \(n\) overlaps. It is exponentially small even for a <em>shallow, unentangled</em> circuit (worked out below and in the first interactive).</p>
+  <p><strong>Too much entanglement.</strong> The qubits you measure end up in a state close to \(I/2^m\), the same for every \(\boldsymbol\theta\). This is the second interactive.</p>
+  <p><strong>Noise.</strong> Hardware noise contracts every state toward \(I/D\), and the contraction compounds with depth (see Cool Things).</p>
+
+  <h3 class="sub">Global versus local: a plateau with no entanglement at all</h3>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 200" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <defs>
+        <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <g font-family="Oswald, sans-serif" fill="currentColor" stroke="none">
+        <text x="6" y="44" font-size="12">|0⟩</text><text x="6" y="79" font-size="12">|0⟩</text>
+        <text x="6" y="114" font-size="12">|0⟩</text><text x="6" y="149" font-size="12">|0⟩</text>
+        <text x="246" y="44" font-size="12">|0⟩</text><text x="246" y="79" font-size="12">|0⟩</text>
+        <text x="246" y="114" font-size="12">|0⟩</text><text x="246" y="149" font-size="12">|0⟩</text>
+      </g>
+      <!-- left wires -->
+      <path d="M30 40h180M30 75h180M30 110h180M30 145h180" stroke-width="1.5"/>
+      <!-- right wires -->
+      <path d="M270 40h180M270 75h180M270 110h180M270 145h180" stroke-width="1.5"/>
+      <!-- rotation boxes -->
+      <g fill="#f4efe3">
+        <rect x="62" y="28" width="52" height="24"/><rect x="62" y="63" width="52" height="24"/>
+        <rect x="62" y="98" width="52" height="24"/><rect x="62" y="133" width="52" height="24"/>
+        <rect x="302" y="28" width="52" height="24"/><rect x="302" y="63" width="52" height="24"/>
+        <rect x="302" y="98" width="52" height="24"/><rect x="302" y="133" width="52" height="24"/>
+      </g>
+      <g font-family="Oswald, sans-serif" font-size="12" fill="currentColor" stroke="none" text-anchor="middle">
+        <text x="88" y="45">R(θ₁)</text><text x="88" y="80">R(θ₂)</text><text x="88" y="115">R(θ₃)</text><text x="88" y="150">R(θ₄)</text>
+        <text x="328" y="45">R(θ₁)</text><text x="328" y="80">R(θ₂)</text><text x="328" y="115">R(θ₃)</text><text x="328" y="150">R(θ₄)</text>
+      </g>
+      <!-- global measurement: one box over all wires -->
+      <rect x="146" y="20" width="56" height="146" fill="url(#hatch)"/>
+      <rect x="152" y="80" width="44" height="26" fill="#f4efe3" stroke-width="1.5"/>
+      <text x="174" y="98" font-family="Oswald, sans-serif" font-size="11" text-anchor="middle" fill="currentColor" stroke="none">ALL 0?</text>
+      <!-- local measurements: one small box per wire -->
+      <g fill="url(#hatch)">
+        <rect x="392" y="28" width="40" height="24"/><rect x="392" y="63" width="40" height="24"/>
+        <rect x="392" y="98" width="40" height="24"/><rect x="392" y="133" width="40" height="24"/>
+      </g>
+      <g font-family="Oswald, sans-serif" font-size="11" fill="currentColor" stroke="none" text-anchor="middle">
+        <rect x="399" y="33" width="26" height="14" fill="#f4efe3"/><text x="412" y="44">0?</text>
+        <rect x="399" y="68" width="26" height="14" fill="#f4efe3"/><text x="412" y="79">0?</text>
+        <rect x="399" y="103" width="26" height="14" fill="#f4efe3"/><text x="412" y="114">0?</text>
+        <rect x="399" y="138" width="26" height="14" fill="#f4efe3"/><text x="412" y="149">0?</text>
+      </g>
+      <g font-family="Oswald, sans-serif" font-size="13" letter-spacing="2" fill="currentColor" stroke="none" text-anchor="middle">
+        <text x="120" y="192">GLOBAL COST</text><text x="360" y="192">LOCAL COST</text>
+      </g>
+    </svg>
+    <figcaption>the same one-layer circuit, two questions. left: “are all qubits 0?” right: “is each qubit 0?”, averaged.</figcaption>
+  </figure>
+
+  <p>The circuit rotates each qubit on its own: \(R(\theta)|0\rangle=\cos\tfrac\theta2|0\rangle+\sin\tfrac\theta2|1\rangle\), giving the product state \(|\psi(\boldsymbol\theta)\rangle=\bigotimes_{i=1}^n R(\theta_i)|0\rangle\), with no entanglement. Two losses that share the same unique minimum (\(\boldsymbol\theta=0\)) are</p>
+  $$C_G=1-|\langle0\cdots0|\psi\rangle|^2=1-\prod_{i=1}^{n}\cos^2\tfrac{\theta_i}{2},\qquad C_L=1-\frac1n\sum_{i=1}^{n}\cos^2\tfrac{\theta_i}{2}.$$
+  <p>\(C_G\) uses the rank-one projector onto \(|0\cdots0\rangle\). \(C_L\) uses \(\tfrac1n\sum_i|0\rangle\langle0|_i\otimes I_{\text{rest}}\), a sum of operators that each touch one qubit. Differentiate in \(\theta_1\), and take all angles independent and uniform on \([-\pi,\pi]\). Using \(\mathbb E\sin^2\theta=\tfrac12\) and \(\mathbb E\cos^4\tfrac\theta2=\tfrac38\):</p>
+  $$\partial_1C_G=\tfrac12\sin\theta_1\prod_{i\ge2}\cos^2\tfrac{\theta_i}{2},\quad \operatorname{Var}\,\partial_1C_G=\tfrac18\big(\tfrac38\big)^{n-1};\qquad \partial_1C_L=\frac{\sin\theta_1}{2n},\quad \operatorname{Var}\,\partial_1C_L=\frac1{8n^2}.$$
+  <p>Same circuit, same minimum. One gradient decays exponentially and the other only like \(1/n\). The plateau comes from the observable, not from depth or entanglement. This matches the paper's point that comparing objects in exponentially large spaces needs exponential precision.</p>
+
+  <h3 class="sub">Entanglement: the reduced state is a Gram matrix</h3>
+
+  <p>Split the qubits into a measured part \(A\) (\(m\) qubits) and the rest \(B\). Reshape the amplitude vector into a \(2^m\times2^{n-m}\) matrix \(M\), with \(M_{ab}=\langle a\,b|\psi\rangle\). What \(A\) alone sees is the partial trace</p>
+  $$\rho_A=\operatorname{Tr}_B|\psi\rangle\langle\psi|=MM^{\dagger}.$$
+  <p>Its eigenvalues are the squared singular values of \(M\) (the <em>Schmidt coefficients</em>). If \(M\) has rank 1, \(A\) and \(B\) are unentangled and \(\rho_A\) is pure. If the rows of \(M\) are orthogonal with equal norms, \(\rho_A=I/2^m\), the <em>maximally mixed</em> state. Every measurement on \(A\) then returns \(\operatorname{Tr}[O_A]/2^m\), whatever \(\boldsymbol\theta\) is.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example, two qubits</span>
+    <p>Product \(|{+}\rangle|0\rangle\), with \(|{+}\rangle=\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)\), has amplitudes \(\tfrac1{\sqrt2}(1,0,1,0)\). So \(M=\tfrac1{\sqrt2}\begin{pmatrix}1&0\\1&0\end{pmatrix}\) has rank 1, and \(\rho_A=MM^\dagger=\tfrac12\begin{pmatrix}1&1\\1&1\end{pmatrix}=|{+}\rangle\langle{+}|\), which is pure.</p>
+    <p>Bell state \(\tfrac1{\sqrt2}(|00\rangle+|11\rangle)\) has \(M=\tfrac1{\sqrt2}I\), so \(\rho_A=I/2\). Measuring qubit \(A\) along any axis gives mean 0. All the information is in the correlations, invisible to \(A\).</p>
+  </div>
+
+  <p>When a QNN entangles the few qubits you read with many hidden ones, \(M\) is a short, wide matrix with nearly random rows. Wide random rows are nearly orthogonal and nearly equal in length (concentration again), so \(\rho_A\approx I/2^m\) and the loss stops depending on \(\boldsymbol\theta\). For a Haar-random state and one measured qubit, the Bloch vector \(\mathbf r\) of \(\rho_A=\tfrac12(I+r_xX+r_yY+r_zZ)\) satisfies \(\mathbb E|\mathbf r|^2=3/(2^n+1)\).</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Watch a Landscape Go Flat</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive 1<b>Global vs local cost</b></p>
+
+  <p>This is the one-layer circuit from the figure, with \(n\) qubits. The other angles \(\theta_2,\dots,\theta_n\) are frozen at random values. The top panel sweeps \(\theta_1\) from \(-\pi\) to \(\pi\) and plots both losses; the dot marks the current random \(\theta_1\). The bottom panel plots the exact gradient variances from the formulas above on a log scale, for every \(n\) from 1 to 30.</p>
+  <p><strong>Try:</strong> slide \(n\) from 1 up to 30, and press "redraw angles" a few times. <strong>Notice:</strong> the solid global curve flattens against the top line by \(n\approx12\). Its slope is still there, but below anything a finite number of shots can resolve. The dashed local curve keeps a visible wiggle of height about \(1/n\). In the log plot, one set of dots falls in a straight line (exponential) and the other bends (polynomial).</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="nq">n = <output id="nv" for="nq">4</output></label>
+      <input id="nq" type="range" min="1" max="30" value="4" step="1">
+    </div>
+    <figure>
+      <canvas id="cL" width="640" height="240"></canvas>
+      <figcaption>loss as a function of \(\theta_1\). solid: global \(C_G\) &middot; dashed: local \(C_L\)</figcaption>
+    </figure>
+    <figure>
+      <canvas id="cV" width="640" height="220"></canvas>
+      <figcaption>\(\operatorname{Var}\partial_1 C\) vs number of qubits (log scale). filled: global &middot; open: local</figcaption>
+    </figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">typical global slope</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="gG">–</span></div>
+      <div class="entry"><span class="entry-name">typical local slope</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="gL">–</span></div>
+      <div class="entry"><span class="entry-name">shots to resolve global slope (≈ 1/Var)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sG">–</span></div>
+      <div class="entry"><span class="entry-name">shots to resolve local slope</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sL">–</span></div>
+    </div>
+    <div class="btn-row"><button class="btn" id="redraw" type="button">Redraw angles</button></div>
+  </div>
+
+  <p class="regime">Interactive 2<b>Entanglement hides the state</b></p>
+  <p>Each press draws 300 Haar-random \(n\)-qubit states, a stand-in for a QNN that entangles freely. For each one, the page computes qubit 1's reduced state \(\rho_A=MM^\dagger\) and plots its Bloch vector, seen from the side (the \(x\)–\(z\) plane). The right panel is a histogram of the vector's length \(|\mathbf r|\), where 1 means pure and 0 means maximally mixed.</p>
+  <p><strong>Try:</strong> \(n=1\), then 2, 4, 10. <strong>Notice:</strong> at \(n=1\) every length is exactly 1. The dots fill the disk only because pure states on the sphere's surface are seen side-on. By \(n=10\) the whole cloud has collapsed onto the centre \(I/2\). A loss read off qubit 1 then barely depends on which state the circuit produced. The dashed line in the histogram is the predicted \(\sqrt{3/(2^n+1)}\).</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="nb">n = <output id="nbv" for="nb">2</output></label>
+      <input id="nb" type="range" min="1" max="10" value="2" step="1">
+    </div>
+    <div class="maps">
+      <figure><canvas id="cB" class="sq" width="320" height="320"></canvas><figcaption>Bloch vectors of qubit 1 (side view)</figcaption></figure>
+      <figure><canvas id="cH" class="sq" width="320" height="320"></canvas><figcaption>histogram of \(|\mathbf r|\), from 0 to 1</figcaption></figure>
+    </div>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">mean \(|\mathbf r|^2\), sampled</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="rS">–</span></div>
+      <div class="entry"><span class="entry-name">mean \(|\mathbf r|^2\), theory \(3/(2^n+1)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="rT">–</span></div>
+    </div>
+    <div class="btn-row"><button class="btn" id="resample" type="button">Draw 300 new states</button></div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>From the review and its sources</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">An advantage no classical trick can erase</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">samples, not time</span></div>
+    <p class="entry-desc">The cleanest advantage is in <em>sample complexity</em>: how many times an experiment must be run. The review points out that an exponential gap in samples implies one in running time, but not the other way round. The gap needs a quantum memory that holds copies of the experiment's output state so they can be measured jointly.</p>
+    <p class="entry-desc">The cited work (ref.&nbsp;64) has a lovely linear-algebra core. For Pauli strings \(P,Q\), the operators \(P\otimes P\) and \(Q\otimes Q\) always commute, because any sign from swapping \(P\) and \(Q\) appears twice and cancels. So all \(4^n\) of them are diagonal in a single basis, made of Bell pairs. One joint measurement on two copies \(\rho\otimes\rho\) estimates \(\operatorname{Tr}[(P\otimes P)(\rho\otimes\rho)]=(\operatorname{Tr}P\rho)^2\) for every \(P\) at once. Measuring copies one at a time needs exponentially many runs. This was demonstrated on Google's Sycamore processor.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Data can make classical ML just as good</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">no free lunch</span></div>
+    <p class="entry-desc">Simulating quantum systems is classically hard, so you might expect quantum models to win easily on physics data. But training data is itself a resource. A <em>Hamiltonian</em> is the Hermitian energy operator of a system, and its <em>ground state</em> is the eigenvector with the smallest eigenvalue. Call the Hamiltonian <em>gapped</em> if the two smallest eigenvalues stay a fixed distance apart, and <em>geometrically local</em> if it is a sum of terms each touching nearby qubits. For this class, the cited ref.&nbsp;119 shows that classical learners given examples predict ground-state properties with no exponential quantum advantage in the worst case.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Noise shrinks the landscape, exactly</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\((1-p)^L\)</span></div>
+    <p class="entry-desc">Model each layer's noise as <em>global depolarising</em> noise, \(\rho\mapsto(1-p)\rho+p\,I/D\), with error rate \(p\). Since \(I/D\) commutes with every unitary, after \(L\) layers</p>
+    $$f_{\text{noisy}}(\boldsymbol\theta)=(1-p)^L f(\boldsymbol\theta)+\big(1-(1-p)^L\big)\tfrac{\operatorname{Tr}O}{D}.$$
+    <p class="entry-desc">Every feature of the landscape, gradients included, is scaled by \((1-p)^L\). That is the paper's noise-induced barren plateau, decaying exponentially in <em>depth</em>, and why it recommends shallow circuits. Realistic noise is not this tidy, but the contraction toward \(I/D\) is the same mechanism.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Symmetry as the cure</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Lie algebras</span></div>
+    <p class="entry-desc">Quantum convolutional networks repeat the same gates across the chip (translation invariance) and halve the qubit count layer by layer. That sharp prior removes barren plateaus. More generally, the circuits a QNN can reach are generated by the Lie algebra spanned by the \(iP_l\) and their repeated commutators. The review cites work tying its dimension to plateaus: when it grows exponentially, as in a full \(\mathfrak{su}(2^n)\), the circuit is effectively Haar and goes flat. It also ties it to <em>overparameterisation</em>: once there are more parameters than a critical count, spurious local minima disappear. The review proposes a "quantum geometric deep learning" that builds such symmetries in by design.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>In a \(2^n\)-dimensional state space, random vectors are nearly orthogonal and expectation values concentrate within about \(2^{-n/2}\) of their mean. So a quantum model that is too general, too global, too entangled or too noisy has a flat landscape. Trainable quantum learning needs built-in structure, and its clearest payoff is on data that is already quantum.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>Challenges and Opportunities in Quantum Machine Learning</strong>, by M. Cerezo, Guillaume Verdon, Hsin-Yuan Huang, Lukasz Cincio and Patrick J. Coles, 2023.
+  <a href="https://arxiv.org/abs/2303.09491">arxiv.org/abs/2303.09491</a></p>
+  <p class="signoff">Written from the full text (arXiv v1). The review makes its arguments in words. The equations here are the standard formalism behind them: the Haar moments, the global-vs-local example, the parameter-shift rule and the depolarising formula are textbook calculations, not formulas printed in the paper. The Bell-basis and ground-state points come from works the review cites.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3", SOFT = css("--ink-soft") || "#4a463f";
+  var FONT = "Oswald, sans-serif";
+
+  var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  function sup(n) { return String(n).split("").map(function (c) { return SUP[c] || c; }).join(""); }
+  function fmt(x) {
+    if (x === 0) return "0";
+    var e = Math.floor(Math.log10(x));
+    if (e >= -2 && e < 4) return x >= 100 ? Math.round(x).toString() : x.toPrecision(2);
+    var m = x / Math.pow(10, e);
+    if (m >= 9.95) { m = 1; e += 1; }
+    return m.toFixed(1) + " × 10" + sup(e);
+  }
+  function clear(ctx, W, H) { ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H); }
+
+  /* ---------------- Interactive 1: global vs local ---------------- */
+  var NMAX = 30, rand = mulberry32(20230316), th = [];
+  function redrawAngles() { th = []; for (var i = 0; i < NMAX; i++) th.push((rand() * 2 - 1) * Math.PI); }
+  redrawAngles();
+  function c2(t) { var c = Math.cos(t / 2); return c * c; }
+  function varG(n) { return 0.125 * Math.pow(0.375, n - 1); }
+  function varL(n) { return 1 / (8 * n * n); }
+
+  var nq = document.getElementById("nq"), cL = document.getElementById("cL"), cV = document.getElementById("cV");
+
+  function drawLand(n) {
+    var ctx = cL.getContext("2d"), W = cL.width, H = cL.height;
+    var pl = 36, pr = 12, pt = 16, pb = 28;
+    clear(ctx, W, H);
+    var P = 1, S = 0, i;
+    for (i = 1; i < n; i++) { P *= c2(th[i]); S += c2(th[i]); }
+    function X(t) { return pl + (t + Math.PI) / (2 * Math.PI) * (W - pl - pr); }
+    function Y(v) { return H - pb - v * (H - pt - pb); }
+    // frame lines at cost 0 and 1
+    ctx.strokeStyle = INK; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pl, Y(0) + .5); ctx.lineTo(W - pr, Y(0) + .5); ctx.stroke();
+    ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(pl, Y(1) + .5); ctx.lineTo(W - pr, Y(1) + .5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0) + .5, Y(0)); ctx.lineTo(X(0) + .5, Y(1)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = SOFT; ctx.font = "13px " + FONT;
+    ctx.textAlign = "right"; ctx.fillText("1", pl - 8, Y(1) + 4); ctx.fillText("0", pl - 8, Y(0) + 4);
+    ctx.textAlign = "center";
+    ctx.fillText("−π", X(-Math.PI) + 8, H - 8); ctx.fillText("θ₁ = 0", X(0), H - 8); ctx.fillText("π", X(Math.PI) - 8, H - 8);
+    // curves
+    function curve(fn, dash, lw) {
+      ctx.setLineDash(dash); ctx.lineWidth = lw; ctx.strokeStyle = INK;
+      ctx.beginPath();
+      for (var px = 0; px <= 300; px++) {
+        var t = -Math.PI + 2 * Math.PI * px / 300, x = X(t), y = Y(fn(t));
+        if (px === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    var G = function (t) { return 1 - c2(t) * P; };
+    var Lc = function (t) { return 1 - (c2(t) + S) / n; };
+    curve(G, [], 2.5);
+    curve(Lc, [8, 6], 2);
+    // current position markers
+    var t0 = th[0];
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(X(t0), Y(G(t0)), 5, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = PAPER; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(X(t0), Y(Lc(t0)), 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  }
+
+  function drawVar(n) {
+    var ctx = cV.getContext("2d"), W = cV.width, H = cV.height;
+    var pl = 52, pr = 14, pt = 12, pb = 28, LMIN = -14;
+    clear(ctx, W, H);
+    function X(k) { return pl + (k - 1) / (NMAX - 1) * (W - pl - pr); }
+    function Y(lg) { return pt + (lg / LMIN) * (H - pt - pb); }
+    ctx.strokeStyle = INK; ctx.fillStyle = SOFT; ctx.font = "12px " + FONT; ctx.lineWidth = 1;
+    [0, -4, -8, -12].forEach(function (lg) {
+      ctx.setLineDash(lg === 0 ? [] : [2, 4]);
+      ctx.beginPath(); ctx.moveTo(pl, Y(lg) + .5); ctx.lineTo(W - pr, Y(lg) + .5); ctx.stroke();
+      ctx.textAlign = "right"; ctx.fillText(lg === 0 ? "1" : "10" + sup(lg), pl - 6, Y(lg) + 4);
+    });
+    ctx.setLineDash([]);
+    ctx.textAlign = "center";
+    [1, 10, 20, 30].forEach(function (k) { ctx.fillText("n=" + k, X(k), H - 8); });
+    // current n
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.moveTo(X(n) + .5, pt); ctx.lineTo(X(n) + .5, H - pb); ctx.stroke();
+    ctx.setLineDash([]);
+    for (var k = 1; k <= NMAX; k++) {
+      var yG = Y(Math.log10(varG(k))), yL = Y(Math.log10(varL(k))), r = k === n ? 5.5 : 3.5;
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(X(k), yG, r, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = PAPER; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(X(k), yL, r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  function update1() {
+    var n = +nq.value;
+    document.getElementById("nv").textContent = n;
+    drawLand(n); drawVar(n);
+    document.getElementById("gG").textContent = fmt(Math.sqrt(varG(n)));
+    document.getElementById("gL").textContent = fmt(Math.sqrt(varL(n)));
+    document.getElementById("sG").textContent = fmt(1 / varG(n));
+    document.getElementById("sL").textContent = fmt(1 / varL(n));
+  }
+  nq.addEventListener("input", update1);
+  document.getElementById("redraw").addEventListener("click", function () { redrawAngles(); update1(); });
+
+  /* ---------------- Interactive 2: reduced state of qubit 1 ---------------- */
+  var rand2 = mulberry32(1982), SAMPLES = 300;
+  function gauss() {
+    var u = 0; while (u === 0) u = rand2();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand2());
+  }
+  // Haar-random state on n qubits; returns Bloch vector of the first qubit's reduced state.
+  function sampleBloch(n) {
+    var D = 1 << n, half = D >> 1, re = new Float64Array(D), im = new Float64Array(D), s = 0, k;
+    for (k = 0; k < D; k++) { re[k] = gauss(); im[k] = gauss(); s += re[k] * re[k] + im[k] * im[k]; }
+    var a = 0, c = 0, br = 0, bi = 0;
+    for (k = 0; k < half; k++) {
+      var x0 = re[k], y0 = im[k], x1 = re[half + k], y1 = im[half + k];
+      a += x0 * x0 + y0 * y0; c += x1 * x1 + y1 * y1;
+      // rho_01 = sum_b psi(0,b) * conj(psi(1,b))
+      br += x0 * x1 + y0 * y1; bi += y0 * x1 - x0 * y1;
+    }
+    return { x: 2 * br / s, y: -2 * bi / s, z: (a - c) / s };
+  }
+
+  var nb = document.getElementById("nb"), cB = document.getElementById("cB"), cH = document.getElementById("cH");
+  var pts = [];
+
+  function drawBloch() {
+    var ctx = cB.getContext("2d"), W = cB.width, H = cB.height, cx = W / 2, cy = H / 2, R = W / 2 - 22;
+    clear(ctx, W, H);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+    ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = SOFT; ctx.font = "13px " + FONT; ctx.textAlign = "center";
+    ctx.fillText("|0⟩", cx, 14); ctx.fillText("|1⟩", cx, H - 4);
+    ctx.textAlign = "left"; ctx.fillText("x", W - 16, cy - 6);
+    ctx.fillStyle = INK; ctx.globalAlpha = 0.75;
+    pts.forEach(function (p) { ctx.beginPath(); ctx.arc(cx + R * p.x, cy - R * p.z, 2.6, 0, 2 * Math.PI); ctx.fill(); });
+    ctx.globalAlpha = 1;
+  }
+
+  function drawHist(n) {
+    var ctx = cH.getContext("2d"), W = cH.width, H = cH.height, pl = 14, pr = 14, pt = 16, pb = 30, B = 20;
+    clear(ctx, W, H);
+    var bins = new Array(B).fill(0), mx = 1;
+    pts.forEach(function (p) {
+      var r = Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
+      var b = Math.min(B - 1, Math.floor(r * B));
+      bins[b]++; if (bins[b] > mx) mx = bins[b];
+    });
+    var bw = (W - pl - pr) / B;
+    ctx.fillStyle = INK;
+    for (var b = 0; b < B; b++) {
+      var h = (H - pt - pb) * bins[b] / mx;
+      if (h > 0) ctx.fillRect(pl + b * bw + 1.5, H - pb - h, bw - 3, h);
+    }
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pl, H - pb + .5); ctx.lineTo(W - pr, H - pb + .5); ctx.stroke();
+    var rt = Math.sqrt(3 / (Math.pow(2, n) + 1)), xt = pl + rt * (W - pl - pr);
+    ctx.lineWidth = 1; ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.moveTo(xt, pt - 6); ctx.lineTo(xt, H - pb); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = SOFT; ctx.font = "13px " + FONT;
+    ctx.textAlign = "left"; ctx.fillText("0  mixed", pl, H - 10);
+    ctx.textAlign = "right"; ctx.fillText("pure  1", W - pr, H - 10);
+  }
+
+  function resample() {
+    var n = +nb.value, sum = 0;
+    pts = [];
+    for (var s = 0; s < SAMPLES; s++) {
+      var p = sampleBloch(n); pts.push(p);
+      sum += p.x * p.x + p.y * p.y + p.z * p.z;
+    }
+    document.getElementById("nbv").textContent = n;
+    drawBloch(); drawHist(n);
+    document.getElementById("rS").textContent = (sum / SAMPLES).toFixed(3);
+    document.getElementById("rT").textContent = (3 / (Math.pow(2, n) + 1)).toFixed(3);
+  }
+  nb.addEventListener("input", resample);
+  document.getElementById("resample").addEventListener("click", resample);
+
+  update1();
+  resample();
+})();
+</script>
+</body>
+</html>

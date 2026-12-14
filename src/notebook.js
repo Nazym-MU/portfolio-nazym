@@ -273,6 +273,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-12-3dmatch-learning-local-geometric-descriptors-from.html",
         date: "2026-12-12",
     },
+    {
+        title: "Challenges and opportunities in quantum machine learning",
+        blurb: "A review of machine learning on quantum computers, explaining why these models often stop learning as more quantum bits are added (the signal that guides training shrinks exponentially), how building in structure such as symmetry avoids that, and why the clearest advantage over ordinary computers is expected on data that comes from quantum experiments.",
+        tags: ["paper of the day", "quantum"],
+        file: "learning/paper-2026-12-13-challenges-and-opportunities-in-quantum-machine-le.html",
+        date: "2026-12-13",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
