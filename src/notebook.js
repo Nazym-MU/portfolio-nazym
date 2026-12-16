@@ -287,6 +287,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-15-tensor-networks-for-complex-quantum-systems.html",
         date: "2026-12-15",
     },
+    {
+        title: "Finding faint targets in infrared skies",
+        blurb: "Spots a few-pixel aircraft or missile in a single cloudy infrared image by cutting the image into overlapping tiles, stacking them into a 3D block, and splitting that block into a repetitive background plus a sparse leftover, while a per-pixel edge detector stops bright cloud edges from being mistaken for targets.",
+        tags: ["paper of the day", "tensors"],
+        file: "learning/paper-2026-12-16-reweighted-infrared-patch-tensor-model-with-both-n.html",
+        date: "2026-12-16",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

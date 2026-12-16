@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIPT: Reweighted Infrared Patch-Tensor Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.6rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 .8rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.9rem;
+  white-space:nowrap;
+  min-width:7.2em;
+}
+.dial output{display:inline-block;min-width:2.6em;text-align:left;font-variant-numeric:tabular-nums}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.maps{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(.6rem, 3vw, 1.4rem);
+}
+.maps figure{margin:0}
+.maps figcaption{font-size:1.05rem}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+  image-rendering:pixelated;
+}
+.bench canvas.sq{aspect-ratio:1 / 1}
+#cIn{cursor:crosshair;touch-action:manipulation}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1rem 0 .4rem}
+.btns button{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.35rem .8rem;
+  cursor:pointer;
+}
+.btns button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.inspect{
+  display:grid;
+  grid-template-columns:110px 1fr;
+  gap:1rem;
+  align-items:center;
+  margin-top:.6rem;
+}
+.inspect canvas{width:110px;height:110px;image-rendering:auto}
+.inspect .ledger{margin-top:0}
+
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  body{padding:16px 0}
+  .sheet{border-left:none;border-right:none;padding-left:16px;padding-right:16px}
+  .m{width:32px}
+  .callout{padding:1rem}
+  .dial label{min-width:6em;font-size:.82rem}
+  .inspect{grid-template-columns:90px 1fr}
+  .inspect canvas{width:90px;height:90px}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- cloud bank over a horizon, one tiny hot dot -->
+    <svg class="strip" viewBox="0 0 420 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 34c14-10 26-12 40-4 8-12 26-14 36-2 10-8 26-8 34 4 12-10 30-8 38 2 10-6 22-6 30 4"/>
+      <path d="M200 26c12-8 26-8 34 2 10-10 28-10 38 0 8-6 20-6 28 2 10-8 26-6 34 4 12-6 26-4 34 6 10-4 24-2 30 6"/>
+      <path d="M4 56h412" stroke-width="1.5"/>
+      <circle cx="312" cy="46" r="2.6" fill="currentColor"/>
+      <circle cx="312" cy="46" r="7" stroke-width="1" stroke-dasharray="2 2.5"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; IEEE JSTARS 2017</p>
+      <h1>RIPT</h1>
+    </div>
+    <p class="tagline">Reweighted Infrared Patch-Tensor Model With Both Non-Local and Local Priors for Single-Frame Small Target Detection</p>
+    <p class="tagline-hand">Yimian Dai, Yiquan Wu &middot; 2017 &middot;
+    <a href="https://arxiv.org/abs/1703.09157">arXiv:1703.09157</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>To find a faint, few-pixel hot spot in one infrared photo of a cloudy sky, the paper cuts the image into overlapping tiles and stacks them into a 3D array. It then splits that array into a part that is low-rank along every axis (the repetitive sky) and a sparse part (the target), with a per-pixel edge detector that stops bright cloud edges from passing as targets.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: pull a dot out of the sky</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">a dim dot in clutter</span></div>
+    <p class="entry-desc">An infrared camera on a warning or tracking system sees a distant aircraft or missile as a blob of a few pixels. The blob has no shape or texture, and it is often fainter than the clouds around it. With only one frame, motion can't help either.</p>
+    <p class="entry-desc">Older methods fall into two families. <em>Local</em> methods flag pixels that differ from their neighbours, so they also flag every sharp cloud edge. <em>Non-local</em> methods note that a sky image repeats itself: tiles from far-apart places look alike. They model the background as low-rank and the target as a sparse outlier. But a strong cloud edge is also rare, so it gets classed as an outlier too. Raising the threshold to remove the edge also removes a target dimmer than that edge.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">use both priors</span></div>
+    <p class="entry-desc">The two families fail on different things, so combine them. Stack the image's tiles into a 3D <em>patch-tensor</em> and require the background to be low-rank along all three of its axes, not just one. Then penalise "this pixel is target" per pixel: heavily on edges (found with a local 2×2 matrix of image gradients called the structure tensor), lightly on blob-like spots. An iterative reweighting pushes the target part to be sparser at each step, so the solver can stop as soon as the set of target pixels stops changing.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">3.2 s vs 17.0 s</span></div>
+    <p class="entry-desc">The paper tests on four 400-frame sequences of very dim targets in heavy cloud (255×320 pixels) and one easier sequence, against ten earlier methods. It has the highest detection rate at every false-alarm rate it reports. In the test region around each target, it removes the background completely on all four test frames. It also runs fastest of the low-rank methods: 3.2&nbsp;s per image in MATLAB, against 17.0&nbsp;s for the earlier patch-image model. That is because it stops after about 3 iterations instead of 8–10.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Low Tucker rank plus weighted sparse</b></p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\mathcal F\in\mathbb R^{I\times J\times P}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">patch-tensor</span></div>
+    <p class="entry-desc">Slide an \(I\times J\) window over the image (the paper uses 50×50, moving 10 pixels at a time), and stack the \(P\) tiles it sees front to back. Overlap means every pixel appears in several tiles. For a 255×320 image that gives \(P=21\cdot 28=588\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\mathcal F=\mathcal B+\mathcal T+\mathcal N\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">the model</span></div>
+    <p class="entry-desc">\(\mathcal B\) is the background patch-tensor, \(\mathcal T\) the target, \(\mathcal N\) small Gaussian noise. The two assumptions are that \(\mathcal B\) has low rank in every unfolding (defined next) and that \(\mathcal T\) is sparse: \(\|\mathcal T\|_0\) (its number of nonzero entries) is small.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\mathcal B_{(n)}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">mode-n unfolding</span></div>
+    <p class="entry-desc">The <em>mode-\(n\) unfolding</em> of a 3D array is the matrix whose rows are indexed by the \(n\)-th index, with the other two flattened into columns. Here \(\mathcal B_{(1)}\) is \(I\times JP\) (rows = row-within-tile), \(\mathcal B_{(2)}\) is \(J\times IP\) (rows = column-within-tile), \(\mathcal B_{(3)}\) is \(P\times IJ\) (one row per tile, flattened). The paper's predecessor, the patch-image model, used only \(\mathcal B_{(3)}\) (transposed). For the example above the three shapes are 50 × 29,400, 50 × 29,400 and 588 × 2,500.</p>
+  </div>
+
+  <figure class="wide">
+    <svg viewBox="0 0 520 190" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+      <defs>
+        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.1"/>
+        </pattern>
+      </defs>
+      <!-- image with sliding windows -->
+      <rect x="10" y="30" width="150" height="120"/>
+      <path d="M10 82c20-8 34-2 50-10s34-4 50-10 32 0 50-6" stroke-width="1.5"/>
+      <rect x="22" y="40" width="40" height="40" stroke-dasharray="4 3" stroke-width="1.5"/>
+      <rect x="38" y="40" width="40" height="40" stroke-dasharray="4 3" stroke-width="1.5"/>
+      <rect x="100" y="98" width="40" height="40" fill="url(#hatch)" stroke-width="1.5"/>
+      <circle cx="122" cy="118" r="2.5" fill="currentColor"/>
+      <text x="85" y="172" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">IMAGE &middot; SLIDING I&#215;J WINDOW</text>
+      <!-- arrow -->
+      <path d="M180 90h50M222 82l8 8-8 8"/>
+      <!-- stack of patches -->
+      <g stroke-width="1.6">
+        <rect x="300" y="64" width="70" height="70" fill="var(--paper, #f4efe3)"/>
+        <rect x="292" y="72" width="70" height="70" fill="var(--paper, #f4efe3)"/>
+        <rect x="284" y="80" width="70" height="70" fill="url(#hatch)"/>
+        <rect x="276" y="88" width="70" height="70" fill="var(--paper, #f4efe3)"/>
+        <rect x="268" y="96" width="70" height="70" fill="var(--paper, #f4efe3)"/>
+      </g>
+      <path d="M268 96l40-40M338 96l40-40M338 166l40-40M308 56h70v70" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="303" y="184" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">I</text>
+      <text x="258" y="135" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">J</text>
+      <text x="395" y="78" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" fill="currentColor" stroke="none">P TILES</text>
+      <text x="400" y="120" font-family="Oswald, sans-serif" font-size="11" letter-spacing="1.5" fill="currentColor" stroke="none">B(1): I &#215; JP</text>
+      <text x="400" y="138" font-family="Oswald, sans-serif" font-size="11" letter-spacing="1.5" fill="currentColor" stroke="none">B(2): J &#215; IP</text>
+      <text x="400" y="156" font-family="Oswald, sans-serif" font-size="11" letter-spacing="1.5" fill="currentColor" stroke="none">B(3): P &#215; IJ</text>
+      <path d="M400 164h110" stroke-width="1"/>
+    </svg>
+    <figcaption>tiles from far-apart parts of the sky look alike, so every unfolding of the stack has rapidly decaying singular values. the hatched tile holds the target.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: three unfoldings of two 2×2 tiles</span>
+    <p>Tiles \(\begin{pmatrix}1&2\\3&4\end{pmatrix}\) and \(\begin{pmatrix}5&6\\7&8\end{pmatrix}\), so \(I=J=P=2\):</p>
+    $$\mathcal F_{(1)}=\begin{pmatrix}1&2&5&6\\3&4&7&8\end{pmatrix},\quad \mathcal F_{(2)}=\begin{pmatrix}1&3&5&7\\2&4&6&8\end{pmatrix},\quad \mathcal F_{(3)}=\begin{pmatrix}1&2&3&4\\5&6&7&8\end{pmatrix}.$$
+    <p>Same eight numbers, three different matrices with three different ranks in general. \(\mathcal F_{(3)}\) asks "are tiles alike?". \(\mathcal F_{(1)}\) and \(\mathcal F_{(2)}\) ask "are rows (or columns) inside tiles alike, across all tiles?". A smooth sky says yes to all three; a lone hot dot says no to all three.</p>
+  </div>
+
+  <h3 class="sub">The optimisation problem</h3>
+
+  <p>The ideal problem minimises \(\text{rank}+\lambda\cdot\#\text{nonzeros}\), which is combinatorial. The paper uses the standard convex relaxations. The triple \((\operatorname{rank}\mathcal B_{(1)},\operatorname{rank}\mathcal B_{(2)},\operatorname{rank}\mathcal B_{(3)})\) is the <em>Tucker rank</em>. Each rank is replaced by the nuclear norm \(\|X\|_*=\sum_i\sigma_i(X)\), its convex envelope on the spectral-norm unit ball. \(\|\mathcal T\|_0\) is replaced by the weighted \(\ell_1\) norm. The final model (RIPT) is</p>
+  $$\min_{\mathcal B,\mathcal T}\;\sum_{i=1}^{3}\big\|\mathcal B_{(i)}\big\|_* \;+\;\lambda\,\big\|\mathcal W\odot\mathcal T\big\|_1\quad\text{s.t.}\quad \mathcal B+\mathcal T=\mathcal F .$$
+  <p>Here \(\odot\) is the entrywise (Hadamard) product. \(\mathcal W\) is a nonnegative weight for every entry, and \(\lambda\) a global trade-off constant. With \(\mathcal W\equiv1\) this is <em>higher-order robust PCA</em> (Goldfarb and Qin), the tensor version of Candès et al.'s split of a matrix into low-rank plus sparse parts. Everything new is in \(\mathcal W\).</p>
+
+  <div class="callout">
+    <span class="callout-label">The spectral fact doing the work: the nuclear norm's prox is singular value thresholding</span>
+    <p>The solver repeatedly solves two small subproblems with closed-form answers. For a matrix \(X=U\operatorname{diag}(\sigma)V^\top\),</p>
+    $$\arg\min_Y\ \tfrac12\|X-Y\|_F^2+\tau\|Y\|_* \;=\; U\operatorname{diag}\big(\max(\sigma-\tau,0)\big)V^\top=:\mathcal D_\tau(X).$$
+    <p>Why: both norms are unitarily invariant, and von Neumann's trace inequality \(\langle X,Y\rangle\le\sum_i\sigma_i(X)\sigma_i(Y)\) shows the optimal \(Y\) shares \(X\)'s singular vectors. The problem then reduces to scalar soft-thresholding of each \(\sigma_i\), so small singular values are zeroed and the rank drops. The \(\ell_1\) analogue acts entry by entry: \(\mathcal S_{\tau}(x)=\operatorname{sign}(x)\max(|x|-\tau,0)\), and with weights the threshold on entry \(e\) is \(\tau w_e\).</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: same matrix, two thresholds</span>
+    <p>\(X=\begin{pmatrix}2&1\\1&2\end{pmatrix}\) is symmetric PSD with eigenpairs \(3,\tfrac{1}{\sqrt2}(1,1)\) and \(1,\tfrac{1}{\sqrt2}(1,-1)\). With \(\tau=1\):</p>
+    $$\mathcal D_1(X)=2\cdot\tfrac12\begin{pmatrix}1&1\\1&1\end{pmatrix}=\begin{pmatrix}1&1\\1&1\end{pmatrix}\ (\text{rank }1),\qquad \mathcal S_1(X)=\begin{pmatrix}1&0\\0&1\end{pmatrix}\ (\text{2 nonzeros}).$$
+    <p>Singular value thresholding kills a <em>direction</em>, which is what you want for the background. Soft-thresholding kills <em>entries</em>, which is what you want for the target.</p>
+  </div>
+
+  <p><strong>The solver (ADMM, the alternating direction method of multipliers).</strong> Make one copy \(\mathcal B_i\) of the background per unfolding, with constraints \(\mathcal B_i+\mathcal T=\mathcal F\) and multiplier tensors \(\mathcal Y_i\), so that each nuclear norm touches only its own copy. The paper's Algorithm 1 then cycles:</p>
+  $$\mathcal B_i\leftarrow \operatorname{fold}_i\!\Big(\mathcal D_\mu\big[(\mathcal F+\mu\mathcal Y_i-\mathcal T)_{(i)}\big]\Big),\qquad \mathcal T\leftarrow \mathcal S_{\frac{\mu\lambda}{3}\mathcal W}\Big[\tfrac13\textstyle\sum_i(\mathcal F+\mu\mathcal Y_i-\mathcal B_i)\Big],$$
+  <p>then \(\mathcal Y_i\mathrel{+}=\tfrac1\mu(\mathcal F-\mathcal B_i-\mathcal T)\) and \(\mu\leftarrow\mu/\rho\). Here \(\operatorname{fold}_i\) undoes the unfolding and \(\mu\) is a step size that shrinks each round. Each round costs three SVDs, which dominate the run time. Read the \(\mathcal T\)-step closely: <em>entry \(e\) survives only if it exceeds \(\tfrac{\mu\lambda}{3}w_e\)</em>. So \(\mathcal W\) is literally a per-pixel threshold map.</p>
+
+  <h3 class="sub">Where \(\mathcal W\) comes from (1): the structure tensor, a 2×2 PSD matrix per pixel</h3>
+
+  <p>Smooth the image \(u\) with a Gaussian of width \(\sigma\) to get \(u_\sigma\). At each pixel take the outer product of its gradient with itself, then average those outer products over a Gaussian window \(G_\alpha\):</p>
+  $$J=G_\alpha*\big(\nabla u_\sigma\,\nabla u_\sigma^{\!\top}\big)=\begin{pmatrix}J_{11}&J_{12}\\J_{12}&J_{22}\end{pmatrix},\qquad \lambda_{1,2}=\tfrac12\Big(J_{11}+J_{22}\pm\sqrt{(J_{11}-J_{22})^2+4J_{12}^2}\Big).$$
+  <p>Each \(\nabla u\nabla u^\top\) is rank-1 PSD, so \(J\) is a positive combination of them: symmetric PSD, rank at most 2. Its top eigenvector points across the dominant edge, and the eigenvalues classify the neighbourhood: flat means \(\lambda_1\approx\lambda_2\approx0\), edge means \(\lambda_1\gg\lambda_2\approx0\), corner or blob means \(\lambda_1\approx\lambda_2\gg0\). The paper uses the gap \(\lambda_1-\lambda_2=\sqrt{(J_{11}-J_{22})^2+4J_{12}^2}\) as its edge score. (Its Eq. 9 omits the \(\tfrac12\); a constant factor drops out in the normalisation below.)</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: why an outer product and not an average gradient</span>
+    <p><strong>Edge.</strong> Every gradient in the window is \((0.3,0)\): \(J=\begin{pmatrix}0.09&0\\0&0\end{pmatrix}\), gap \(=0.09\).</p>
+    <p><strong>Blob.</strong> Around a bright dot the gradients point inward from all sides: \((0.3,0),(-0.3,0),(0,0.3),(0,-0.3)\). Their plain average is \(0\), the same as a flat patch. The average of their outer products is \(J=\begin{pmatrix}0.045&0\\0&0.045\end{pmatrix}\), with gap \(=0\).</p>
+    <p>\(gg^\top\) ignores the sign of \(g\), so opposite gradients add instead of cancelling. That is how the score tells "lots of structure in one direction" (edge, high score) from "structure in all directions" (target, low score).</p>
+  </div>
+
+  <p>Map the edge score to a weight per pixel, then cut it into tiles exactly as the image was:</p>
+  $$\mathcal W_{\mathrm{LS}}=\exp\!\Big(h\cdot\frac{(\lambda_1-\lambda_2)-d_{\min}}{d_{\max}-d_{\min}}\Big)\in[1,e^h].$$
+  <p>\(d_{\min},d_{\max}\) are the smallest and largest gap in the image, and \(h\) is a stretch parameter. With the paper's \(h=10\), the strongest edge gets a threshold \(e^{10}\approx22{,}000\) times that of a flat or blob-like pixel. Whatever residue an edge leaves after the low-rank fit, it cannot pass that threshold.</p>
+
+  <h3 class="sub">Where \(\mathcal W\) comes from (2): reweighting toward \(\ell_0\)</h3>
+  <p>After each round, every target entry also gets a sparsity weight that depends on its current value (here \(\epsilon=0.01\) avoids division by zero):</p>
+  $$\mathcal W_{\mathrm{SE}}(i,j,p)=\begin{cases}\dfrac{1}{\mathcal T(i,j,p)+\epsilon}, & \mathcal T(i,j,p)>0\\[4pt] \infty, & \mathcal T(i,j,p)\le0\end{cases},\qquad \mathcal W=\mathcal W_{\mathrm{LS}}\odot\mathcal W_{\mathrm{SE}}.$$
+  <p>This is Candès–Wakin–Boyd reweighted \(\ell_1\). The concave penalty \(\sum\log(|t|+\epsilon)\) is much closer to counting nonzeros than \(\sum|t|\). Linearising it at the current iterate gives exactly weights \(1/(|t|+\epsilon)\), so each round is a majorise–minimise step toward a sparser \(\mathcal T\). Large entries get cheap and small entries get expensive. The \(\infty\) branch encodes the physics: a target is hotter than its surroundings, so \(\mathcal T\ge0\).</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Pull a Dot Out of the Sky</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>Tensor RPCA, live</b></p>
+
+  <p>A synthetic 42×42 infrared frame: a sky that brightens downward, a bright wavy cloud bank at the top, faint noise, and one dim target (peak 0.12 on a 0–1 scale, against a cloud step of 0.35). It is cut into 6×6 tiles with step 3, giving a patch-tensor of size 6×6×169. Your browser then runs a simplified solver for 25 rounds. Each round thresholds the singular values of all three unfoldings at \(\tau\) and averages the results into \(\mathcal B\). Here \(\tau\) is set as a fraction of each unfolding's largest singular value \(\sigma_1\). The round then sets \(\mathcal T=\max(\mathcal F-\mathcal B-\lambda\mathcal W_{\mathrm{LS}},0)\). Ink = bright.</p>
+  <p><strong>Try:</strong> set \(h=0\) (no edge weight) and drag \(\lambda\). <strong>Notice:</strong> at small \(\lambda\) the cloud edge floods the target panel. By the time \(\lambda\) is large enough to erase it, the dot is gone too. That is the dilemma that motivates the paper. Now set \(h=10\): the edge vanishes at any \(\lambda\) and the dot survives. Tap pixels (or use the buttons) to see their structure tensor. Lower \(\tau\) and watch the kept ranks climb until the background starts swallowing the dot.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="sl">λ = <output id="ol" for="sl">0.030</output></label>
+      <input id="sl" type="range" min="0" max="0.12" value="0.03" step="0.005">
+    </div>
+    <div class="dial">
+      <label for="sh">h = <output id="oh" for="sh">10</output></label>
+      <input id="sh" type="range" min="0" max="14" value="10" step="1">
+    </div>
+    <div class="dial">
+      <label for="st">τ = <output id="ot" for="st">0.05</output> σ₁</label>
+      <input id="st" type="range" min="0.01" max="0.2" value="0.05" step="0.01">
+    </div>
+
+    <div class="maps">
+      <figure><canvas id="cIn" class="sq" width="252" height="252" aria-label="input infrared frame; tap a pixel to inspect"></canvas><figcaption>input \(\mathcal F\) (tap a pixel)</figcaption></figure>
+      <figure><canvas id="cW" class="sq" width="252" height="252"></canvas><figcaption>edge weight \(\log\mathcal W_{\mathrm{LS}}\)</figcaption></figure>
+      <figure><canvas id="cB" class="sq" width="252" height="252"></canvas><figcaption>background \(\mathcal B\)</figcaption></figure>
+      <figure><canvas id="cT" class="sq" width="252" height="252"></canvas><figcaption>target \(\mathcal T\)</figcaption></figure>
+    </div>
+
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">ranks kept \((r_1,r_2,r_3)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="rk">–</span></div>
+      <div class="entry"><span class="entry-name">target peak in \(\mathcal T\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="tp">–</span></div>
+      <div class="entry"><span class="entry-name">brightest clutter in \(\mathcal T\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="cp">–</span></div>
+      <div class="entry"><span class="entry-name">verdict</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="vd">–</span></div>
+    </div>
+
+    <div class="btns" role="group" aria-label="Inspect a pixel">
+      <button type="button" data-r="29" data-c="28" aria-pressed="true">target</button>
+      <button type="button" data-r="12" data-c="21" aria-pressed="false">cloud edge</button>
+      <button type="button" data-r="35" data-c="8" aria-pressed="false">flat sky</button>
+    </div>
+    <div class="inspect">
+      <canvas id="cE" width="220" height="220" aria-label="structure tensor ellipse"></canvas>
+      <div class="ledger">
+        <div class="entry"><span class="entry-name">pixel (row, col)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="px">–</span></div>
+        <div class="entry"><span class="entry-name">\(J\times10^3\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="jm">–</span></div>
+        <div class="entry"><span class="entry-name">\(\lambda_1,\lambda_2\ (\times10^3)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="ev">–</span></div>
+        <div class="entry"><span class="entry-name">weight \(\mathcal W_{\mathrm{LS}}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="wv">–</span></div>
+      </div>
+    </div>
+    <p class="aside-hand" style="margin:.8rem auto 0">the ellipse has semi-axes ∝ √λ₁, √λ₂ along J's eigenvectors: a needle on edges, a circle on the dot</p>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>From the paper</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">An \(\infty\) weight makes the support monotone</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">free stopping rule</span></div>
+    <p class="entry-desc">Once an entry of \(\mathcal T\) hits 0, its weight becomes \(\infty\), so the next \(\mathcal T\)-step forces it to 0 again, forever. The set of target pixels can then only shrink, and a shrinking finite set must stop changing. The paper stops at \(\|\mathcal T^{k+1}\|_0=\|\mathcal T^{k}\|_0\) instead of waiting for the residual to fall below \(10^{-7}\). In its iteration plots RIPT stops after about 3 rounds, while the edge-weighted-only version runs 8–10 with a target count that keeps <em>growing</em>.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Two extra unfoldings are almost free signal</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\mathcal B_{(1)},\mathcal B_{(2)}\)</span></div>
+    <p class="entry-desc">The predecessor model reshaped the same tiles into one matrix. Using the same numbers in two more matrix shapes adds no data, only constraints, and the singular values of all three unfoldings fall to near zero within a few indices on real cloud scenes. In the paper's ablation, the tensor version alone beats the matrix version on all four hard sequences.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">"Inf" everywhere, with a caveat</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">local metrics</span></div>
+    <p class="entry-desc">On the contrast-gain scores, RIPT gets \(\infty\) on every test frame, because the 20-pixel ring around the target is exactly 0 in its output (the scores divide by that ring's spread). The authors themselves note that this only measures a local window. The full-image ROC curves (detection rate against false alarms per image) are the real evidence.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(h\) is a knife edge for targets on clouds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">h = 10</span></div>
+    <p class="entry-desc">When the target flies along a cloud boundary, its pixels inherit the edge's high score. \(h=18\) or \(22\) was best on two sequences and worst on the two where targets hug cloud edges. The local prior is powerful because it is blunt, and blunt sometimes means wrong.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>Robust PCA can't tell a dim target from a rare edge, since both are sparse outliers to a low-rank background. The paper's fix is to turn the scalar penalty \(\lambda\) into a per-pixel threshold map, built from the eigenvalue gap of a 2×2 PSD structure tensor. Edges then pay up to \(e^{10}\) times more to be called "target" than round blobs do.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>Reweighted Infrared Patch-Tensor Model With Both Non-Local and Local Priors for Single-Frame Small Target Detection</strong>, by Yimian Dai and Yiquan Wu (Nanjing University of Aeronautics and Astronautics), IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 2017.
+  <a href="https://arxiv.org/abs/1703.09157">arxiv.org/abs/1703.09157</a></p>
+  <p class="signoff">Written from the full text (arXiv v1). Numbers are from the paper's tables; the detection-rate comparison is read from its ROC plots. Small notational slips are tidied (the ½ in the eigenvalue formula, unfolding shapes). The interactive uses a synthetic frame and a simplified solver without the reweighting step, not the authors' code.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var N = 42, PS = 6, ST = 3, NB = Math.floor((N - PS) / ST) + 1, P = NB * NB, IJ = PS * PS;
+  var TR = 29, TC = 28, TA = 0.12;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var rand = mulberry32(20170327);
+  function gauss() {
+    var u = 0; while (u === 0) u = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+  }
+
+  // ---------- synthetic frame ----------
+  var img = new Float64Array(N * N), r, c, i, j, k, p;
+  for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
+    var base = 0.22 + 0.22 * r / (N - 1);
+    var edgeRow = 13 + 4 * Math.sin(c / 6);
+    var cloud = 0.35 / (1 + Math.exp((r - edgeRow) / 0.7));
+    var dr = r - TR, dc = c - TC;
+    var tgt = TA * Math.exp(-(dr * dr + dc * dc) / 2);
+    img[r * N + c] = base + cloud + tgt + 0.008 * gauss();
+  }
+
+  // ---------- structure tensor ----------
+  function clamp(x) { return x < 0 ? 0 : (x >= N ? N - 1 : x); }
+  function blur(src, s) {
+    var R = Math.ceil(3 * s), ker = [], sum = 0, t;
+    for (t = -R; t <= R; t++) { var v = Math.exp(-t * t / (2 * s * s)); ker.push(v); sum += v; }
+    for (t = 0; t < ker.length; t++) ker[t] /= sum;
+    var tmp = new Float64Array(N * N), out = new Float64Array(N * N), acc;
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
+      acc = 0; for (t = -R; t <= R; t++) acc += ker[t + R] * src[r * N + clamp(c + t)];
+      tmp[r * N + c] = acc;
+    }
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
+      acc = 0; for (t = -R; t <= R; t++) acc += ker[t + R] * tmp[clamp(r + t) * N + c];
+      out[r * N + c] = acc;
+    }
+    return out;
+  }
+  var us = blur(img, 0.8);
+  var gxx = new Float64Array(N * N), gxy = new Float64Array(N * N), gyy = new Float64Array(N * N);
+  for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
+    var gx = (us[r * N + clamp(c + 1)] - us[r * N + clamp(c - 1)]) / 2;
+    var gy = (us[clamp(r + 1) * N + c] - us[clamp(r - 1) * N + c]) / 2;
+    gxx[r * N + c] = gx * gx; gxy[r * N + c] = gx * gy; gyy[r * N + c] = gy * gy;
+  }
+  var J11 = blur(gxx, 1.5), J12 = blur(gxy, 1.5), J22 = blur(gyy, 1.5);
+  var gap = new Float64Array(N * N), dmin = Infinity, dmax = -Infinity;
+  for (k = 0; k < N * N; k++) {
+    var a = J11[k] - J22[k];
+    gap[k] = Math.sqrt(a * a + 4 * J12[k] * J12[k]);
+    if (gap[k] < dmin) dmin = gap[k];
+    if (gap[k] > dmax) dmax = gap[k];
+  }
+  var gapN = new Float64Array(N * N);
+  for (k = 0; k < N * N; k++) gapN[k] = (gap[k] - dmin) / (dmax - dmin);
+
+  // ---------- patch tensor: index p*IJ + i*PS + j ----------
+  function toPatches(im) {
+    var X = new Float64Array(P * IJ), a, b;
+    for (a = 0; a < NB; a++) for (b = 0; b < NB; b++) {
+      p = a * NB + b;
+      for (i = 0; i < PS; i++) for (j = 0; j < PS; j++)
+        X[p * IJ + i * PS + j] = im[(a * ST + i) * N + b * ST + j];
+    }
+    return X;
+  }
+  function fromPatches(X) {
+    var acc = new Float64Array(N * N), cnt = new Float64Array(N * N), a, b, q;
+    for (a = 0; a < NB; a++) for (b = 0; b < NB; b++) {
+      p = a * NB + b;
+      for (i = 0; i < PS; i++) for (j = 0; j < PS; j++) {
+        q = (a * ST + i) * N + b * ST + j;
+        acc[q] += X[p * IJ + i * PS + j]; cnt[q] += 1;
+      }
+    }
+    for (q = 0; q < N * N; q++) acc[q] = cnt[q] ? acc[q] / cnt[q] : 0;
+    return acc;
+  }
+  function unfold(X, mode) {
+    var M = [], row;
+    if (mode === 3) {
+      for (p = 0; p < P; p++) M.push(X.slice(p * IJ, (p + 1) * IJ));
+      return M;
+    }
+    for (row = 0; row < PS; row++) M.push(new Float64Array(PS * P));
+    for (p = 0; p < P; p++) for (i = 0; i < PS; i++) for (j = 0; j < PS; j++) {
+      var v = X[p * IJ + i * PS + j];
+      if (mode === 1) M[i][j + PS * p] = v; else M[j][i + PS * p] = v;
+    }
+    return M;
+  }
+  function foldAdd(M, mode, out, w) {
+    for (p = 0; p < P; p++) for (i = 0; i < PS; i++) for (j = 0; j < PS; j++) {
+      var v = mode === 3 ? M[p][i * PS + j] : (mode === 1 ? M[i][j + PS * p] : M[j][i + PS * p]);
+      out[p * IJ + i * PS + j] += w * v;
+    }
+  }
+  function transpose(M) {
+    var m = M.length, n = M[0].length, T = [], a, b;
+    for (b = 0; b < n; b++) T.push(new Float64Array(m));
+    for (a = 0; a < m; a++) for (b = 0; b < n; b++) T[b][a] = M[a][b];
+    return T;
+  }
+
+  // cyclic Jacobi eigen-decomposition of a symmetric matrix
+  function eigSym(A0) {
+    var n = A0.length, A = A0.map(function (row) { return Array.prototype.slice.call(row); });
+    var V = [], a, b, t, sweep;
+    for (a = 0; a < n; a++) { V.push([]); for (b = 0; b < n; b++) V[a].push(a === b ? 1 : 0); }
+    var scale = 0;
+    for (a = 0; a < n; a++) scale += A[a][a] * A[a][a];
+    for (sweep = 0; sweep < 40; sweep++) {
+      var off = 0;
+      for (a = 0; a < n; a++) for (b = a + 1; b < n; b++) off += A[a][b] * A[a][b];
+      if (off <= 1e-22 * (scale + 1e-300)) break;
+      for (var pp = 0; pp < n - 1; pp++) for (var qq = pp + 1; qq < n; qq++) {
+        var apq = A[pp][qq];
+        if (Math.abs(apq) < 1e-300) continue;
+        var theta = (A[qq][qq] - A[pp][pp]) / (2 * apq);
+        t = (theta >= 0 ? 1 : -1) / (Math.abs(theta) + Math.sqrt(theta * theta + 1));
+        var cs = 1 / Math.sqrt(t * t + 1), sn = t * cs, x, y;
+        for (k = 0; k < n; k++) { x = A[k][pp]; y = A[k][qq]; A[k][pp] = cs * x - sn * y; A[k][qq] = sn * x + cs * y; }
+        for (k = 0; k < n; k++) { x = A[pp][k]; y = A[qq][k]; A[pp][k] = cs * x - sn * y; A[qq][k] = sn * x + cs * y; }
+        for (k = 0; k < n; k++) { x = V[k][pp]; y = V[k][qq]; V[k][pp] = cs * x - sn * y; V[k][qq] = sn * x + cs * y; }
+      }
+    }
+    var vals = []; for (a = 0; a < n; a++) vals.push(A[a][a]);
+    return { vals: vals, vecs: V };
+  }
+  function gram(M) {
+    var m = M.length, n = M[0].length, G = [], a, b, s;
+    for (a = 0; a < m; a++) G.push(new Array(m));
+    for (a = 0; a < m; a++) for (b = a; b < m; b++) {
+      s = 0; for (k = 0; k < n; k++) s += M[a][k] * M[b][k];
+      G[a][b] = s; G[b][a] = s;
+    }
+    return G;
+  }
+  // singular value thresholding via the Gram matrix of the short side
+  function svt(M0, tau) {
+    var tr = M0.length > M0[0].length, M = tr ? transpose(M0) : M0;
+    var m = M.length, n = M[0].length, e = eigSym(gram(M)), f = [], kept = 0, a, b;
+    for (a = 0; a < m; a++) {
+      var s = Math.sqrt(Math.max(e.vals[a], 0));
+      if (s > tau) { f.push((s - tau) / s); kept++; } else f.push(0);
+    }
+    var Q = [];
+    for (a = 0; a < m; a++) { Q.push(new Float64Array(m)); for (b = 0; b < m; b++) {
+      var s2 = 0; for (k = 0; k < m; k++) s2 += e.vecs[a][k] * f[k] * e.vecs[b][k];
+      Q[a][b] = s2; } }
+    var Y = [];
+    for (a = 0; a < m; a++) {
+      var row = new Float64Array(n);
+      for (b = 0; b < m; b++) { var q = Q[a][b]; if (q === 0) continue; var Mb = M[b]; for (k = 0; k < n; k++) row[k] += q * Mb[k]; }
+      Y.push(row);
+    }
+    return { Y: tr ? transpose(Y) : Y, kept: kept };
+  }
+  function topSigma(M) {
+    var Mm = M.length > M[0].length ? transpose(M) : M, e = eigSym(gram(Mm)), mx = 0;
+    for (k = 0; k < e.vals.length; k++) mx = Math.max(mx, e.vals[k]);
+    return Math.sqrt(mx);
+  }
+
+  var F = toPatches(img);
+  var unfF = [null, unfold(F, 1), unfold(F, 2), unfold(F, 3)];
+  var sig1 = [0, topSigma(unfF[1]), topSigma(unfF[2]), topSigma(unfF[3])];
+
+  // ---------- drawing ----------
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function rgb(hex, fb) {
+    hex = (hex || fb).replace("#", "");
+    return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+  }
+  var INKc = rgb(css("--ink"), "#1b1a17"), PAPc = rgb(css("--paper"), "#f4efe3");
+  var INK = "rgb(" + INKc.join(",") + ")";
+
+  function paint(canvas, arr, lo, hi) {
+    var ctx = canvas.getContext("2d"), cell = canvas.width / N;
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
+      var t = hi > lo ? (arr[r * N + c] - lo) / (hi - lo) : 0;
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      ctx.fillStyle = "rgb(" +
+        Math.round(PAPc[0] + (INKc[0] - PAPc[0]) * t) + "," +
+        Math.round(PAPc[1] + (INKc[1] - PAPc[1]) * t) + "," +
+        Math.round(PAPc[2] + (INKc[2] - PAPc[2]) * t) + ")";
+      ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+    }
+  }
+  function range(arr) {
+    var lo = Infinity, hi = -Infinity;
+    for (k = 0; k < arr.length; k++) { if (arr[k] < lo) lo = arr[k]; if (arr[k] > hi) hi = arr[k]; }
+    return [lo, hi];
+  }
+
+  var cIn = document.getElementById("cIn"), cW = document.getElementById("cW"),
+      cB = document.getElementById("cB"), cT = document.getElementById("cT"), cE = document.getElementById("cE");
+  var sl = document.getElementById("sl"), sh = document.getElementById("sh"), st = document.getElementById("st");
+  var sel = { r: TR, c: TC };
+  var inRange = range(img);
+
+  function drawInput() {
+    paint(cIn, img, inRange[0], inRange[1]);
+    var ctx = cIn.getContext("2d"), cell = cIn.width / N;
+    ctx.save();
+    ctx.strokeStyle = PAPc ? "rgb(" + PAPc.join(",") + ")" : "#f4efe3";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(sel.c * cell - 3, sel.r * cell - 3, cell + 6, cell + 6);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.strokeRect(sel.c * cell - 3, sel.r * cell - 3, cell + 6, cell + 6);
+    ctx.restore();
+  }
+
+  function solve() {
+    var lam = +sl.value, h = +sh.value, cfrac = +st.value;
+    document.getElementById("ol").textContent = lam.toFixed(3);
+    document.getElementById("oh").textContent = h;
+    document.getElementById("ot").textContent = cfrac.toFixed(2);
+
+    var Wimg = new Float64Array(N * N);
+    for (k = 0; k < N * N; k++) Wimg[k] = Math.exp(h * gapN[k]);
+    var Wt = toPatches(Wimg);
+    var tau = [0, cfrac * sig1[1], cfrac * sig1[2], cfrac * sig1[3]];
+
+    var T = new Float64Array(P * IJ), B, R = new Float64Array(P * IJ), kept = [0, 0, 0, 0], it, mode, idx;
+    for (it = 0; it < 25; it++) {
+      for (idx = 0; idx < R.length; idx++) R[idx] = F[idx] - T[idx];
+      B = new Float64Array(P * IJ);
+      for (mode = 1; mode <= 3; mode++) {
+        var res = svt(unfold(R, mode), tau[mode]);
+        kept[mode] = res.kept;
+        foldAdd(res.Y, mode, B, 1 / 3);
+      }
+      for (idx = 0; idx < T.length; idx++) {
+        var v = F[idx] - B[idx] - lam * Wt[idx];
+        T[idx] = v > 0 ? v : 0;
+      }
+    }
+    var Bimg = fromPatches(B), Timg = fromPatches(T);
+
+    paint(cW, gapN.map(function (g) { return h * g; }), 0, 14);
+    var br = range(Bimg);
+    paint(cB, Bimg, Math.min(br[0], inRange[0]), Math.max(br[1], inRange[1]));
+    paint(cT, Timg, 0, TA);
+
+    var tp = 0, cp = 0;
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
+      var d2 = (r - TR) * (r - TR) + (c - TC) * (c - TC), val = Timg[r * N + c];
+      if (d2 <= 4) { if (val > tp) tp = val; }
+      else if (d2 > 9) { if (val > cp) cp = val; }
+    }
+    document.getElementById("rk").textContent = "(" + kept[1] + ", " + kept[2] + ", " + kept[3] + ")";
+    document.getElementById("tp").textContent = tp.toFixed(3);
+    document.getElementById("cp").textContent = cp.toFixed(3);
+    var verdict;
+    if (tp < 0.005) verdict = "target lost";
+    else if (cp >= tp) verdict = "clutter outshines target";
+    else if (cp > 0.25 * tp) verdict = "target wins, some clutter";
+    else verdict = "clean detection";
+    document.getElementById("vd").textContent = verdict;
+    drawInput();
+    inspect();
+  }
+
+  function inspect() {
+    var q = sel.r * N + sel.c, h = +sh.value;
+    var a = J11[q], b = J12[q], d = J22[q];
+    var g = gap[q], l1 = (a + d + g) / 2, l2 = Math.max((a + d - g) / 2, 0);
+    document.getElementById("px").textContent = "(" + sel.r + ", " + sel.c + ")";
+    document.getElementById("jm").textContent = "[" + (a * 1e3).toFixed(2) + " " + (b * 1e3).toFixed(2) + "; " + (b * 1e3).toFixed(2) + " " + (d * 1e3).toFixed(2) + "]";
+    document.getElementById("ev").textContent = (l1 * 1e3).toFixed(2) + ", " + (l2 * 1e3).toFixed(2);
+    var w = Math.exp(h * gapN[q]);
+    document.getElementById("wv").textContent = w < 1000 ? w.toFixed(2) : Math.round(w).toLocaleString("en-US");
+
+    // ellipse: axes along eigenvectors, semi-axes ∝ sqrt(eigenvalue)
+    var ctx = cE.getContext("2d"), W = cE.width, H = cE.height;
+    ctx.fillStyle = "rgb(" + PAPc.join(",") + ")"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(W / 2, 8); ctx.lineTo(W / 2, H - 8); ctx.moveTo(8, H / 2); ctx.lineTo(W - 8, H / 2); ctx.stroke();
+    ctx.setLineDash([]);
+    var lmax = 0;
+    for (k = 0; k < N * N; k++) lmax = Math.max(lmax, (J11[k] + J22[k] + gap[k]) / 2);
+    var R0 = W * 0.44;
+    var ra = Math.max(2, R0 * Math.sqrt(l1 / lmax)), rb = Math.max(2, R0 * Math.sqrt(l2 / lmax));
+    var ang = 0.5 * Math.atan2(2 * b, a - d);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(W / 2, H / 2, ra, rb, ang, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - ra * Math.cos(ang), H / 2 - ra * Math.sin(ang));
+    ctx.lineTo(W / 2 + ra * Math.cos(ang), H / 2 + ra * Math.sin(ang));
+    ctx.stroke();
+  }
+
+  var pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; solve(); });
+  }
+  sl.addEventListener("input", schedule);
+  sh.addEventListener("input", schedule);
+  st.addEventListener("input", schedule);
+
+  var buttons = document.querySelectorAll(".btns button");
+  function press(btn) {
+    for (k = 0; k < buttons.length; k++) buttons[k].setAttribute("aria-pressed", buttons[k] === btn ? "true" : "false");
+  }
+  for (k = 0; k < buttons.length; k++) buttons[k].addEventListener("click", function () {
+    sel = { r: +this.getAttribute("data-r"), c: +this.getAttribute("data-c") };
+    press(this); drawInput(); inspect();
+  });
+  cIn.addEventListener("click", function (ev) {
+    var rect = cIn.getBoundingClientRect();
+    var cc = Math.floor((ev.clientX - rect.left) / rect.width * N);
+    var rr = Math.floor((ev.clientY - rect.top) / rect.height * N);
+    if (rr < 0 || rr >= N || cc < 0 || cc >= N) return;
+    sel = { r: rr, c: cc };
+    press(null); drawInput(); inspect();
+  });
+
+  solve();
+})();
+</script>
+</body>
+</html>
