@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tensor Networks for Complex Quantum Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.6rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+/* sub-heads inside a section */
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+/* section regime line */
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+/* math inside caps rows must keep its own case */
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial output{display:inline-block;min-width:2.4em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench figure{margin:1rem 0 0}
+.bench figcaption{font-size:1.05rem}
+.phase{
+  font-family:var(--font-hand);
+  font-size:1.25rem;
+  color:var(--ink-soft);
+  text-align:center;
+  margin:-.4rem 0 .6rem;
+}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a matrix product state: a chain of tensors, bonds across, physical legs down (silhouette) -->
+    <svg class="strip" viewBox="0 0 420 60" fill="currentColor" stroke="currentColor" aria-hidden="true">
+      <path d="M10 22H410" stroke-width="3" fill="none"/>
+      <path d="M30 22v34M90 22v34M150 22v34M210 22v34M270 22v34M330 22v34M390 22v34" stroke-width="3" fill="none"/>
+      <circle cx="30" cy="22" r="13"/><circle cx="90" cy="22" r="13"/><circle cx="150" cy="22" r="13"/>
+      <circle cx="210" cy="22" r="13"/><circle cx="270" cy="22" r="13"/><circle cx="330" cy="22" r="13"/>
+      <circle cx="390" cy="22" r="13"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; Nature Reviews Physics 2019</p>
+      <h1>Tensor Networks</h1>
+    </div>
+    <p class="tagline">Tensor networks for complex quantum systems</p>
+    <p class="tagline-hand">Román Orús &middot; 2018 (arXiv), 2019 (journal) &middot;
+    <a href="https://arxiv.org/abs/1812.04011">arXiv:1812.04011</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>A review of tensor networks: ways to write the state of many interacting quantum particles, a vector with exponentially many entries, as a network of small tensors whose internal links carry exactly the entanglement the state has. It also surveys the algorithms built on that idea and the places it unexpectedly turns up.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: how much bond does a chain need?</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(2^N\) numbers</span></div>
+    <p class="entry-desc">Take \(N\) quantum spins in a row. A spin is a particle with two basic states, up and down, like a qubit. The joint state of all of them is a unit vector with one complex amplitude for every up/down pattern: \(2^N\) numbers. At \(N=50\) that is about \(10^{15}\) amplitudes, roughly 18 petabytes. Physicists mostly want the <em>ground state</em>, the lowest-energy state of the system, which is the eigenvector with the smallest eigenvalue of the energy operator (the <em>Hamiltonian</em>). You can't even store that vector, let alone diagonalise the matrix.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\sim N d\chi^2\) numbers</span></div>
+    <p class="entry-desc">Ground states of realistic systems are far from generic vectors. Cut the chain in two and take the singular value decomposition (SVD) of the amplitudes across that cut. Only a few singular values matter, because the <em>entanglement</em> between the halves (how far the state is from a product of a left state and a right state) is small. So the big array of amplitudes can be replaced by a network of small tensors joined by internal indices of size \(\chi\), the <em>bond dimension</em>. In 1D this is a <em>matrix product state</em>: each amplitude is a product of \(N\) small matrices.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(O(\chi^3)\) per step</span></div>
+    <p class="entry-desc">This is a review, so it surveys results rather than proving one. Matrix product states, optimised by the DMRG algorithm at a cost of \(O(\chi^3)\) per step, are the standard tool for 1D quantum chains. 2D grids of tensors (PEPS) hold the best variational energies for the 2D Hubbard model, a model of electrons hopping on a lattice that is linked to high-temperature superconductivity. Matrix product states wrapped onto cylinders found that the kagome-lattice antiferromagnet, a standard puzzle magnet, has a quantum spin liquid ground state. The same networks turn out to describe convolutional and recurrent neural networks, and a toy model of holographic gravity.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>SVD across every cut</b></p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(|\Psi\rangle\in(\mathbb C^d)^{\otimes N}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">the state</span></div>
+    <p class="entry-desc">Each of the \(N\) sites has a local space \(\mathbb C^d\) with basis \(|1\rangle,\dots,|d\rangle\) (for a spin, \(d=2\): up and down). The whole system lives in the tensor product, of dimension \(d^N\):</p>
+    $$|\Psi\rangle=\sum_{i_1,\dots,i_N=1}^{d}\Psi_{i_1i_2\cdots i_N}\,|i_1\rangle\otimes|i_2\rangle\otimes\cdots\otimes|i_N\rangle,\qquad \textstyle\sum|\Psi_{i_1\cdots i_N}|^2=1.$$
+    <p class="entry-desc">The amplitudes \(\Psi_{i_1\cdots i_N}\) form a tensor with \(N\) indices, a multidimensional array of complex numbers. A tensor network replaces it with smaller tensors that share summed-over indices.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(H\), a \(d^N\times d^N\) matrix</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Hermitian, local</span></div>
+    <p class="entry-desc">The Hamiltonian is a Hermitian operator, and its eigenvalues are the allowed energies. "Local" means it is a sum of terms each acting on a few neighbouring sites, such as \(Z_iZ_{i+1}=I\otimes\cdots\otimes Z\otimes Z\otimes\cdots\otimes I\), where \(Z=\operatorname{diag}(1,-1)\) sits in slots \(i\) and \(i+1\). Such an \(H\) is extremely sparse. The <em>gap</em> is the distance between its lowest two eigenvalues. A system is <em>gapped</em> if the gap stays bounded away from 0 as \(N\to\infty\), and <em>critical</em> if it closes.</p>
+  </div>
+
+  <h3 class="sub">The fact doing the work: Schmidt decomposition = SVD</h3>
+
+  <p>Split the sites into a left block \(A\) (sites \(1..k\)) and a right block \(B\) (the rest). Group the indices into a row index \(i=(i_1\cdots i_k)\) and a column index \(j=(i_{k+1}\cdots i_N)\). This reshapes the tensor into a \(d^k\times d^{N-k}\) matrix \(\Psi\) with no arithmetic. Its SVD \(\Psi=U\Lambda V^\dagger\) has isometries \(U, V\) (\(U^\dagger U=V^\dagger V=I_\chi\)) and singular values \(\lambda_1\ge\dots\ge\lambda_\chi>0\). Reading the SVD back as a vector gives the <em>Schmidt decomposition</em> (the paper's Eq. 1):</p>
+  $$|\Psi\rangle=\sum_{\alpha=1}^{\chi}\lambda_\alpha\,|\alpha\rangle_A\otimes|\alpha\rangle_B,\qquad |\alpha\rangle_A=\sum_i U_{i\alpha}|i\rangle,\quad |\alpha\rangle_B=\sum_j \overline{V_{j\alpha}}\,|j\rangle .$$
+  <p>The \(|\alpha\rangle_A\) are orthonormal, and so are the \(|\alpha\rangle_B\). Normalisation is \(\|\Psi\|_F^2=\sum_\alpha\lambda_\alpha^2=1\). The <em>Schmidt rank</em> \(\chi=\operatorname{rank}\Psi\) is 1 exactly when the state is a product (left state ⊗ right state), with no entanglement across the cut.</p>
+  <p>The spectrum also has an operator meaning. The <em>reduced density matrix</em> of block \(A\), the operator that gives every measurement statistic on \(A\) alone, is \(\rho_A=\operatorname{Tr}_B|\Psi\rangle\langle\Psi|=\Psi\Psi^\dagger=U\Lambda^2U^\dagger\). It is Hermitian, positive semidefinite, has trace 1, and its eigenvalues are the \(\lambda_\alpha^2\). The <em>entanglement entropy</em> is the Shannon entropy of those eigenvalues:</p>
+  $$S=-\sum_{\alpha=1}^{\chi}\lambda_\alpha^2\log_2\lambda_\alpha^2\;\le\;\log_2\chi .$$
+  <p>Equality holds when all \(\lambda_\alpha\) are equal. Turned around, this is the key inequality: <strong>a state with entropy \(S\) across a cut needs bond dimension at least \(2^S\) there</strong>.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: two qubits</span>
+    <p>\(|\Psi\rangle=\tfrac{1}{\sqrt3}\big(|00\rangle+|01\rangle+|10\rangle\big)\). Rows are the first qubit and columns the second, so \(\Psi=\tfrac{1}{\sqrt3}\begin{pmatrix}1&1\\1&0\end{pmatrix}\).</p>
+    <p>\(\Psi\) is real symmetric, so its singular values are the absolute eigenvalues: \(\tfrac{1}{\sqrt3}\cdot\tfrac{1\pm\sqrt5}{2}\) in absolute value, i.e. \(\lambda=(0.934,\ 0.357)\). Then \(\lambda^2=(0.873,\ 0.127)\), which sums to 1 ✓.</p>
+    <p>Entropy: \(S=0.873\cdot0.196+0.127\cdot2.97\approx0.55\) bits. A product state like \(|00\rangle\) has \(S=0\), and the maximally entangled state \(\tfrac1{\sqrt2}(|00\rangle+|11\rangle)\) has \(\lambda=(\tfrac1{\sqrt2},\tfrac1{\sqrt2})\) and \(S=1\).</p>
+    <p>The best product-state approximation (\(\chi=1\)) keeps \(\lambda_1u_1v_1^{\top}\). After renormalising, its overlap with the true state is \(|\langle\tilde\Psi|\Psi\rangle|^2=\lambda_1^2=0.873\).</p>
+  </div>
+
+  <h3 class="sub">Matrix product states: SVD at every cut</h3>
+
+  <p>Do the SVD cut by cut, sweeping left to right:</p>
+  <p>1. Reshape \(\Psi\) to \(d\times d^{N-1}\) and take its SVD. \(U\) becomes the first tensor.<br>
+  2. Carry \(\Lambda V^\dagger\) (shape \(\chi_1\times d^{N-1}\)) onward and reshape it to \((\chi_1d)\times d^{N-2}\).<br>
+  3. Take the SVD again, and repeat.</p>
+  <p>Every amplitude then becomes a product of matrices, one per site:</p>
+  $$\Psi_{i_1i_2\cdots i_N}=A^{[1]i_1}A^{[2]i_2}\cdots A^{[N]i_N},\qquad A^{[k]i}\in\mathbb C^{\chi_{k-1}\times\chi_k},\ \ \chi_0=\chi_N=1 .$$
+  <p>For each site \(k\) and each local value \(i\), \(A^{[k]i}\) is one \(\chi_{k-1}\times\chi_k\) matrix, so site \(k\) holds \(d\) of them. The product is \(1\times1\), a number. The <em>bond dimension</em> \(\chi_k\) is exactly the Schmidt rank at cut \(k\), so the decomposition is exact. If every \(\chi_k\le\chi\), storage is at most \(Nd\chi^2\) numbers instead of \(d^N\).</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 520 190" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <defs>
+        <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <!-- big tensor -->
+      <circle cx="70" cy="60" r="34" fill="url(#hatch)"/>
+      <path d="M44 82 24 132M56 91 50 132M70 94v38M84 91 90 132M96 82 116 132"/>
+      <text x="70" y="156" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">Ψ: d^N NUMBERS</text>
+      <!-- arrow -->
+      <path d="M140 70h44M176 62l9 8-9 8"/>
+      <text x="162" y="52" font-family="Oswald, sans-serif" font-size="11" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">SVDs</text>
+      <!-- chain -->
+      <path d="M222 70H500"/>
+      <g>
+        <circle cx="222" cy="70" r="12" fill="#f4efe3"/><path d="M222 82v40"/>
+        <circle cx="278" cy="70" r="12" fill="#f4efe3"/><path d="M278 82v40"/>
+        <circle cx="334" cy="70" r="12" fill="#f4efe3"/><path d="M334 82v40"/>
+        <circle cx="390" cy="70" r="12" fill="#f4efe3"/><path d="M390 82v40"/>
+        <circle cx="446" cy="70" r="12" fill="#f4efe3"/><path d="M446 82v40"/>
+        <circle cx="500" cy="70" r="12" fill="#f4efe3"/><path d="M500 82v40"/>
+      </g>
+      <!-- labels -->
+      <text x="250" y="62" font-family="Oswald, sans-serif" font-size="12" text-anchor="middle" fill="currentColor" stroke="none">χ</text>
+      <text x="306" y="62" font-family="Oswald, sans-serif" font-size="12" text-anchor="middle" fill="currentColor" stroke="none">χ</text>
+      <text x="418" y="62" font-family="Oswald, sans-serif" font-size="12" text-anchor="middle" fill="currentColor" stroke="none">χ</text>
+      <text x="474" y="62" font-family="Oswald, sans-serif" font-size="12" text-anchor="middle" fill="currentColor" stroke="none">χ</text>
+      <text x="230" y="120" font-family="Oswald, sans-serif" font-size="11" fill="currentColor" stroke="none">d</text>
+      <!-- the cut -->
+      <path d="M362 26v124" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="362" y="18" font-family="Oswald, sans-serif" font-size="11" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">CUT: λ₁ … λ_χ LIVE ON THIS BOND</text>
+      <text x="361" y="156" font-family="Oswald, sans-serif" font-size="12" letter-spacing="1.5" text-anchor="middle" fill="currentColor" stroke="none">MPS: ≤ N·d·χ² NUMBERS</text>
+      <text x="361" y="178" font-family="Oswald, sans-serif" font-size="10" letter-spacing="1.2" text-anchor="middle" fill="currentColor" stroke="none">CIRCLES = TENSORS · LINES = INDICES · JOINED LINES ARE SUMMED</text>
+    </svg>
+    <figcaption>hatched: the full amplitude tensor, one leg per site. right: the same state as a chain. Each horizontal line is a summed bond index of size χ, and each dangling leg is a physical index of size d.</figcaption>
+  </figure>
+
+  <p>The SVD sweep has a bonus property. Each tensor is a reshaped \(U\), so it is an isometry:</p>
+  $$\sum_{i=1}^{d}A^{[k]i\,\dagger}A^{[k]i}=I_{\chi_k}.$$
+  <p>The paper calls this the <em>canonical form</em>: every bond index labels an orthonormal set of states, here the \(|\alpha\rangle_A\) of that cut. This is possible for any network without loops (chains and trees), and impossible in general with loops.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: an N-spin cat state with χ = 2</span>
+    <p>\(|\mathrm{GHZ}\rangle=\tfrac1{\sqrt2}\big(|00\cdots0\rangle+|11\cdots1\rangle\big)\) has \(2^N\) amplitudes, all zero except two. For the middle sites take</p>
+    $$A^{0}=\begin{pmatrix}1&0\\0&0\end{pmatrix},\quad A^{1}=\begin{pmatrix}0&0\\0&1\end{pmatrix}.$$
+    <p>At the ends, take the row vectors \(\tfrac1{\sqrt2}(1\ \,0),\ \tfrac1{\sqrt2}(0\ \,1)\) on the left and the column vectors \((1,0)^{\top},(0,1)^{\top}\) on the right. A product of diagonal projectors is nonzero only when every \(i_k\) is equal, which gives exactly the two amplitudes \(\tfrac1{\sqrt2}\).</p>
+    <p>The middle tensors satisfy \(A^{0\dagger}A^0+A^{1\dagger}A^1=I\), so they are in canonical form. That is \(\le 8N\) numbers instead of \(2^N\). Every cut has \(\lambda=(\tfrac1{\sqrt2},\tfrac1{\sqrt2})\), so \(S=1\) bit \(=\log_2\chi\), and \(\chi=2\) is exactly enough.</p>
+  </div>
+
+  <h3 class="sub">Truncation: Eckart–Young, made local by the canonical form</h3>
+
+  <p>Approximating means keeping only the top \(\chi\) singular values at a cut. By Eckart–Young (the best rank-\(\chi\) approximation of a matrix keeps its top \(\chi\) singular values), the squared error is exactly the discarded weight:</p>
+  $$\min_{\operatorname{rank}\tilde\Psi\le\chi}\|\Psi-\tilde\Psi\|_F^2=\sum_{\alpha>\chi}\lambda_\alpha^2=:\varepsilon .$$
+  <p>The canonical form is what makes this cheap. If the tensors left of a bond are left-isometries and those to its right are right-isometries, both sides of the bond are orthonormal bases. The small bond matrix then has exactly the Schmidt values of the whole \(d^N\)-dimensional state at that cut. Truncating it optimally takes an SVD of a \(\chi d\times\chi d\) object, never of anything of size \(2^N\).</p>
+  <p>This is the core of the TEBD time-evolution algorithm and of 2-site DMRG. The review notes that the optimality is justified only for networks without loops. In the tensor-train literature (the same object under another name; this bound is not stated in the review), truncating every cut gives total error \(\|\Psi-\tilde\Psi\|^2\le\sum_k\varepsilon_k\).</p>
+
+  <div class="callout">
+    <span class="callout-label">Why χ can stay small: the area law</span>
+    <p>For ground states of gapped 1D Hamiltonians with local terms, the entropy of a block is bounded by a constant independent of its length (a theorem of Hastings, ref. 9). Since \(\chi\ge2^S\), that constant translates into a bond dimension independent of \(N\), and an MPS with poly\((N)\) parameters suffices. This is the "relevant corner of Hilbert space" the paper refers to.</p>
+    <p>The paper's Table I compares how much block entropy \(S(L)\) each network can hold, with \(L\) the block's length (\(L\times L\) in 2D):</p>
+    <p>MPS: \(O(1)\) &middot; 2D PEPS: \(O(L)\) &middot; tree: \(O(1)\) &middot; MERA: \(O(\log L)\) &middot; branching MERA: \(O(L)\).</p>
+    <p>Critical 1D chains have \(S\sim\log L\), which only MERA matches. 2D ground states have \(S\sim L\), the length of the boundary. A 2D grid of tensors (PEPS) with bond \(D\) on every edge gets that right, because a cut around an \(L\times L\) block crosses \(4L\) bonds, so \(S\le4L\log_2D\). An MPS snaked through 2D must carry all of that through one bond: the "exponential entanglement wall" of 2D DMRG.</p>
+  </div>
+
+  <h3 class="sub">DMRG is an eigenvalue problem, one tensor at a time</h3>
+
+  <p>The ground state minimises the Rayleigh quotient \(\langle\Psi|H|\Psi\rangle/\langle\Psi|\Psi\rangle\). Fix every tensor except site \(k\)'s, and flatten \(A^{[k]}\) into a vector \(v\) of length \(d\chi^2\). The quotient becomes a ratio of two quadratic forms in \(v\). Setting its gradient to zero gives a generalised eigenproblem:</p>
+  $$\frac{v^\dagger H_{\text{eff}}\,v}{v^\dagger N_{\text{eff}}\,v}\ \longrightarrow\ H_{\text{eff}}\,v=E\,N_{\text{eff}}\,v .$$
+  <p>Here \(H_{\text{eff}}\) is \(H\) with every other tensor contracted in, and \(N_{\text{eff}}\) is the same contraction for the identity. In canonical form centred on site \(k\), the environment tensors are isometries, so \(N_{\text{eff}}=I\). Each step is then an ordinary Hermitian eigenproblem: take the lowest eigenvector of a \(d\chi^2\times d\chi^2\) matrix, found by Lanczos using only matrix-vector products. Sweep back and forth until the energy stops falling.</p>
+  <p>The review states the cost: \(O(\chi^3)\) per step with open ends, and \(O(\chi^5)\) for a ring without further tricks. (It sketches the step as "a quadratic problem solved via standard linear algebra"; the eigenproblem form above is the standard way that is done.)</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: How Much Bond Does a Chain Need?</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>Exact ground state, 12 spins</b></p>
+
+  <p>Your browser builds a real \(4096\times4096\) Hamiltonian for 12 spins in a row, the <em>transverse-field Ising chain</em>:</p>
+  $$H=-\sum_{i=1}^{11}Z_iZ_{i+1}\;-\;g\sum_{i=1}^{12}X_i,\qquad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\ X=\begin{pmatrix}0&1\\1&0\end{pmatrix}.$$
+  <p>The first term rewards neighbouring spins for pointing the same way. The second, of strength \(g\), pushes each spin into the superposition \((|0\rangle+|1\rangle)/\sqrt2\). \(H\) is real symmetric with 13 nonzeros per row, and all its off-diagonal entries are \(\le0\). By Perron–Frobenius, the ground state is therefore unique with positive amplitudes. The page finds it with Lanczos (an eigenvalue method that uses only matrix-vector products), then takes the Schmidt spectrum at every cut.</p>
+  <p>In the infinite chain, \(g<1\) is ordered, \(g>1\) is disordered, and \(g=1\) is the critical point where the gap closes.</p>
+  <p><strong>Try:</strong> set \(g=3\), then \(g=1\), then \(g=0.3\), and move \(\chi\) each time. <strong>Notice:</strong></p>
+  <p>At \(g=3\), the Schmidt values (bars, log scale) plunge, so \(\chi=2\) or \(3\) already leaves a tiny discarded weight \(\varepsilon\). That is the gapped area law.</p>
+  <p>At \(g=1\) they decay slowest, and the entropy curve arches upward towards the middle of the chain. That is the logarithmic growth of a critical system, and it needs a larger \(\chi\).</p>
+  <p>At \(g=0.3\) the state is nearly the cat state from the example above: two Schmidt values near \(\tfrac12\), \(S\approx1\) bit at every cut. \(\chi=1\) throws away half the state, and \(\chi=2\) captures almost all of it.</p>
+  <p>On the entropy plot, the hatched band is entropy that bond \(\chi\) cannot carry, since \(S\le\log_2\chi\). Cuts that poke into it are filled black.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="gk">g = <output id="gv" for="gk">1.00</output></label>
+      <input id="gk" type="range" min="0.2" max="3" value="1" step="0.05">
+    </div>
+    <p class="phase" id="phase">critical point</p>
+    <div class="dial">
+      <label for="ck">χ = <output id="cv" for="ck">2</output></label>
+      <input id="ck" type="range" min="1" max="16" value="2" step="1">
+    </div>
+
+    <figure>
+      <canvas id="cS" width="640" height="190"></canvas>
+      <figcaption>Schmidt values \(\lambda_\alpha^2\) at the middle cut (6 | 6), log scale, first 24. Kept ones are solid and dropped ones outlined.</figcaption>
+    </figure>
+    <figure>
+      <canvas id="cE" width="640" height="210"></canvas>
+      <figcaption>entanglement entropy \(S\) (bits) at each of the 11 cuts. Hatched: above \(\log_2\chi\), out of reach for this bond.</figcaption>
+    </figure>
+
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">entropy at middle cut</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sS">–</span></div>
+      <div class="entry"><span class="entry-name">discarded weight \(\varepsilon=\sum_{\alpha>\chi}\lambda_\alpha^2\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sE">–</span></div>
+      <div class="entry"><span class="entry-name">MPS numbers vs \(2^{12}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sP">–</span></div>
+    </div>
+  </div>
+  <p class="aside-hand">at 12 spins the savings look modest. At 100 spins with χ = 16, it is about 50,000 numbers instead of 10³⁰.</p>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Connections<b>From the review</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Entanglement as minimal-cut area: MERA and holography</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(O(\log L)\)</span></div>
+    <p class="entry-desc">MERA (the multiscale entanglement renormalization ansatz) is a layered network built only from unitaries (\(u^\dagger u=uu^\dagger=I\), called "disentanglers") and isometries (\(w^\dagger w=I\), which merge two sites into one at each coarser scale). Each bond can carry at most \(\log_2\chi\) bits. So the entropy of a block of \(L\) sites is at most \(\log_2\chi\) times the number of bonds a cut must cross to separate the block from the rest. Through the layers, that minimal cut crosses only \(O(\log L)\) bonds.</p>
+    <p class="entry-desc">This gives \(S_L=O(\log L)\), matching critical 1D chains. It is also a lattice version of the Ryu–Takayanagi formula from quantum gravity, where entanglement equals the area of a minimal surface in a curved "bulk" space. That is why MERA is proposed as a discretised anti-de Sitter space (a negatively curved space-time) whose boundary is the chain.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Symmetry makes tensors block-sparse</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Schur's lemma</span></div>
+    <p class="entry-desc">If a tensor is invariant under a symmetry group acting on each index, Schur's lemma (a map that commutes with an irreducible representation is a multiple of the identity) forces it into blocks. The paper writes it as \(O_{ijk}=(P^{abc})_{\alpha_a\beta_b\gamma_c}(Q^{abc})_{m_an_bo_c}\). Each index splits into an irrep label \(a\), a multiplicity index \(\alpha_a\), and a position \(m_a\) inside the irrep.</p>
+    <p class="entry-desc">\(Q\) is fixed by the group (for rotation symmetry, Clebsch–Gordan coefficients), and only the much smaller \(P\) is free. For particle-number conservation this is simply block-diagonal by charge. Algorithms reach larger \(\chi\) for free, and the \(Q\) part of the network is a Penrose <em>spin network</em>, the object loop quantum gravity uses for states of space.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A 2D bulk, read off from a 1D operator</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\rho_A\propto e^{-H_E}\)</span></div>
+    <p class="entry-desc">Since \(\rho_A\) is positive with trace 1, on its support you can always write it as \(e^{-H_E}/\operatorname{Tr}e^{-H_E}\) for a Hermitian \(H_E\), the <em>entanglement Hamiltonian</em>. Its spectrum is \(-\log\lambda_\alpha^2\). Wrap a PEPS around a cylinder, cut it in half, and \(H_E\) acts on the 1D ring where the halves meet.</p>
+    <p class="entry-desc">The review reports a clean pattern. For gapped 2D states without topological order, \(H_E\) has short-range terms. At criticality it has long-range terms. With topological order it is essentially a projector. This explains why boundary-MPS contraction of such PEPS converges in a few iterations, even though contracting a generic PEPS exactly is computationally intractable.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Neural networks are tensor networks</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">RNN = MPS</span></div>
+    <p class="entry-desc">Viewed this way, recurrent neural networks (which read a sequence one step at a time) are MPS, and convolutional networks are tree tensor networks. Entanglement entropy across a cut then bounds how much correlation the model can express between two parts of its input. The MPS is also the <em>tensor train</em> of numerical analysis.</p>
+    <p class="entry-desc">The caveat the review stresses: neural networks are nonlinear, while tensor networks are multilinear, so the correspondence covers the architecture, not the whole model.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>A many-body quantum state is a huge tensor. Reshape it into a matrix across any cut and its SVD is the Schmidt decomposition, whose few significant singular values are the entanglement. Because physical ground states have little entanglement across any cut (\(\chi\ge2^S\) and \(S\) obeys an area law), the state factors into a network of small tensors, with \(N d\chi^2\) numbers instead of \(d^N\).</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>Tensor networks for complex quantum systems</strong>, by Román Orús (Donostia International Physics Center &amp; Ikerbasque), arXiv 2018; Nature Reviews Physics, 2019.
+  <a href="https://arxiv.org/abs/1812.04011">arxiv.org/abs/1812.04011</a></p>
+  <p class="signoff">Written from the full text (arXiv v2). The review is a survey, so most details are compressed. Cost scalings, Table I and the qualitative results are the paper's. The DMRG eigenproblem form and the tensor-train error bound are standard background, filled in here. The interactive computes an exact 12-spin ground state; it is not data from the paper.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var N = 12, DIM = 1 << N, MID = 6;
+  var i, j, s;
+
+  // Diagonal of H: -sum Z_i Z_{i+1}  (bit = 0 means Z = +1).
+  var diag = new Float64Array(DIM);
+  for (s = 0; s < DIM; s++) {
+    var e = 0;
+    for (i = 0; i < N - 1; i++) e -= (((s >> i) & 1) === ((s >> (i + 1)) & 1)) ? 1 : -1;
+    diag[s] = e;
+  }
+  // out = H v, with the -g X_i terms flipping bit i.
+  function applyH(g, v, out) {
+    for (var t = 0; t < DIM; t++) {
+      var a = diag[t] * v[t];
+      for (var b = 0; b < N; b++) a -= g * v[t ^ (1 << b)];
+      out[t] = a;
+    }
+  }
+  function dot(a, b) { var t = 0; for (var k = 0; k < a.length; k++) t += a[k] * b[k]; return t; }
+
+  // Cyclic Jacobi for a real symmetric matrix (array of Float64Array rows). Modifies A.
+  function jacobi(A, n, wantVec) {
+    var V = null, p, q, k;
+    if (wantVec) { V = []; for (p = 0; p < n; p++) { V.push(new Float64Array(n)); V[p][p] = 1; } }
+    var fro = 0;
+    for (p = 0; p < n; p++) for (q = 0; q < n; q++) fro += A[p][q] * A[p][q];
+    for (var sweep = 0; sweep < 60; sweep++) {
+      var off = 0;
+      for (p = 0; p < n - 1; p++) for (q = p + 1; q < n; q++) off += A[p][q] * A[p][q];
+      if (off <= 1e-30 * fro || off === 0) break;
+      for (p = 0; p < n - 1; p++) for (q = p + 1; q < n; q++) {
+        var apq = A[p][q];
+        if (Math.abs(apq) < 1e-300) continue;
+        var th = (A[q][q] - A[p][p]) / (2 * apq);
+        var t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+        var c = 1 / Math.sqrt(t * t + 1), sn = t * c, x, y;
+        for (k = 0; k < n; k++) { x = A[k][p]; y = A[k][q]; A[k][p] = c * x - sn * y; A[k][q] = sn * x + c * y; }
+        for (k = 0; k < n; k++) { x = A[p][k]; y = A[q][k]; A[p][k] = c * x - sn * y; A[q][k] = sn * x + c * y; }
+        if (V) for (k = 0; k < n; k++) { x = V[k][p]; y = V[k][q]; V[k][p] = c * x - sn * y; V[k][q] = sn * x + c * y; }
+      }
+    }
+    var w = [];
+    for (p = 0; p < n; p++) w.push(A[p][p]);
+    return { w: w, V: V };
+  }
+
+  // Lanczos with full reorthogonalisation, started from the uniform (flip-symmetric) vector.
+  function groundState(g) {
+    var m = 80, Vs = [], alpha = [], beta = [], k, x;
+    var v = new Float64Array(DIM).fill(1 / Math.sqrt(DIM));
+    var w = new Float64Array(DIM);
+    for (var it = 0; it < m; it++) {
+      Vs.push(v);
+      applyH(g, v, w);
+      alpha.push(dot(w, v));
+      if (it === m - 1) break;
+      var r = Float64Array.from(w);
+      for (var pass = 0; pass < 2; pass++) {
+        for (k = 0; k < Vs.length; k++) {
+          var cc = dot(r, Vs[k]), Vk = Vs[k];
+          for (x = 0; x < DIM; x++) r[x] -= cc * Vk[x];
+        }
+      }
+      var nr = Math.sqrt(dot(r, r));
+      if (nr < 1e-10) break;
+      for (x = 0; x < DIM; x++) r[x] /= nr;
+      beta.push(nr);
+      v = r;
+    }
+    var n = Vs.length, T = [];
+    for (i = 0; i < n; i++) T.push(new Float64Array(n));
+    for (i = 0; i < n; i++) { T[i][i] = alpha[i]; if (i < n - 1) { T[i][i + 1] = beta[i]; T[i + 1][i] = beta[i]; } }
+    var ev = jacobi(T, n, true), best = 0;
+    for (i = 1; i < n; i++) if (ev.w[i] < ev.w[best]) best = i;
+    var psi = new Float64Array(DIM);
+    for (i = 0; i < n; i++) { var yi = ev.V[i][best], Vi = Vs[i]; for (x = 0; x < DIM; x++) psi[x] += yi * Vi[x]; }
+    var nn = Math.sqrt(dot(psi, psi));
+    for (x = 0; x < DIM; x++) psi[x] /= nn;
+    return psi;
+  }
+
+  // Schmidt spectrum (lambda^2, descending) across the cut after site l (left = low l bits).
+  function schmidt(psi, l) {
+    var dl = 1 << l, dr = 1 << (N - l), small = Math.min(dl, dr), R = [], a, a2, b, t;
+    for (a = 0; a < small; a++) R.push(new Float64Array(small));
+    if (dl <= dr) {
+      for (a = 0; a < dl; a++) for (a2 = a; a2 < dl; a2++) {
+        t = 0; for (b = 0; b < dr; b++) t += psi[a + (b << l)] * psi[a2 + (b << l)];
+        R[a][a2] = t; R[a2][a] = t;
+      }
+    } else {
+      for (a = 0; a < dr; a++) for (a2 = a; a2 < dr; a2++) {
+        t = 0; for (b = 0; b < dl; b++) t += psi[b + (a << l)] * psi[b + (a2 << l)];
+        R[a][a2] = t; R[a2][a] = t;
+      }
+    }
+    var w = jacobi(R, small, false).w.map(function (z) { return Math.max(0, z); });
+    w.sort(function (p, q) { return q - p; });
+    return w;
+  }
+  function entropy(p) {
+    var S = 0;
+    for (var k = 0; k < p.length; k++) if (p[k] > 1e-300) S -= p[k] * Math.log2(p[k]);
+    return S;
+  }
+
+  var cache = {};
+  function solve(g) {
+    var key = g.toFixed(2);
+    if (cache[key]) return cache[key];
+    var psi = groundState(g), spectra = [], S = [];
+    for (var l = 1; l < N; l++) { var sp = schmidt(psi, l); spectra.push(sp); S.push(entropy(sp)); }
+    return (cache[key] = { spectra: spectra, S: S });
+  }
+
+  function mpsCount(chi) {
+    var tot = 0, prev = 1;
+    for (var k = 1; k <= N; k++) {
+      var ck = (k === N) ? 1 : Math.min(chi, 1 << k, 1 << (N - k));
+      tot += 2 * prev * ck; prev = ck;
+    }
+    return tot;
+  }
+
+  // ---------- drawing ----------
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3", SOFT = css("--ink-soft") || "#4a463f";
+  var FONT = "Oswald, sans-serif";
+
+  function hatchPattern(ctx) {
+    var t = document.createElement("canvas");
+    t.width = 8; t.height = 8;
+    var h = t.getContext("2d");
+    h.strokeStyle = INK; h.lineWidth = 1.1;
+    h.beginPath();
+    h.moveTo(-1, 1); h.lineTo(1, -1);
+    h.moveTo(0, 8); h.lineTo(8, 0);
+    h.moveTo(7, 9); h.lineTo(9, 7);
+    h.stroke();
+    return ctx.createPattern(t, "repeat");
+  }
+
+  var cS = document.getElementById("cS"), cE = document.getElementById("cE");
+  var ctxS = cS.getContext("2d"), ctxE = cE.getContext("2d");
+  var patE = hatchPattern(ctxE);
+
+  function drawBars(p, chi) {
+    var ctx = ctxS, W = cS.width, H = cS.height;
+    var padL = 52, padR = 10, padT = 12, padB = 26, M = 24, LO = -14;
+    var bw = (W - padL - padR) / M, ph = H - padT - padB;
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, H - padB + 0.5); ctx.lineTo(W - padR, H - padB + 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL - 0.5, padT); ctx.lineTo(padL - 0.5, H - padB); ctx.stroke();
+    ctx.font = "14px " + FONT; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    [[0, "1"], [-7, "10⁻⁷"], [-14, "10⁻¹⁴"]].forEach(function (tk) {
+      var y = padT + ph * (tk[0] / LO);
+      ctx.fillText(tk[1], padL - 8, y);
+      ctx.beginPath(); ctx.moveTo(padL - 4, y); ctx.lineTo(padL, y); ctx.stroke();
+    });
+    for (var k = 0; k < M; k++) {
+      var val = p[k] || 0;
+      var lg = val > 0 ? Math.max(LO, Math.log10(val)) : LO;
+      var h = Math.max(1.5, ph * (lg - LO) / (-LO));
+      var x = padL + k * bw + bw * 0.18, w = bw * 0.64;
+      if (k < chi) ctx.fillRect(x, H - padB - h, w, h);
+      else ctx.strokeRect(x + 0.75, H - padB - h + 0.75, w - 1.5, Math.max(0, h - 1.5));
+    }
+    var cx = padL + chi * bw;
+    ctx.save(); ctx.setLineDash([4, 5]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, padT - 6); ctx.lineTo(cx, H - padB); ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = "13px " + FONT;
+    ctx.fillText("α = 1", padL + bw / 2, H - padB + 6);
+    ctx.fillText("24", padL + (M - 0.5) * bw, H - padB + 6);
+  }
+
+  function drawCurve(S, chi) {
+    var ctx = ctxE, W = cE.width, H = cE.height;
+    var padL = 52, padR = 18, padT = 14, padB = 30, YMAX = 1.25;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    function X(l) { return padL + pw * (l - 1) / (N - 2); }
+    function Y(v) { return padT + ph * (1 - v / YMAX); }
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+    var cap = Math.log2(chi);
+    if (cap < YMAX) {
+      ctx.fillStyle = patE;
+      ctx.fillRect(padL, padT, pw, Y(cap) - padT);
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = INK; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(padL, Y(cap)); ctx.lineTo(W - padR, Y(cap)); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = PAPER; ctx.fillRect(W - padR - 74, Y(cap) - 22, 72, 18);
+      ctx.fillStyle = INK; ctx.font = "13px " + FONT; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.fillText("log₂ χ = " + (Math.round(cap * 100) / 100), W - padR - 4, Y(cap) - 5);
+    }
+    ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, H - padB + 0.5); ctx.lineTo(W - padR, H - padB + 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL - 0.5, padT); ctx.lineTo(padL - 0.5, H - padB); ctx.stroke();
+    ctx.font = "14px " + FONT; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    [0, 0.5, 1].forEach(function (v) {
+      ctx.fillText(v === 1 ? "1 bit" : String(v), padL - 8, Y(v));
+      ctx.beginPath(); ctx.moveTo(padL - 4, Y(v)); ctx.lineTo(padL, Y(v)); ctx.stroke();
+    });
+    ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = "13px " + FONT;
+    for (var l = 1; l < N; l++) ctx.fillText(String(l), X(l), H - padB + 6);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (l = 1; l < N; l++) { var yy = Y(Math.min(S[l - 1], YMAX)); if (l === 1) ctx.moveTo(X(l), yy); else ctx.lineTo(X(l), yy); }
+    ctx.stroke();
+    for (l = 1; l < N; l++) {
+      var over = S[l - 1] > cap + 1e-9;
+      ctx.beginPath(); ctx.arc(X(l), Y(Math.min(S[l - 1], YMAX)), 5, 0, 2 * Math.PI);
+      ctx.fillStyle = over ? INK : PAPER; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    ctx.fillStyle = SOFT; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.font = "12px " + FONT;
+    ctx.fillText("CUT AFTER SITE ℓ →", padL + 6, padT + 2);
+  }
+
+  var gk = document.getElementById("gk"), ck = document.getElementById("ck");
+  function fmtE(x) {
+    if (x < 1e-14) return "< 10⁻¹⁴";
+    if (x >= 0.01) return x.toFixed(3);
+    var ex = Math.floor(Math.log10(x)), m = x / Math.pow(10, ex);
+    var sup = String(ex).replace(/-/g, "⁻").replace(/\d/g, function (d) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[+d]; });
+    return m.toFixed(1) + " × 10" + sup;
+  }
+  function update() {
+    var g = +gk.value, chi = +ck.value;
+    document.getElementById("gv").textContent = g.toFixed(2);
+    document.getElementById("cv").textContent = chi;
+    document.getElementById("phase").textContent =
+      Math.abs(g - 1) < 0.051 ? "critical point: gap closes (in the infinite chain)" :
+      g < 1 ? "ordered side: spins align, cat-like superposition" : "disordered side: spins follow the field";
+    var res = solve(g), mid = res.spectra[MID - 1];
+    var tail = 0;
+    for (var k = chi; k < mid.length; k++) tail += mid[k];
+    drawBars(mid, chi);
+    drawCurve(res.S, chi);
+    document.getElementById("sS").textContent = res.S[MID - 1].toFixed(3) + " bits";
+    document.getElementById("sE").textContent = fmtE(tail);
+    document.getElementById("sP").textContent = mpsCount(chi).toLocaleString("en-US") + " / 4,096";
+  }
+  var pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; update(); });
+  }
+  gk.addEventListener("input", schedule);
+  ck.addEventListener("input", schedule);
+  update();
+})();
+</script>
+</body>
+</html>

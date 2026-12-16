@@ -280,6 +280,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-13-challenges-and-opportunities-in-quantum-machine-le.html",
         date: "2026-12-13",
     },
+    {
+        title: "Tensor networks for quantum systems",
+        blurb: "A review of tensor networks, which store the state of many interacting quantum particles (normally a list of numbers that doubles with every particle added) as a chain or grid of small linked tables whose link sizes are set by how entangled the particles are, along with the simulation methods built on them and their surprising ties to machine learning and gravity.",
+        tags: ["paper of the day", "quantum"],
+        file: "learning/paper-2026-12-15-tensor-networks-for-complex-quantum-systems.html",
+        date: "2026-12-15",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
