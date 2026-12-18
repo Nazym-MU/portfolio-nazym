@@ -294,6 +294,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-16-reweighted-infrared-patch-tensor-model-with-both-n.html",
         date: "2026-12-16",
     },
+    {
+        title: "SuGaR: meshes from Gaussian splats",
+        blurb: "A popular way to capture a real scene in 3D from photos stores it as millions of tiny fuzzy ellipsoids that look realistic but can't be edited, and this paper nudges them during training to lie flat along the scene's surfaces so a clean, editable triangle mesh can be pulled out in minutes instead of hours.",
+        tags: ["paper of the day", "3d vision"],
+        file: "learning/paper-2026-12-18-sugar-surface-aligned-gaussian-splatting-for-effic.html",
+        date: "2026-12-18",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

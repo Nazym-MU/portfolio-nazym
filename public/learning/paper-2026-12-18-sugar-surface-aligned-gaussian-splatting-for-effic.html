@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuGaR: Surface-Aligned Gaussian Splatting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:16px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.6rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial output{display:inline-block;min-width:2.6em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench canvas.wide{aspect-ratio:16 / 9}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- flattened ellipses lying along a wavy surface (silhouette) -->
+    <svg class="strip" viewBox="0 0 420 60" fill="currentColor" aria-hidden="true">
+      <ellipse cx="20" cy="38" rx="20" ry="4" transform="rotate(-18 20 38)"/>
+      <ellipse cx="58" cy="26" rx="20" ry="4" transform="rotate(-14 58 26)"/>
+      <ellipse cx="98" cy="20" rx="20" ry="4" transform="rotate(4 98 20)"/>
+      <ellipse cx="138" cy="27" rx="20" ry="4" transform="rotate(18 138 27)"/>
+      <ellipse cx="176" cy="39" rx="20" ry="4" transform="rotate(14 176 39)"/>
+      <ellipse cx="214" cy="44" rx="20" ry="4" transform="rotate(-2 214 44)"/>
+      <ellipse cx="252" cy="38" rx="20" ry="4" transform="rotate(-18 252 38)"/>
+      <ellipse cx="290" cy="26" rx="20" ry="4" transform="rotate(-14 290 26)"/>
+      <ellipse cx="330" cy="20" rx="20" ry="4" transform="rotate(4 330 20)"/>
+      <ellipse cx="370" cy="27" rx="20" ry="4" transform="rotate(18 370 27)"/>
+      <ellipse cx="402" cy="38" rx="18" ry="4" transform="rotate(14 402 38)"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; CVPR 2024</p>
+      <h1>SuGaR</h1>
+    </div>
+    <p class="tagline">Surface-Aligned Gaussian Splatting for Efficient 3D Mesh Reconstruction and High-Quality Mesh Rendering</p>
+    <p class="tagline-hand">Antoine Guédon, Vincent Lepetit &middot; 2023 &middot;
+    <a href="https://arxiv.org/abs/2311.12775">arXiv:2311.12775</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>A recent way to capture a real scene in 3D from photos represents it as millions of small, blurry 3D ellipsoids. That looks great on screen, but artists can't edit it. SuGaR adds a training penalty that flattens the ellipsoids and lays them along the scene's surfaces. It then reads a clean triangle mesh off them in minutes, and binds the ellipsoids to that mesh, so editing the mesh edits the scene.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: flatten the Gaussians</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">pretty, but no surface</span></div>
+    <p class="entry-desc"><em>3D Gaussian Splatting</em> (Kerbl et al., 2023) rebuilds a scene from a few hundred photos of it. The scene becomes a cloud of millions of 3D Gaussians: fuzzy ellipsoids, each with a position, shape, opacity and colour. To draw a view, each one is projected onto the image as a soft ellipse and blended front to back. The ellipsoids are tuned by gradient descent until the drawn views match the photos. It trains much faster than the earlier neural-network approach (<em>NeRFs</em>) and renders in real time.</p>
+    <p class="entry-desc">But after training the ellipsoids are a disorganised fog: they overlap, point every which way, and don't sit on any surface. Graphics software (Blender, game engines) wants a <em>mesh</em>, a surface made of triangles, for editing, animation or relighting. Until this paper there was no method for getting one out of a Gaussian scene. The meshes people did have came from neural <em>signed distance functions</em> (networks that output each point's distance to the surface), which take hours to train.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">flat, aligned, then Poisson</span></div>
+    <p class="entry-desc">Three steps. First, a <strong>regulariser</strong>, an extra term in the training loss. It rewards Gaussians that are flat (one axis nearly zero), opaque and lying on the surface. Under those conditions the fog's density determines each point's distance to the surface, and the term enforces that. Second, sample points on a level surface of the density, with normals, and run <strong>Poisson reconstruction</strong>, a classic algorithm that turns oriented points into a mesh by solving one sparse linear system. Third (optional), <strong>bind</strong> new flat Gaussians to the mesh triangles and refine mesh and Gaussians together.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">minutes, not hours</span></div>
+    <p class="entry-desc">An editable mesh comes out in minutes on one GPU, against hours for the neural-distance methods, and rendering it with the bound Gaussians looks better than their meshes do. Because each Gaussian rides on a triangle, you can sculpt, pose or animate the mesh in ordinary 3D software and the photoreal Gaussians follow.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Small eigenvalue, sparse Laplacian</b></p>
+
+  <p>Two linear-algebra facts carry the paper. The first is the spectrum of each Gaussian's covariance matrix: when one eigenvalue goes to zero, its density turns into a distance to a plane. The second is that Poisson reconstruction is a sparse symmetric positive-definite linear system.</p>
+
+  <h3 class="sub">The objects, for one Gaussian \(g\)</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\mu_g\in\mathbb R^3\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">centre</span></div>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(R_g\in SO(3)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">orthogonal, det 1</span></div>
+    <p class="entry-desc">A rotation stored as a unit quaternion (four numbers, normalised). Its columns \(r_1,r_2,r_3\) are the ellipsoid's axes.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(S_g=\operatorname{diag}(s_1,s_2,s_3)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">positive diagonal</span></div>
+    <p class="entry-desc">The three axis lengths (standard deviations). Order them so \(s_3\) is the smallest; on a flat Gaussian, \(n_g=r_3\) is its normal.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\Sigma_g=R_gS_gS_g^{\top}R_g^{\top}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">symmetric PD</span></div>
+    <p class="entry-desc">The covariance, written directly in eigendecomposed form: eigenvectors \(r_i\), eigenvalues \(s_i^2\). Gradient descent updates \(R_g\) and \(S_g\), never \(\Sigma_g\)'s entries, so \(\Sigma_g\) stays positive definite automatically. A raw gradient step on a 3×3 symmetric matrix can leave that cone.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\alpha_g\in[0,1]\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">opacity</span></div>
+    <p class="entry-desc">Each Gaussian also has a colour, which doesn't matter for the geometry.</p>
+  </div>
+
+  <p>To render, each Gaussian's covariance is pushed through the camera: \(\Sigma' = JW\Sigma W^{\top}J^{\top}\). Here \(W\) is the world-to-camera rotation and \(J\) is the Jacobian of the perspective projection at \(\mu\). The top-left 2×2 block of \(\Sigma'\) is the ellipse drawn on screen. Being a congruence, it preserves positive semidefiniteness.</p>
+
+  <h3 class="sub">Fact 1: a flat Gaussian's density is a distance</h3>
+
+  <p>The scene's <em>density</em> at a point \(p\) sums every Gaussian's bump:</p>
+  $$d(p)=\sum_g \alpha_g\exp\!\Big(-\tfrac12\,(p-\mu_g)^{\top}\Sigma_g^{-1}(p-\mu_g)\Big),\qquad \Sigma_g^{-1}=\sum_{i=1}^{3}\frac{r_ir_i^{\top}}{s_i^2}.$$
+  <p>The second formula is the spectral decomposition of the inverse: a sum of three rank-one projectors weighted by \(1/s_i^2\). Now let the Gaussian get flat, \(s_3\ll s_1,s_2\). The \(i=3\) term dominates, so \(\Sigma_g^{-1}\approx n_gn_g^{\top}/s_3^2\), a rank-one matrix. The exponent stops caring where \(p\) is <em>within</em> the disc and measures only its offset <em>across</em> it:</p>
+  $$(p-\mu_g)^{\top}\Sigma_g^{-1}(p-\mu_g)\;\approx\;\frac{\langle p-\mu_g,\,n_g\rangle^2}{s_3^2}.$$
+  <p>SuGaR's ideal scene satisfies three conditions: Gaussians are flat, opacities are 0 or 1, and near any point a single Gaussian \(g^*\) dominates. It picks \(g^*\) as the Gaussian with the smallest exponent above (the closest in the Gaussian's own metric), searching only nearby centres. The ideal density is then \(\bar d(p)=\exp\!\big(-\langle p-\mu_{g^*},n_{g^*}\rangle^2/2s_{g^*}^2\big)\). Taking a log and a square root inverts it:</p>
+  $$\bar f(p)=\pm\,s_{g^*}\sqrt{-2\log \bar d(p)}=\pm\,\big|\langle p-\mu_{g^*},n_{g^*}\rangle\big|,$$
+  <p>which is exactly the signed distance from \(p\) to the plane of \(g^*\), with \(s_{g^*}\) its smallest scale.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example</span>
+    <p>Take \(R=I\), \(S=\operatorname{diag}(1,\,1,\,0.1)\), \(\mu=0\), so \(n=e_3\), and the point \(p=(0.5,\ 0,\ 0.2)\). The full exponent is \(\tfrac{0.5^2}{1}+\tfrac{0^2}{1}+\tfrac{0.2^2}{0.01}=0.25+4=4.25\). The in-plane part is 0.25; the across-plane part is 4.</p>
+    <p>Keeping only the across part, \(\bar d=e^{-2}\) and \(\bar f=0.1\sqrt{4}=0.2\), the true height of \(p\) above the disc. Using the full exponent gives \(0.1\sqrt{4.25}\approx0.206\), off by 3%. Halve \(s_3\) to 0.05 and the across part becomes 16, so the in-plane 0.25 matters four times less.</p>
+  </div>
+
+  <p>That gives the regulariser. Sample points \(p\) from the Gaussians themselves, so they land where the scene has mass. Compute \(f(p)=\pm s_{g^*}\sqrt{-2\log d(p)}\) from the <em>actual</em> density. Separately, render a depth map from a training camera; the gap between \(p\) and the rendered surface along the camera ray gives a second estimate \(\hat f(p)\). Then penalise their disagreement, together with how far the density's gradient direction is from the normal of \(g^*\):</p>
+  $$\mathcal R=\frac1{|P|}\sum_{p\in P}\big|\hat f(p)-f(p)\big|,\qquad \mathcal R_{\text{norm}}=\frac1{|P|}\sum_{p\in P}\Big\|\frac{\nabla f(p)}{\|\nabla f(p)\|}-n_{g^*}\Big\|_2^2 .$$
+  <p>\(P\) is the set of sampled points. Both terms are small only if the Gaussians really are thin and lie flat on the surface the cameras see.</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 520 170" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <defs>
+        <pattern id="hatchF" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.1"/>
+        </pattern>
+      </defs>
+      <!-- left: unregularised fog -->
+      <path d="M10 112 C60 90, 110 90, 160 112" stroke-dasharray="3 4" stroke-width="1.3"/>
+      <ellipse cx="40" cy="92" rx="20" ry="14" transform="rotate(30 40 92)"/>
+      <ellipse cx="78" cy="108" rx="24" ry="10" transform="rotate(-60 78 108)"/>
+      <ellipse cx="110" cy="84" rx="16" ry="16"/>
+      <ellipse cx="140" cy="112" rx="22" ry="9" transform="rotate(70 140 112)"/>
+      <text x="85" y="160" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">PLAIN SPLATTING</text>
+      <!-- arrow -->
+      <path d="M176 100h26M196 94l6 6-6 6"/>
+      <!-- middle: flat aligned with normals -->
+      <path d="M215 112 C265 90, 315 90, 365 112" stroke-dasharray="3 4" stroke-width="1.3"/>
+      <ellipse cx="238" cy="104" rx="22" ry="3.5" transform="rotate(-20 238 104)" fill="url(#hatchF)"/>
+      <ellipse cx="275" cy="95" rx="22" ry="3.5" transform="rotate(-8 275 95)" fill="url(#hatchF)"/>
+      <ellipse cx="312" cy="95" rx="22" ry="3.5" transform="rotate(8 312 95)" fill="url(#hatchF)"/>
+      <ellipse cx="348" cy="105" rx="22" ry="3.5" transform="rotate(22 348 105)" fill="url(#hatchF)"/>
+      <path d="M275 95l-4 -26M269 75l2 -6 4 5" stroke-width="1.5"/>
+      <text x="268" y="62" font-family="Oswald, sans-serif" font-size="11" fill="currentColor" stroke="none">n = r₃</text>
+      <text x="290" y="160" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">REGULARISED</text>
+      <!-- arrow -->
+      <path d="M380 100h26M400 94l6 6-6 6"/>
+      <!-- right: mesh -->
+      <path d="M420 112 L445 98 L470 92 L495 96 L515 108"/>
+      <path d="M420 112 L432 130 L445 98 L458 126 L470 92 L483 124 L495 96 L505 128 L515 108" stroke-width="1.3"/>
+      <path d="M432 130 L458 126 L483 124 L505 128" stroke-width="1.3"/>
+      <text x="468" y="160" font-family="Oswald, sans-serif" font-size="12" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">POISSON MESH</text>
+    </svg>
+    <figcaption>dashed: the true surface. the regulariser squashes each ellipsoid's smallest axis and turns it to face along the surface's normal.</figcaption>
+  </figure>
+
+  <h3 class="sub">Fact 2: a mesh from one sparse SPD solve</h3>
+
+  <p>With an aligned scene, SuGaR samples points on a level set \(\{p: d(p)=\lambda\}\) for a fixed level \(\lambda\). It renders depth maps, then searches along each camera ray, near the Gaussian hit, for where \(d\) crosses \(\lambda\). Each point's normal is \(\nabla d/\|\nabla d\|\), so the result is a cloud of oriented points \((p_i,n_i)\). These go to <em>Poisson surface reconstruction</em> (Kazhdan et al., 2006).</p>
+  <p>Poisson looks for an indicator function \(\chi\): 1 inside the object, 0 outside. Its gradient is zero everywhere except at the surface, where it points along the inward normal. So the oriented normals, spread into a vector field \(\vec V\), should equal \(\nabla\chi\). Asking for that in least squares gives a Poisson equation:</p>
+  $$\min_\chi \int\|\nabla\chi-\vec V\|^2 \;\Longrightarrow\; \Delta\chi=\nabla\!\cdot\vec V \;\Longrightarrow\; L\,x=b .$$
+  <p>Here \(\Delta\) is the Laplacian and \(\nabla\cdot\) the divergence. Write \(\chi\) in a basis of small B-spline bumps on an octree that is refined only near the points, with coefficient vector \(x\). Then the matrix \(L\) is the stiffness matrix \(L_{jk}=\int\nabla B_j\cdot\nabla B_k\). It is sparse, since each bump overlaps only its neighbours, and symmetric positive semidefinite, since \(x^{\top}Lx=\int\|\nabla\chi\|^2\ge0\). The <em>screened</em> version used in practice adds \(\beta\sum_i\chi(p_i)^2\), which makes it definite; multigrid conjugate-gradient-style solvers handle it in near-linear time. The mesh is the level set of \(\chi\) through the samples.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: 1D Poisson</span>
+    <p>Five grid nodes \(\chi_0,\dots,\chi_4\), with \(\chi_0=\chi_4=0\) fixed (outside). The four edges carry "normal" data \(V=(0,\,1,\,-1,\,0)\): you enter the object across edge 2 and leave across edge 3. The edge differences are \((D\chi)_e=\chi_e-\chi_{e-1}\), and minimising \(\|D\chi-V\|^2\) gives \(D^{\top}D\,\chi=D^{\top}V\) on the interior nodes:</p>
+    $$\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}\begin{pmatrix}\chi_1\\\chi_2\\\chi_3\end{pmatrix}=\begin{pmatrix}-1\\2\\-1\end{pmatrix}\;\Rightarrow\;\chi=(0,\,1,\,0).$$
+    <p>Node 2 is inside and the rest outside, recovered exactly. \(L\) is the path-graph Laplacian with fixed ends: tridiagonal, eigenvalues \(2-\sqrt2,\ 2,\ 2+\sqrt2\), all positive. Its condition number grows like \(n^2\) with grid size, which is why Poisson solvers use multigrid.</p>
+  </div>
+
+  <h3 class="sub">Binding Gaussians to triangles</h3>
+  <p>For refinement, each mesh triangle with vertices \(v_1,v_2,v_3\) gets a few new Gaussians at fixed <em>barycentric coordinates</em> \(b\) (weights \(b_1,b_2,b_3\ge0\) summing to 1):</p>
+  $$\mu = b_1v_1+b_2v_2+b_3v_3,\qquad \Sigma=R\,\operatorname{diag}(s_1^2,\,s_2^2,\,\varepsilon^2)\,R^{\top},\quad R=[\,t_1\ t_2\ n_\triangle\,].$$
+  <p>The third axis is pinned to the triangle normal \(n_\triangle\), with a tiny fixed scale \(\varepsilon\), so \(\Sigma\) is numerically rank 2. Only an in-plane rotation of \(t_1,t_2\), the two in-plane scales, the opacity and the colour are learned, along with the vertices themselves. Since \(\mu\) is linear in the vertices, any edit to the mesh moves its Gaussians with it.</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Flatten the Gaussians</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>2D slice of the regulariser</b></p>
+
+  <p>A 2D version of the scene. The dashed line is the true surface, and 18 Gaussians (thin outlines, drawn at one standard deviation) sit on it, each with long axis \(s_1 = 22\) pixels. <strong>Thickness</strong> sets the short axis as a fraction of the long one, \(s_2/s_1\). <strong>Misalignment</strong> twists each Gaussian by a fixed random fraction of the chosen angle. The hatched region is where the density \(d\ge\lambda=0.3\), the level set SuGaR samples its mesh from. The marked Gaussian shows its normal, the eigenvector of its smaller eigenvalue.</p>
+  <p><strong>Try:</strong> start round (thickness 1), slide thickness down to 0.05, then raise misalignment. <strong>Notice:</strong> round blobs give a fat level set that sits far off the surface (large offset). Flat aligned ones give a thin shell hugging the line, and the distance read from the density, \(s_2\sqrt{-2\log d}\), matches the true distance. Twisting them makes the shell bumpy and the distance estimate wrong, which is exactly what \(\mathcal R\) and \(\mathcal R_{\text{norm}}\) penalise.</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="th">thickness <output id="thv" for="th">1.00</output></label>
+      <input id="th" type="range" min="5" max="100" value="100" step="1">
+    </div>
+    <div class="dial">
+      <label for="mis">misalign <output id="misv" for="mis">0°</output></label>
+      <input id="mis" type="range" min="0" max="90" value="0" step="1">
+    </div>
+    <canvas id="cG" class="wide" width="640" height="360"></canvas>
+    <p class="aside-hand" style="margin:.6rem auto 0">hatched: density ≥ 0.3 &middot; dashed: true surface &middot; arrow: normal of the marked Gaussian</p>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">\(\Sigma\) of marked Gaussian (px²)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oS">–</span></div>
+      <div class="entry"><span class="entry-name">its eigenvalues \(s_1^2,\ s_2^2\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oE">–</span></div>
+      <div class="entry"><span class="entry-name">mean level-set offset from surface</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oO">–</span></div>
+      <div class="entry"><span class="entry-name">bumpiness (spread of offset)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oB">–</span></div>
+      <div class="entry"><span class="entry-name">mean |distance from density − true distance|</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oF">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Connections<b>Graphics, geometry, PDEs</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A density is secretly a norm</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(\sqrt{-2\log d}\)</span></div>
+    <p class="entry-desc">For one Gaussian, \(\sqrt{-2\log(d/\alpha)}\) is exactly the Mahalanobis norm \(\|\Sigma^{-1/2}(p-\mu)\|\), the distance in the Gaussian's own metric. Flattening sends one eigenvalue of that metric to infinity, and the norm degenerates into distance to a plane. The whole regulariser is that observation plus "the plane should be the surface".</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Flat Gaussians are old graphics</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">surfels</span></div>
+    <p class="entry-desc">A Gaussian whose covariance is almost rank 2 is a <em>surfel</em>: an oriented, blurry disc, the primitive of point-based rendering around 2000. SuGaR pushes 3D splatting back towards that idea through a penalty. Later work (2D Gaussian Splatting, 2024) builds the rank-2 constraint in from the start.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Why not just march cubes?</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">sparse vs dense</span></div>
+    <p class="entry-desc">Neural-distance methods get their mesh by evaluating a network on a dense 3D grid and tracing the zero level, so fine detail costs cubically many queries. Poisson needs only points on the surface. Its unknowns live on an octree refined just there, so the work scales with the surface area, not the volume, and the solve is one sparse SPD system.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Edit the mesh, the photo follows</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">linear binding</span></div>
+    <p class="entry-desc">Because each bound Gaussian's centre is a fixed convex combination of three vertices and its frame is the triangle's, posing a character's skeleton in Blender moves and rotates the Gaussians for free. The appearance stays photoreal, and nobody has to touch millions of ellipsoids.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>When a Gaussian's smallest covariance eigenvalue shrinks, its inverse covariance becomes the rank-one \(nn^{\top}/s^2\) and its density becomes a distance to a plane. So penalising disagreement with true distances forces the fog of Gaussians onto the surface, and a single sparse Poisson solve turns it into a mesh in minutes.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>SuGaR: Surface-Aligned Gaussian Splatting for Efficient 3D Mesh Reconstruction and High-Quality Mesh Rendering</strong>, by Antoine Guédon and Vincent Lepetit, 2023 (CVPR 2024).
+  <a href="https://arxiv.org/abs/2311.12775">arxiv.org/abs/2311.12775</a></p>
+  <p class="signoff">Note: the full PDF couldn't be opened when this page was made, so it was written from the abstract and the method as published, and quotes no benchmark tables. The interactive is a synthetic 2D toy, not the paper's code.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var W = 640, H = 360, K = 18, S1 = 22, LAM = 0.3, MARK = 7;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var rand = mulberry32(2311127);
+  var jit = [], cxs = [], k;
+  for (k = 0; k < K; k++) { jit.push(2 * rand() - 1); cxs.push(40 + k * (560 / (K - 1))); }
+
+  var w = 2 * Math.PI / 400;
+  function cy(x) { return 180 + 70 * Math.sin(w * x); }
+  function tangent(x) {
+    var d = 70 * w * Math.cos(w * x), n = Math.hypot(1, d);
+    return [1 / n, d / n];
+  }
+
+  var G = [];
+  function build(ratio, phi) {
+    G = [];
+    for (k = 0; k < K; k++) {
+      var x = cxs[k], t = tangent(x);
+      var ang = Math.atan2(t[1], t[0]) + phi * jit[k];
+      G.push({ mx: x, my: cy(x), ang: ang, c: Math.cos(ang), s: Math.sin(ang), a: S1, b: S1 * ratio });
+    }
+  }
+  function maha(g, px, py) {
+    var dx = px - g.mx, dy = py - g.my;
+    var u = dx * g.c + dy * g.s, v = -dx * g.s + dy * g.c;
+    return u * u / (g.a * g.a) + v * v / (g.b * g.b);
+  }
+  function dens(px, py) {
+    var d = 0;
+    for (var i = 0; i < G.length; i++) {
+      var m = maha(G[i], px, py);
+      if (m < 80) d += Math.exp(-0.5 * m);
+    }
+    return d;
+  }
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3";
+
+  var cv = document.getElementById("cG"), ctx = cv.getContext("2d");
+  var pat = (function () {
+    var t = document.createElement("canvas");
+    t.width = 6; t.height = 6;
+    var h = t.getContext("2d");
+    h.strokeStyle = INK; h.lineWidth = 1.3;
+    h.beginPath();
+    h.moveTo(-1, 1); h.lineTo(1, -1);
+    h.moveTo(0, 6); h.lineTo(6, 0);
+    h.moveTo(5, 7); h.lineTo(7, 5);
+    h.stroke();
+    return ctx.createPattern(t, "repeat");
+  })();
+
+  function draw() {
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, W, H);
+
+    // level set d >= lambda, hatched
+    var cell = 2, x, y;
+    ctx.fillStyle = pat;
+    for (y = 0; y < H; y += cell) for (x = 0; x < W; x += cell) {
+      if (dens(x + cell / 2, y + cell / 2) >= LAM) ctx.fillRect(x, y, cell, cell);
+    }
+
+    // true surface, dashed
+    ctx.save();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    for (x = 0; x <= W; x += 4) { if (x === 0) ctx.moveTo(x, cy(x)); else ctx.lineTo(x, cy(x)); }
+    ctx.stroke();
+    ctx.restore();
+
+    // 1-sigma outlines
+    ctx.strokeStyle = INK; ctx.lineWidth = 1;
+    for (k = 0; k < K; k++) {
+      var g = G[k];
+      ctx.beginPath();
+      ctx.ellipse(g.mx, g.my, g.a, Math.max(g.b, 0.5), g.ang, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+
+    // marked Gaussian: centre + normal arrow
+    var m = G[MARK], nx = -m.s, ny = m.c;
+    if (ny > 0) { nx = -nx; ny = -ny; } // point up the screen
+    var L = 42, ex = m.mx + L * nx, ey = m.my + L * ny;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(m.mx, m.my, 3.5, 0, 2 * Math.PI); ctx.fillStyle = INK; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(m.mx, m.my); ctx.lineTo(ex, ey); ctx.stroke();
+    var px = -ny, py = nx;
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - 9 * nx + 5 * px, ey - 9 * ny + 5 * py);
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - 9 * nx - 5 * px, ey - 9 * ny - 5 * py);
+    ctx.stroke();
+    ctx.font = "15px Oswald, sans-serif";
+    ctx.fillText("n", ex + 6, ey);
+  }
+
+  function stats() {
+    var offs = [], ferr = 0, fn = 0, x, side, t;
+    for (x = 60; x <= 580; x += 8) {
+      var tg = tangent(x), Nx = -tg[1], Ny = tg[0], y0 = cy(x);
+      // level-set offset on each side
+      for (side = -1; side <= 1; side += 2) {
+        var found = 60;
+        for (t = 0; t <= 60; t += 0.5) {
+          if (dens(x + side * t * Nx, y0 + side * t * Ny) < LAM) { found = t; break; }
+        }
+        offs.push(found);
+      }
+      // distance read from the density vs true distance
+      var ts = [-12, -8, -4, 0, 4, 8, 12];
+      for (var j = 0; j < ts.length; j++) {
+        var tt = ts[j], qx = x + tt * Nx, qy = y0 + tt * Ny;
+        var best = Infinity, gs = null;
+        for (k = 0; k < K; k++) { var mm = maha(G[k], qx, qy); if (mm < best) { best = mm; gs = G[k]; } }
+        var d = dens(qx, qy);
+        var f = d >= 1 ? 0 : Math.min(gs.a, gs.b) * Math.sqrt(-2 * Math.log(Math.max(d, 1e-300)));
+        ferr += Math.abs(f - Math.abs(tt)); fn++;
+      }
+    }
+    var mean = offs.reduce(function (a, b) { return a + b; }, 0) / offs.length;
+    var v = offs.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / offs.length;
+    return { off: mean, bump: Math.sqrt(v), ferr: ferr / fn };
+  }
+
+  var th = document.getElementById("th"), mis = document.getElementById("mis");
+  function update() {
+    var ratio = th.value / 100, phi = mis.value * Math.PI / 180;
+    document.getElementById("thv").textContent = ratio.toFixed(2);
+    document.getElementById("misv").textContent = mis.value + "°";
+    build(ratio, phi);
+    draw();
+    var g = G[MARK], a2 = g.a * g.a, b2 = g.b * g.b, c = g.c, s = g.s;
+    var sxx = a2 * c * c + b2 * s * s, sxy = (a2 - b2) * c * s, syy = a2 * s * s + b2 * c * c;
+    document.getElementById("oS").textContent = "[" + sxx.toFixed(0) + ", " + sxy.toFixed(0) + "; " + sxy.toFixed(0) + ", " + syy.toFixed(0) + "]";
+    document.getElementById("oE").textContent = a2.toFixed(0) + ", " + b2.toFixed(1);
+    var st = stats();
+    document.getElementById("oO").textContent = st.off.toFixed(1) + " px";
+    document.getElementById("oB").textContent = st.bump.toFixed(1) + " px";
+    document.getElementById("oF").textContent = st.ferr.toFixed(1) + " px";
+  }
+  th.addEventListener("input", update);
+  mis.addEventListener("input", update);
+  update();
+})();
+</script>
+</body>
+</html>
