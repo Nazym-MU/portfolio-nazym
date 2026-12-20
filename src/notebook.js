@@ -301,6 +301,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-18-sugar-surface-aligned-gaussian-splatting-for-effic.html",
         date: "2026-12-18",
     },
+    {
+        title: "Error-correcting codes",
+        blurb: "How adding a few carefully chosen check bits lets a receiver find and repair bits garbled in transmission, worked through with linear algebra on the classic code that sends 4 bits as 7 and fixes any single flipped bit.",
+        tags: ["paper of the day", "coding theory"],
+        file: "learning/paper-2026-12-20-introduction-to-coding-theory.html",
+        date: "2026-12-20",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

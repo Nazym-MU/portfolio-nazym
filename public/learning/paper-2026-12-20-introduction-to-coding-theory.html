@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introduction to Coding Theory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.6rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.rowlabel{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  margin:1rem 0 .4rem;
+}
+.rowlabel:first-child{margin-top:0}
+.bits{
+  display:grid;
+  grid-template-columns:repeat(7, 1fr);
+  gap:5px;
+  max-width:360px;
+  margin:0 auto;
+}
+.bits.four{grid-template-columns:repeat(4, 1fr);max-width:206px}
+.bit{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:1.15rem;
+  aspect-ratio:1 / 1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1.5px solid var(--ink);
+  background:var(--paper);
+  color:var(--ink);
+  min-width:0;
+  padding:0;
+  line-height:1;
+}
+button.bit{cursor:pointer}
+button.bit:focus-visible{outline:1px dotted var(--ink);outline-offset:3px}
+.bit.one{background:var(--ink);color:var(--paper)}
+.bit.err{outline:2.5px dashed var(--ink);outline-offset:2px}
+.bit.par{border-style:double;border-width:4px}
+.bit.hit{box-shadow:0 0 0 2px var(--paper), 0 0 0 4px var(--ink)}
+.idx{
+  display:grid;
+  grid-template-columns:repeat(7, 1fr);
+  gap:5px;
+  max-width:360px;
+  margin:.2rem auto 0;
+  font-family:var(--font-hand);
+  font-size:1.05rem;
+  color:var(--ink-soft);
+  text-align:center;
+}
+.hgrid{
+  display:grid;
+  grid-template-columns:repeat(7, 1fr);
+  gap:5px;
+  max-width:360px;
+  margin:0 auto;
+}
+.hcell{
+  font-family:var(--font-head);
+  font-size:.9rem;
+  text-align:center;
+  padding:.1rem 0;
+  border-left:1.5px solid transparent;
+  border-right:1.5px solid transparent;
+}
+.hcell.col{border-left-color:var(--ink);border-right-color:var(--ink)}
+.hcell.col.top{border-top:1.5px solid var(--ink)}
+.hcell.col.bot{border-bottom:1.5px solid var(--ink)}
+.bench .tools{text-align:center;margin-top:1rem}
+.bench .tools button{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.35rem .9rem;
+  cursor:pointer;
+  margin:.2rem;
+}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.verdict{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  text-align:center;
+  margin-top:.8rem;
+  line-height:1.35;
+}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  color:var(--ink-soft);
+  margin-top:.6rem;
+  max-width:var(--measure);
+  margin-left:auto;
+  margin-right:auto;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+  .bit{font-size:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a 7-bit word: filled = 1, outlined = 0, one flipped bit dashed -->
+    <svg class="strip" viewBox="0 0 420 60" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <rect x="14" y="10" width="44" height="44"/>
+      <rect x="72" y="10" width="44" height="44" fill="currentColor"/>
+      <rect x="130" y="10" width="44" height="44" fill="currentColor"/>
+      <rect x="188" y="10" width="44" height="44"/>
+      <rect x="246" y="10" width="44" height="44" stroke-dasharray="5 4"/>
+      <path d="M254 18l28 28M282 18l-28 28" stroke-width="1.5"/>
+      <rect x="304" y="10" width="44" height="44" fill="currentColor"/>
+      <rect x="362" y="10" width="44" height="44" fill="currentColor"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; Discrete Mathematics</p>
+      <h1>Coding Theory</h1>
+    </div>
+    <p class="tagline">Introduction to Coding Theory</p>
+    <p class="tagline-hand">R. Balakrishnan, S. Sridharan &middot; listed as 2019 &middot; 878 citations &middot;
+    <a href="https://doi.org/10.1016/0166-218x(83)90114-2">doi:10.1016/0166-218x(83)90114-2</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>Coding theory asks how to add a few redundant bits to a message so the receiver can detect and repair bits the channel flipped. The abstract on file for this entry turned out to describe a different text entirely (see the footer), so this page doesn't summarise this particular book. It teaches the core every introduction to the subject opens with: a <em>linear code</em> is a subspace, it is the kernel of a matrix, and decoding comes down to reading off which coset you landed in.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: flip a bit</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">bits get flipped</span></div>
+    <p class="entry-desc">Every real channel (radio, a scratched disc, DRAM hit by a cosmic ray) occasionally turns a 0 into a 1 or back. The cheapest fix is to send each bit three times and take a majority vote. That corrects any single flip, but two-thirds of what you transmit is overhead. The question is how to protect a message with far less redundancy, and how to decode quickly.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">codes are subspaces</span></div>
+    <p class="entry-desc">Treat bits as numbers modulo 2, so a block of \(n\) bits is a vector and adding two blocks is bitwise XOR. Choose the allowed transmitted blocks (the <em>codewords</em>) to form a subspace: the set of vectors that a fixed small <em>parity-check matrix</em> sends to zero. Multiplying a received block by that matrix gives a short vector, the <em>syndrome</em>, which is zero for any valid codeword and otherwise depends only on <em>which bits were flipped</em>, not on the message. A look-up from syndrome to error pattern decodes it.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">4 bits in 7, 1 error fixed</span></div>
+    <p class="entry-desc">The classic example is the Hamming code: 4 message bits go out as 7, any single flip is corrected, and the syndrome is literally the position of the flipped bit written in binary. Repetition needs 12 bits to protect the same 4 bits against one error per 3-bit group; Hamming needs 7. It is also <em>perfect</em>: every one of the \(2^7=128\) possible received blocks is within one flip of exactly one codeword, so there is no wasted redundancy at all.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Kernel, rank–nullity, cosets</b></p>
+
+  <p>Everything happens over \(\mathbb F_2=\{0,1\}\), the field with two elements: addition is XOR, multiplication is AND, and \(1+1=0\), so every vector is its own negative. A received block is a vector in \(\mathbb F_2^n\). Two measures of size replace the Euclidean norm. The <em>Hamming weight</em> \(\operatorname{wt}(x)\) counts the 1s in \(x\); the <em>Hamming distance</em> \(d(x,y)=\operatorname{wt}(x+y)\) counts the positions where \(x\) and \(y\) differ. It is a genuine metric (the triangle inequality holds), though not induced by any inner product.</p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(C\subseteq\mathbb F_2^n,\ \dim C=k\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">the code</span></div>
+    <p class="entry-desc">A <em>linear \([n,k]\) code</em> is a \(k\)-dimensional subspace of \(\mathbb F_2^n\). It has \(2^k\) codewords, each carrying \(k\) bits of message in \(n\) transmitted bits. The <em>rate</em> \(k/n\) is the fraction that is payload.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(G\in\mathbb F_2^{k\times n}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">generator · encodes</span></div>
+    <p class="entry-desc">Its rows are a basis of \(C\). A message row vector \(m\in\mathbb F_2^k\) is sent as \(c=mG\). Row-reducing (and permuting coordinates if needed) puts it in <em>systematic</em> form \(G=[\,I_k\mid P\,]\), with \(I_k\) the identity and \(P\) a \(k\times(n-k)\) block, so the message appears verbatim followed by \(n-k\) check bits.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(H\in\mathbb F_2^{(n-k)\times n}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">parity check · decodes</span></div>
+    <p class="entry-desc">A full-rank matrix with \(C=\ker H=\{x: Hx^{\top}=0\}\). Each row is one parity equation every codeword satisfies. From the systematic \(G\), take \(H=[\,P^{\top}\mid I_{n-k}\,]\). Then \(GH^{\top}=P+P=0\) (characteristic 2 is what makes \(-P=P\)). By rank–nullity, \(\dim\ker H=n-(n-k)=k\), so the kernel is exactly \(C\), not something larger.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: repetition as a linear code</span>
+    <p>Send one bit three times: \(n=3,\ k=1\), \(G=(1\ 1\ 1)=[\,1\mid 1\ 1\,]\), so \(P=(1\ 1)\) and</p>
+    $$H=\begin{pmatrix}1&1&0\\1&0&1\end{pmatrix},\qquad GH^{\top}=(1{+}1,\ 1{+}1)=(0,\ 0).$$
+    <p>Row 1 says "bit 1 = bit 2", row 2 says "bit 1 = bit 3". Flip bit 2 of \(111\) to get \(101\): \(H(1,0,1)^{\top}=(1,0)^{\top}\), which is column 2 of \(H\). The syndrome names the bad position.</p>
+  </div>
+
+  <h3 class="sub">Minimum distance is a statement about columns of \(H\)</h3>
+
+  <p>The <em>minimum distance</em> \(d\) of a code is the smallest Hamming distance between two distinct codewords. Because \(C\) is a subspace, \(c-c'\) is again a codeword, so</p>
+  $$d=\min_{c\ne c'\in C} d(c,c')=\min_{0\ne c\in C}\operatorname{wt}(c).$$
+  <p>Now write \(h_1,\dots,h_n\in\mathbb F_2^{\,n-k}\) for the columns of \(H\). For any \(x\), \(Hx^{\top}=\sum_{i:\,x_i=1}h_i\). So a codeword of weight \(w\) is exactly a set of \(w\) columns summing to zero, which over \(\mathbb F_2\) is a linear dependence. Hence:</p>
+  $$d=\text{the smallest number of linearly dependent columns of }H.$$
+  <p>Why \(d\) matters: if \(d\ge 2t+1\), the Hamming balls of radius \(t\) around distinct codewords are disjoint (otherwise the triangle inequality would put two codewords within \(2t\) of each other). So "decode to the nearest codeword" corrects every pattern of up to \(t=\lfloor (d-1)/2\rfloor\) flips.</p>
+
+  <h3 class="sub">The fact that does the work: syndromes label cosets</h3>
+
+  <p>Send \(c\in C\); the channel adds an error vector \(e\) (1s where bits flipped), and you receive \(y=c+e\). The syndrome is</p>
+  $$s=Hy^{\top}=Hc^{\top}+He^{\top}=He^{\top}\in\mathbb F_2^{\,n-k}.$$
+  <p>The message has vanished; \(s\) depends only on the error. Structurally, \(H:\mathbb F_2^n\to\mathbb F_2^{\,n-k}\) is a surjective linear map with kernel \(C\), so by the first isomorphism theorem \(\mathbb F_2^n/C\cong\mathbb F_2^{\,n-k}\). The \(2^{n-k}\) cosets \(y+C\) correspond one-to-one with the \(2^{n-k}\) syndromes. Decoding is: compute \(s\), look up the lowest-weight vector in that coset (the <em>coset leader</em>, the most likely error), subtract it. You store a table of \(2^{n-k}\) entries instead of comparing against all \(2^k\) codewords.</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 150" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <defs>
+        <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <g font-family="Oswald, sans-serif" font-size="11" fill="currentColor" stroke="none" text-anchor="middle">
+        <text x="105" y="14">1</text><text x="145" y="14">2</text><text x="185" y="14">3</text><text x="225" y="14">4</text><text x="265" y="14">5</text><text x="305" y="14">6</text><text x="345" y="14">7</text>
+        <text x="45" y="47" text-anchor="end">4s</text><text x="45" y="82" text-anchor="end">2s</text><text x="45" y="117" text-anchor="end">1s</text>
+      </g>
+      <!-- H: column j = binary of j; filled square = 1 -->
+      <g stroke-width="1.5">
+        <!-- row 4s: 0001111 -->
+        <rect x="93" y="30" width="24" height="24"/><rect x="133" y="30" width="24" height="24"/><rect x="173" y="30" width="24" height="24"/>
+        <rect x="213" y="30" width="24" height="24" fill="currentColor"/><rect x="253" y="30" width="24" height="24" fill="currentColor"/><rect x="293" y="30" width="24" height="24" fill="currentColor"/><rect x="333" y="30" width="24" height="24" fill="currentColor"/>
+        <!-- row 2s: 0110011 -->
+        <rect x="93" y="65" width="24" height="24"/><rect x="133" y="65" width="24" height="24" fill="currentColor"/><rect x="173" y="65" width="24" height="24" fill="currentColor"/>
+        <rect x="213" y="65" width="24" height="24"/><rect x="253" y="65" width="24" height="24"/><rect x="293" y="65" width="24" height="24" fill="currentColor"/><rect x="333" y="65" width="24" height="24" fill="currentColor"/>
+        <!-- row 1s: 1010101 -->
+        <rect x="93" y="100" width="24" height="24" fill="currentColor"/><rect x="133" y="100" width="24" height="24"/><rect x="173" y="100" width="24" height="24" fill="currentColor"/>
+        <rect x="213" y="100" width="24" height="24"/><rect x="253" y="100" width="24" height="24" fill="currentColor"/><rect x="293" y="100" width="24" height="24"/><rect x="333" y="100" width="24" height="24" fill="currentColor"/>
+      </g>
+      <!-- column 5 boxed -->
+      <rect x="246" y="23" width="38" height="108" stroke-dasharray="5 4"/>
+      <!-- syndrome -->
+      <path d="M375 77h26" /><path d="M395 71l6 6-6 6"/>
+      <rect x="415" y="30" width="24" height="24" fill="url(#hatch)" stroke-width="1.5"/>
+      <rect x="415" y="65" width="24" height="24" stroke-width="1.5"/>
+      <rect x="415" y="100" width="24" height="24" fill="url(#hatch)" stroke-width="1.5"/>
+      <text x="427" y="145" font-family="Oswald, sans-serif" font-size="11" text-anchor="middle" fill="currentColor" stroke="none">s = 101</text>
+    </svg>
+    <figcaption>the Hamming parity-check matrix: column j is j in binary (filled = 1). a flip at position 5 gives syndrome 101 = column 5.</figcaption>
+  </figure>
+
+  <h3 class="sub">The Hamming code, \([7,4,3]\)</h3>
+
+  <p>Take \(n-k=3\) and let \(H\) be the \(3\times 7\) matrix whose columns are <em>all seven nonzero vectors</em> of \(\mathbb F_2^3\), ordered so column \(j\) is \(j\) in binary (above). The columns are distinct and nonzero, so no one or two of them are dependent, and \(h_1+h_2=h_3\) (that is, \(001+010=011\)) is a dependent triple. So \(d=3\) and \(t=1\). A single flip at position \(i\) gives \(s=He_i^{\top}=h_i\), which is \(i\) in binary: the syndrome is the address.</p>
+  <p>Perfection is a counting identity. A radius-1 ball in \(\mathbb F_2^7\) holds \(1+7=8\) vectors, there are \(2^4=16\) codewords, and \(16\cdot 8=128=2^7\). Equivalently, each of the 8 cosets has a unique coset leader of weight \(\le 1\). In general the <em>Hamming bound</em> \(2^k\sum_{i\le t}\binom{n}{i}\le 2^n\) holds for every code correcting \(t\) errors, and Hamming codes meet it with equality.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: decode one flip</span>
+    <p>\(c=0110011\) is a codeword: row "4s" checks positions 4–7, \(0{+}0{+}1{+}1=0\); row "2s" checks 2,3,6,7, \(1{+}1{+}1{+}1=0\); row "1s" checks 1,3,5,7, \(0{+}1{+}0{+}1=0\).</p>
+    <p>Flip position 5: \(y=0110111\). The same three sums are \(0{+}1{+}1{+}1=1\), \(1{+}1{+}1{+}1=0\), \(0{+}1{+}1{+}1=1\), so \(s=101_2=5\). Flip bit 5 back and you have \(c\).</p>
+  </div>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Flip a Bit, Read the Syndrome</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>Hamming [7,4] decoder</b></p>
+
+  <p>Set four message bits. They sit at positions 3, 5, 6, 7 of the codeword; positions 1, 2, 4 (double borders) are check bits chosen so that \(Hc^{\top}=0\). Tap bits in the <em>received</em> row to play the noisy channel. The decoder computes \(s=Hy^{\top}\), boxes the matching column of \(H\), and flips that position.</p>
+  <p><strong>Try:</strong> flip any one bit, then a second one. <strong>Notice:</strong> one flip is always repaired, whichever bit (check bits included). Two flips give a nonzero syndrome that points to a <em>third</em> position, because \(h_i+h_j=h_\ell\) for some \(\ell\). The decoder confidently "fixes" the wrong bit and lands on a different codeword. Distance 3 buys one correction, no more.</p>
+
+  <div class="bench">
+    <p class="rowlabel">Message \(m\) (tap to toggle)</p>
+    <div class="bits four" id="msg"></div>
+
+    <p class="rowlabel">Sent codeword \(c\)</p>
+    <div class="bits" id="sent"></div>
+    <div class="idx" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+
+    <p class="rowlabel">Received \(y=c+e\) (tap to flip)</p>
+    <div class="bits" id="recv"></div>
+
+    <p class="rowlabel">Parity-check matrix \(H\)</p>
+    <div class="hgrid" id="hmat"></div>
+
+    <p class="rowlabel">Decoded codeword</p>
+    <div class="bits" id="dec"></div>
+
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">flips by the channel \(\operatorname{wt}(e)\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lw">0</span></div>
+      <div class="entry"><span class="entry-name">syndrome \(s=Hy^{\top}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="ls">000</span></div>
+      <div class="entry"><span class="entry-name">decoded message</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="lm">–</span></div>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <div class="tools"><button type="button" id="clr">Clear channel errors</button></div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Connections<b>Standard results</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">The dual code, and a Fourier transform</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(C^\perp\)</span></div>
+    <p class="entry-desc">Use the bilinear form \(x\cdot y=\sum x_iy_i \bmod 2\). It's symmetric and nondegenerate but not positive: \(1100\cdot1100=0\), so nonzero vectors can be orthogonal to themselves. The <em>dual</em> \(C^\perp=\{y: y\cdot c=0\ \forall c\in C\}\) is precisely the row space of \(H\), with \(\dim C^\perp=n-k\). For Hamming, the dual is the \([7,3]\) <em>simplex code</em>, in which every nonzero codeword has weight exactly 4.</p>
+    <p class="entry-desc">The <em>MacWilliams identity</em> computes the weight distribution of \(C^\perp\) from that of \(C\). Its proof is Fourier analysis on the group \(\mathbb F_2^n\), whose characters form the Hadamard matrix \(\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)^{\otimes n}\), the same tensor power as the \(n\)-qubit Hadamard gate up to a factor \(2^{-n/2}\).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Hamming → Steane's quantum code</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">[[7,1,3]]</span></div>
+    <p class="entry-desc">The rows of the Hamming \(H\) are orthogonal to each other <em>and to themselves</em>: \(HH^{\top}=0\), i.e. the simplex code sits inside Hamming, \(C^\perp\subseteq C\). The CSS construction (Calderbank–Shor–Steane) turns each row \(h\) into two operators on 7 qubits: \(X^{h}=\bigotimes_i X^{h_i}\) and \(Z^{h}=\bigotimes_i Z^{h_i}\), tensor products of single-qubit Pauli matrices. \(X^{h}\) and \(Z^{h'}\) anticommute on each qubit where both act, so they commute overall iff \(h\cdot h'=0\). That's exactly \(HH^{\top}=0\). The six commuting Hermitian unitaries have a common \(+1\) eigenspace of dimension \(2^{7-6}=2\): one protected qubit that survives any single-qubit error. The syndrome is now a vector of measured eigenvalues.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Perfect codes are almost nonexistent</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">Hamming, Golay</span></div>
+    <p class="entry-desc">Meeting the Hamming bound exactly is a sphere-packing miracle in a discrete space. For binary codes, apart from trivial cases (repetition codes of odd length, the whole space), the only perfect codes have the parameters of the Hamming codes \([2^r{-}1,\,2^r{-}1{-}r,\,3]\) or of the \([23,12,7]\) binary Golay code. This was a theorem of Tietäväinen and van Lint in the 1970s.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Vandermonde gives the best possible distance</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\(d=n-k+1\)</span></div>
+    <p class="entry-desc">The <em>Singleton bound</em> \(d\le n-k+1\) holds for every code: \(H\) has \(n-k\) rows, so any \(n-k+1\) columns are dependent. Over a larger finite field, take \(H\) to be a Vandermonde matrix with rows \((\alpha_1^j,\dots,\alpha_n^j)\), \(j=0,\dots,n-k-1\), and distinct \(\alpha_i\). Any \(n-k\) of its columns form a square Vandermonde matrix with nonzero determinant \(\prod_{i&lt;j}(\alpha_j-\alpha_i)\), so the bound is met. Up to equivalence these are Reed–Solomon codes, used in QR codes, CDs and deep-space links.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>A linear code is the kernel of a parity-check matrix \(H\), so \(Hy^{\top}\) kills the message and keeps only the error. The code corrects \(t\) flips exactly when every \(2t\) columns of \(H\) are linearly independent.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>Introduction to Coding Theory</strong>, by R. Balakrishnan and S. Sridharan, <em>Discrete Mathematics</em> (listed as 2019).
+  <a href="https://doi.org/10.1016/0166-218x(83)90114-2">doi.org/10.1016/0166-218x(83)90114-2</a></p>
+  <p class="signoff">No PDF was available, so this page could only work from the abstract, and the abstract on file doesn't belong to this work. It is a course description for a data-science class (spectral graph theory, manifold learning, the Koopman operator). The metadata also disagrees with itself: the DOI is from 1983, but the listed year is 2019. Nothing here comes from the book's text. The page covers standard material that any introduction to coding theory treats (linear codes, parity checks, syndromes, the Hamming code). The connections in section IV are well-known results, not claims from this book.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  // Column j of H is j in binary, rows = (4s, 2s, 1s).
+  var H = [
+    [0,0,0,1,1,1,1],
+    [0,1,1,0,0,1,1],
+    [1,0,1,0,1,0,1]
+  ];
+  var DATA_POS = [2, 4, 5, 6];   // 0-based positions 3,5,6,7
+  var PAR_POS = [0, 1, 3];       // 0-based positions 1,2,4
+
+  var m = [1, 0, 1, 1];
+  var e = [0,0,0,0,0,0,0];
+
+  function encode(msg) {
+    var c = [0,0,0,0,0,0,0], i;
+    for (i = 0; i < 4; i++) c[DATA_POS[i]] = msg[i];
+    c[0] = c[2] ^ c[4] ^ c[6];   // checks 1,3,5,7
+    c[1] = c[2] ^ c[5] ^ c[6];   // checks 2,3,6,7
+    c[3] = c[4] ^ c[5] ^ c[6];   // checks 4,5,6,7
+    return c;
+  }
+  function syndrome(y) {
+    return H.map(function (row) {
+      var s = 0;
+      for (var j = 0; j < 7; j++) s ^= row[j] & y[j];
+      return s;
+    });
+  }
+
+  var msgEl = document.getElementById("msg"),
+      sentEl = document.getElementById("sent"),
+      recvEl = document.getElementById("recv"),
+      decEl = document.getElementById("dec"),
+      hEl = document.getElementById("hmat");
+
+  function cell(tag, val, extra) {
+    var el = document.createElement(tag);
+    el.className = "bit" + (val ? " one" : "") + (extra ? " " + extra : "");
+    el.textContent = val;
+    if (tag === "button") el.type = "button";
+    return el;
+  }
+
+  function render() {
+    var c = encode(m), i, j;
+    var y = c.map(function (b, k) { return b ^ e[k]; });
+    var s = syndrome(y);
+    var pos = s[0] * 4 + s[1] * 2 + s[2];          // 1..7, or 0
+    var d = y.slice();
+    if (pos) d[pos - 1] ^= 1;
+    var mHat = DATA_POS.map(function (p) { return d[p]; });
+    var w = e.reduce(function (a, b) { return a + b; }, 0);
+
+    msgEl.innerHTML = "";
+    m.forEach(function (b, k) {
+      var el = cell("button", b);
+      el.setAttribute("aria-label", "message bit " + (k + 1) + ", currently " + b);
+      el.addEventListener("click", function () { m[k] ^= 1; render(); });
+      msgEl.appendChild(el);
+    });
+
+    sentEl.innerHTML = "";
+    c.forEach(function (b, k) {
+      sentEl.appendChild(cell("div", b, PAR_POS.indexOf(k) >= 0 ? "par" : ""));
+    });
+
+    recvEl.innerHTML = "";
+    y.forEach(function (b, k) {
+      var el = cell("button", b, e[k] ? "err" : "");
+      el.setAttribute("aria-label", "received bit " + (k + 1) + ", currently " + b + (e[k] ? ", flipped by channel" : ""));
+      el.addEventListener("click", function () { e[k] ^= 1; render(); });
+      recvEl.appendChild(el);
+    });
+
+    hEl.innerHTML = "";
+    for (i = 0; i < 3; i++) for (j = 0; j < 7; j++) {
+      var hc = document.createElement("div");
+      var on = pos && j === pos - 1;
+      hc.className = "hcell" + (on ? " col" : "") + (on && i === 0 ? " top" : "") + (on && i === 2 ? " bot" : "");
+      hc.textContent = H[i][j];
+      hEl.appendChild(hc);
+    }
+
+    decEl.innerHTML = "";
+    d.forEach(function (b, k) {
+      decEl.appendChild(cell("div", b, pos && k === pos - 1 ? "hit" : ""));
+    });
+
+    document.getElementById("lw").textContent = w;
+    document.getElementById("ls").textContent = s.join("") + (pos ? "  → position " + pos : "  → accept");
+    document.getElementById("lm").textContent = mHat.join("") + (mHat.join("") === m.join("") ? " ✓" : " ✗");
+
+    var v;
+    if (w === 0) v = "no errors: syndrome zero, codeword accepted as is.";
+    else if (w === 1) v = "one flip: the syndrome is its position in binary, so it is repaired.";
+    else if (mHat.join("") === m.join("") && d.join("") === c.join("")) v = "lucky: the errors happened to cancel out.";
+    else if (!pos) v = w + " flips that form a codeword: invisible to H, wrong message accepted.";
+    else v = w + " flips look like one flip somewhere else: the decoder lands on the wrong codeword.";
+    document.getElementById("verdict").textContent = v;
+  }
+
+  document.getElementById("clr").addEventListener("click", function () {
+    e = [0,0,0,0,0,0,0]; render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
