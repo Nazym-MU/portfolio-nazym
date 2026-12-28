@@ -308,6 +308,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-20-introduction-to-coding-theory.html",
         date: "2026-12-20",
     },
+    {
+        title: "AI in the quantum domain",
+        blurb: "A review of what quantum physics and machine learning can do for each other, including a learning agent that decides by wandering at random through its memories and could, on a quantum computer, reach each decision in roughly the square root of the usual number of steps.",
+        tags: ["paper of the day", "quantum"],
+        file: "learning/paper-2026-12-26-machine-learning-artificial-intelligence-in-the-qu.html",
+        date: "2026-12-26",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

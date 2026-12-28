@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machine Learning &amp; AI in the Quantum Domain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.4rem, 7vw, 4.2rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial output{display:inline-block;min-width:1.4em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.bench canvas{
+  width:min(460px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+  background:var(--paper);
+}
+.bench figure{margin:0 auto}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  line-height:1.4;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.6rem auto 0;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a small network of memories; filled nodes are actions -->
+    <svg class="strip" viewBox="0 0 420 70" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M30 35 100 14M30 35 100 56M100 14 180 35M100 56 180 35M100 14v42M180 35 260 14M180 35 260 56M260 14 330 20M260 56 330 52M260 14v42M330 20 392 35M330 52 392 35"/>
+      <g fill="var(--paper)"><circle cx="30" cy="35" r="9"/><circle cx="100" cy="14" r="9"/><circle cx="100" cy="56" r="9"/><circle cx="180" cy="35" r="9"/><circle cx="260" cy="14" r="9"/><circle cx="260" cy="56" r="9"/></g>
+      <g fill="currentColor"><circle cx="330" cy="20" r="9"/><circle cx="330" cy="52" r="9"/><circle cx="392" cy="35" r="9"/></g>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; Rep. Prog. Phys. 2018</p>
+      <h1>AI in the Quantum Domain</h1>
+    </div>
+    <p class="tagline">Machine learning &amp; artificial intelligence in the quantum domain: a review of recent progress</p>
+    <p class="tagline-hand">Vedran Dunjko, Hans J. Briegel &middot; 2018 &middot; 788 citations &middot;
+    <a href="https://doi.org/10.1088/1361-6633/aab406">doi:10.1088/1361-6633/aab406</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>This 67-page review maps what quantum physics and machine learning can do for each other, from learning algorithms that run laboratory experiments to learning agents that think on a quantum computer.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: lift the spectrum</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">one name, four fields</span></div>
+    <p class="entry-desc">“Quantum machine learning” gets used for very different things. The review separates four: ordinary learning algorithms applied to quantum experiments; learning when the data points are themselves quantum states; quantum computers speeding up learning from ordinary data; and <em>agents</em>, programs that learn by acting in an environment and collecting rewards, whose thinking or surroundings are quantum. For each, it asks what is really gained: fewer examples, less computing time, or nothing.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">learning as linear algebra</span></div>
+    <p class="entry-desc">A quantum computer applies unitary matrices to a unit vector whose length doubles with every quantum bit added. So the recipe is to find the matrix problem that makes a learning method slow, and rewrite it as unitaries acting on such a vector. This page follows the authors' own example. Their agent decides what to do by wandering at random through a network of memories; replacing that random walk with a unitary makes each decision quadratically faster.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">real gains, fine print</span></div>
+    <p class="entry-desc">The gains depend on what you count. The agent's thinking time drops to roughly its square root, so about 10,000 steps become about 100. Some matrix problems could become exponentially faster, but only if the data is already loaded in a quantum-readable memory, the matrix is well behaved, and you don't need to read out the whole answer. In the standard model of learning from examples with no assumption on how they are distributed, quantum examples bring no real reduction in how many you need.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Two reflections make a rotation</b></p>
+
+  <p>The agent's memory is a network of \(N\) <em>clips</em>: remembered situations, remembered actions, or combinations of them. Seeing something starts a random walk on this network. The walk runs until it has forgotten where it began, then the agent looks at the clip it is on. If that clip is an action, the agent does it; if not, it walks again. Learning means adjusting the walk's probabilities after rewards.</p>
+
+  <figure>
+    <svg viewBox="0 0 440 190" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M50 90 150 40M50 90 150 140M150 40 250 90M150 140 250 90M150 40v100M250 90 360 35M250 90 360 90M250 90 360 145M150 40 360 35M150 140 360 145"/>
+      <g fill="var(--paper)"><circle cx="50" cy="90" r="16"/><circle cx="150" cy="40" r="16"/><circle cx="150" cy="140" r="16"/><circle cx="250" cy="90" r="16"/></g>
+      <g fill="currentColor"><circle cx="360" cy="35" r="16"/><circle cx="360" cy="90" r="16"/><circle cx="360" cy="145" r="16"/></g>
+      <g font-family="Oswald, sans-serif" font-size="14" letter-spacing="1.5" fill="currentColor" stroke="none" text-anchor="middle">
+        <text x="50" y="130">SEEN</text><text x="200" y="182">MEMORIES</text><text x="360" y="182">ACTIONS</text>
+      </g>
+    </svg>
+    <figcaption>the agent thinks by walking at random until it lands on a filled node</figcaption>
+  </figure>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(P\in\mathbb R^{N\times N}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">column-stochastic</span></div>
+    <p class="entry-desc">The walk. \(P_{ij}\ge 0\) is the probability of stepping from clip \(j\) to clip \(i\), so columns sum to 1. Its fixed vector \(\pi\), with \(P\pi=\pi\), is the <em>stationary distribution</em>: where the walker is likely to be after a long time.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(D_{ij}=\sqrt{P_{ij}P_{ji}}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">symmetric</span></div>
+    <p class="entry-desc">\(P\) isn't symmetric, but the agent's walk is <em>reversible</em>: in the long run it goes \(j\to i\) as often as \(i\to j\), so \(P_{ij}\pi_j=P_{ji}\pi_i\). That makes \(P\) similar to a symmetric matrix, \(D=\operatorname{diag}(\pi)^{-1/2}\,P\,\operatorname{diag}(\pi)^{1/2}\). So \(P\)'s eigenvalues are real, and \(D\) has orthonormal eigenvectors. The one with eigenvalue 1 is \(\sqrt{\pi}\), taken entrywise, which is a unit vector: a legal quantum state.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\delta=1-|\lambda_2|\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">spectral gap</span></div>
+    <p class="entry-desc">\(\lambda_2\) is the second-largest eigenvalue in size. After \(t\) steps, the memory of the starting clip has shrunk like \(|\lambda_2|^t\approx e^{-\delta t}\). So the walk needs about \(1/\delta\) steps to settle, up to logarithmic factors.</p>
+  </div>
+
+  <h3 class="sub">Turning the walk into a unitary</h3>
+
+  <p>\(P\) loses information, so it can't be a quantum evolution. Szegedy's construction works on pairs of clips instead, in \(\mathbb C^N\otimes\mathbb C^N\). Attach to each clip \(j\) a superposition of its possible next steps, and call the map that does this \(A\):</p>
+  $$A|j\rangle=|j\rangle\otimes\sum_i\sqrt{P_{ij}}\,|i\rangle .$$
+  <p>\(A\) is an isometry (\(A^\dagger A=I\)), because each column of \(P\) sums to 1. Let \(S\) swap the two copies, \(S|j\rangle|i\rangle=|i\rangle|j\rangle\). Comparing entries gives the key identity \(A^\dagger S A=D\). The quantum walk step is</p>
+  $$U=S\,(2AA^\dagger-I).$$
+  <p>Both factors are reflections (Hermitian, squaring to \(I\)): \(2AA^\dagger-I\) reflects about the range of \(A\), and \(S\) reflects about the swap-symmetric vectors.</p>
+
+  <div class="callout">
+    <span class="callout-label">The spectral fact that does the work: \(\lambda=\cos\theta\)</span>
+    <p>Take a unit eigenvector \(Dv=\lambda v\). Using \(A^\dagger SA=D\),</p>
+    $$\begin{aligned}U(Av)&=SAv,\\ U(SAv)&=2\lambda\,SAv-Av.\end{aligned}$$
+    <p>So \(U\) maps the plane spanned by \(Av\) and \(SAv\) to itself, acting there as \(\begin{pmatrix}0&-1\\1&2\lambda\end{pmatrix}\). Its eigenvalues solve \(\mu^2-2\lambda\mu+1=0\), giving</p>
+    $$\mu=\lambda\pm i\sqrt{1-\lambda^2}=e^{\pm i\theta},\qquad \cos\theta=\lambda .$$
+    <p>Each real eigenvalue of \(P\) becomes a rotation angle of \(U\). For \(\lambda=1\) the plane collapses to a line, and \(A\sqrt\pi\) is left fixed.</p>
+  </div>
+
+  <h3 class="sub">Why that gives a square root</h3>
+
+  <p>Near \(\theta=0\) the cosine is flat: \(\cos\theta\ge 1-\theta^2/2\). Assume the eigenvalues are non-negative, which you can force by letting the walker stay put half the time. Then \(\cos\theta_2=1-\delta\) gives</p>
+  $$\theta_2\;\ge\;\sqrt{2\delta}.$$
+  <p>A tiny gap between eigenvalues becomes a much larger gap between angles. <em>Phase estimation</em>, the quantum routine that reads off a unitary's eigenvalue angle, needs about \(1/\theta\) uses of \(U\) to tell angle \(\theta\) from 0. So about \(1/\sqrt\delta\) uses are enough to separate the stationary state from everything else, where the classical walk needs \(1/\delta\) steps to reach it.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example</span>
+    <p>Two clips, switching with probability 0.1: \(P=\begin{pmatrix}0.9&0.1\\0.1&0.9\end{pmatrix}\). The eigenvalues are \(1\) and \(0.8\), so \(\delta=0.2\), while \(\theta_2=\arccos 0.8\approx0.644\) radians.</p>
+    <p>Now switch with probability 0.005. Then \(\lambda_2=0.99\) and \(\delta=0.01\), but \(\theta_2\approx0.141\). The time scales are \(1/\delta=100\) and \(1/\theta_2\approx7\).</p>
+  </div>
+
+  <h3 class="sub">The same trick again, to land on an action</h3>
+
+  <p>Separating out the stationary state amounts to a reflection about it: flip the sign of every component with a nonzero angle. Let \(\varepsilon\) be the total stationary probability of the action clips. Classically you retry about \(1/\varepsilon\) times before landing on one. Alternating the reflection about the stationary state with a sign flip on the action clips is again a product of two reflections, so again a rotation. It turns the state towards the actions in about \(1/\sqrt\varepsilon\) rounds; this is <em>amplitude amplification</em>, the engine of Grover's search. Altogether, up to logarithms:</p>
+  $$\underbrace{\frac1\delta\cdot\frac1\varepsilon}_{\text{classical agent}}\quad\longrightarrow\quad\underbrace{\frac1{\sqrt\delta}\cdot\frac1{\sqrt\varepsilon}}_{\text{quantum agent}}$$
+  <p>The fine print: the agent needs an efficient way to prepare one copy of the stationary state to start from. The paper says this is possible in many cases for this kind of memory.</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Lift the Spectrum onto the Circle</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>Eigenvalue to angle</b></p>
+
+  <p>Here the memory is a ring of \(N\) clips. At each step the walker stays put with probability ½, or moves to either neighbour with probability ¼ each. The open dots on the horizontal axis are the eigenvalues of \(P\). Each is lifted straight up to the unit circle, where its angle from the axis is \(\theta\), the rotation angle of \(U\). The filled square is \(\lambda=1\).</p>
+  <p><strong>Try:</strong> drag \(N\) from 3 to 40. <strong>Notice:</strong> the thick segment on the axis (\(\delta\)) all but vanishes, while the thick arc above it (\(\theta_2\)) stays easy to see. Doubling \(N\) roughly quadruples \(1/\delta\) but only doubles \(1/\theta_2\).</p>
+
+  <div class="bench">
+    <div class="dial">
+      <label for="nn">N = <output id="nv" for="nn">12</output></label>
+      <input id="nn" type="range" min="3" max="40" value="12" step="1">
+    </div>
+    <figure>
+      <canvas id="cv" width="640" height="600" role="img" aria-label="Eigenvalues of the walk on a horizontal axis, each lifted to a point on the unit circle"></canvas>
+      <figcaption>thick segment: the gap \(\delta\) &middot; thick arc: the angle \(\theta_2\)</figcaption>
+    </figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">gap \(\delta\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oD">–</span></div>
+      <div class="entry"><span class="entry-name">angle \(\theta_2\) (radians)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oT">–</span></div>
+      <div class="entry"><span class="entry-name">classical time scale \(1/\delta\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oC">–</span></div>
+      <div class="entry"><span class="entry-name">quantum time scale \(1/\theta_2\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oQ">–</span></div>
+      <div class="entry"><span class="entry-name">one decision, if 1 clip is an action (\(\varepsilon=1/N\))</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oA">–</span></div>
+    </div>
+  </div>
+  <p>The last row compares \(1/(\delta\varepsilon)\) with \(1/\sqrt{\delta\varepsilon}\). These are scalings with constants and logarithms dropped, not exact step counts.</p>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>From the rest of the review</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Thinking faster can decide whether you learn at all</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">same choices, sooner</span></div>
+    <p class="entry-desc">The quantum agent picks every action with the same probability as the classical one, so it needs just as many rounds of trial and error. But if the world changes while the agent is still thinking, a slow agent sees only a blurred average and can't learn from it. A faster one can learn before things change.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">A state can act as a Hamiltonian</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">data as dynamics</span></div>
+    <p class="entry-desc">A <em>density matrix</em> \(\rho\) describes a possibly uncertain quantum state; it is positive semidefinite with trace 1. Being Hermitian, it could also serve as a Hamiltonian, the generator of the unitary \(e^{-i\rho t}\). You can apply that unitary to another state \(\sigma\) without ever learning \(\rho\)'s entries. Put a copy of \(\rho\) beside \(\sigma\), evolve both under the swap operator \(S\) for a short time \(\Delta t\), and discard the copy (the partial trace \(\operatorname{Tr}_B\)):</p>
+    $$\operatorname{Tr}_B\!\big[e^{-iS\Delta t}(\sigma\otimes\rho)e^{iS\Delta t}\big]=\sigma-i\Delta t\,[\rho,\sigma]+O(\Delta t^2).$$
+    <p class="entry-desc">That is one small step of evolution under \(\rho\). Reaching time \(t\) with error \(\epsilon\) takes about \(t^2/\epsilon\) copies. If \(\rho\) encodes a data covariance matrix, phase estimation on \(e^{-i\rho t}\) samples its large eigenvalues and their eigenvectors: principal component analysis. It pays off when a few eigenvalues dominate, that is, when \(\rho\) is close to low rank.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Exponentially big states need few examples</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">linear in qubits</span></div>
+    <p class="entry-desc">The density matrix of \(n\) quantum bits is \(2^n\times2^n\). Yet to predict the outcome probabilities of most yes/no measurements, when test measurements come from the same distribution as the training ones, the number of examples needed grows only linearly in \(n\) (Aaronson, 2007). The catch is that <em>computing</em> a good guess from those examples probably still takes exponential time.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Even copying the data is different</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">no cloning</span></div>
+    <p class="entry-desc">With ordinary labelled data, a duplicate of an example teaches you nothing new. With quantum data, two copies of a state are worth more than one, because a measurement uses up the copy and unknown states can't be duplicated. A trained quantum classifier that stores such states may wear out as you use it.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>A quantum walk turns each eigenvalue \(\lambda\) of a random walk into an angle with \(\cos\theta=\lambda\), and because cosine is flat at the top, a gap of \(\delta\) between eigenvalues becomes a gap of about \(\sqrt{2\delta}\) between angles, which is where the quadratic speedup comes from.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>Machine learning &amp; artificial intelligence in the quantum domain: a review of recent progress</strong>, by Vedran Dunjko and Hans J. Briegel, <em>Reports on Progress in Physics</em> 81, 074001 (2018).
+  <a href="https://doi.org/10.1088/1361-6633/aab406">doi.org/10.1088/1361-6633/aab406</a></p>
+  <p class="signoff">Written from the full text. The review states cos θ = λ and points to other papers for the construction of U; the version derived here is a standard one. The review's text also gives the smallest angle as 1/√δ, which looks like a slip for √δ. The worked example and the ring of clips are this page's own.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var INK = "#1b1a17", PAPER = "#f4efe3";
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var slider = document.getElementById("nn");
+  var OX = 50, OY = 520, R = 500;   // origin and radius of the quarter circle
+
+  function put(id, text) { document.getElementById(id).textContent = text; }
+  function line(x1, y1, x2, y2) {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  function dot(x, y, r, filled) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fillStyle = filled ? INK : PAPER;
+    ctx.fill(); ctx.stroke();
+  }
+
+  function draw() {
+    var N = +slider.value, k;
+    // Lazy walk on a ring: lambda_k = (1 + cos(2 pi k / N)) / 2 = cos^2(pi k / N).
+    var lam = [];
+    for (k = 1; k <= Math.floor(N / 2); k++) lam.push(Math.pow(Math.cos(Math.PI * k / N), 2));
+    var delta = 1 - lam[0], theta = Math.acos(lam[0]);
+
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = INK;
+
+    // axes and quarter circle
+    ctx.lineWidth = 2;
+    line(OX, OY, OX + R + 40, OY);
+    line(OX, OY, OX, OY - R - 10);
+    ctx.beginPath(); ctx.arc(OX, OY, R, -Math.PI / 2, 0); ctx.stroke();
+
+    // vertical lifts
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 6]);
+    lam.forEach(function (l) {
+      line(OX + R * l, OY, OX + R * l, OY - R * Math.sqrt(1 - l * l));
+    });
+    ctx.setLineDash([]);
+
+    // ray to the second eigenvalue's point
+    var px = OX + R * lam[0], py = OY - R * Math.sin(theta);
+    ctx.lineWidth = 2;
+    line(OX, OY, px, py);
+
+    // gap on the axis, angle on the circle
+    ctx.lineWidth = 9;
+    line(px, OY, OX + R, OY);
+    ctx.beginPath(); ctx.arc(OX, OY, R, -theta, 0); ctx.stroke();
+
+    // points
+    ctx.lineWidth = 2;
+    lam.forEach(function (l, i) {
+      var x = OX + R * l, r = i === 0 ? 9 : 6;
+      dot(x, OY, r, false);
+      dot(x, OY - R * Math.sqrt(1 - l * l), r, i === 0);
+    });
+    ctx.fillStyle = INK;
+    ctx.fillRect(OX + R - 9, OY - 9, 18, 18);
+
+    // labels
+    ctx.font = "500 26px Oswald, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("0", OX, OY + 44);
+    ctx.fillText("1", OX + R, OY + 44);
+    ctx.fillText("eigenvalues of P", OX + R / 2, OY + 60);
+    ctx.textAlign = "left";
+    ctx.fillText("\u03B8\u2082", OX + R * Math.cos(theta / 2) + 16, OY - R * Math.sin(theta / 2) - 6);
+
+    put("nv", N);
+    put("oD", delta.toFixed(4));
+    put("oT", theta.toFixed(3));
+    put("oC", (1 / delta).toFixed(1));
+    put("oQ", (1 / theta).toFixed(1));
+    put("oA", Math.round(N / delta).toLocaleString("en-US") + " vs " + Math.round(Math.sqrt(N / delta)).toLocaleString("en-US"));
+  }
+
+  slider.addEventListener("input", draw);
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>
