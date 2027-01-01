@@ -315,6 +315,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-26-machine-learning-artificial-intelligence-in-the-qu.html",
         date: "2026-12-26",
     },
+    {
+        title: "Symmetry forces convolution",
+        blurb: "Proves that if every layer of a neural network must respect a symmetry of its input, so that shifting, rotating or reordering the data changes each layer's output in the matching way, then every layer has to be a generalized form of convolution, the sliding-filter operation behind image recognition.",
+        tags: ["paper of the day", "symmetry"],
+        file: "learning/paper-2026-12-31-on-the-generalization-of-equivariance-and-convolut.html",
+        date: "2026-12-31",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));

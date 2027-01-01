@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symmetry Forces Convolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.3rem, 7vw, 4.5rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.6rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- hand asides ---------- */
+.aside-hand{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.2rem auto 1.2rem;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figure.wide svg{width:min(560px, 100%)}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.picks{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.5rem;
+  margin-bottom:1.1rem;
+}
+.picks button{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  line-height:1.3;
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--ink);
+  border-radius:0;
+  padding:.65rem .4rem;
+  cursor:pointer;
+}
+.picks button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.picks button:focus-visible{outline:1px dotted var(--ink);outline-offset:3px}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:1.2rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.dial output{display:inline-block;min-width:1.2em;text-align:left}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.maps{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(.6rem, 3vw, 1.4rem);
+}
+.maps figure, .bench figure.mat{margin:0 auto}
+.bench figure.mat{max-width:330px}
+.bench figcaption{font-size:1.1rem}
+.bench canvas{
+  width:100%;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.bench figure.mat canvas{aspect-ratio:1 / 1;cursor:pointer}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.3rem;
+  line-height:1.4;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.6rem auto 0;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a frieze: one motif, translated -->
+    <svg class="strip" viewBox="0 0 420 60" fill="currentColor" aria-hidden="true">
+      <path d="M0 58 36 8 42 30 60 58zM60 58 96 8 102 30 120 58zM120 58 156 8 162 30 180 58zM180 58 216 8 222 30 240 58zM240 58 276 8 282 30 300 58zM300 58 336 8 342 30 360 58zM360 58 396 8 402 30 420 58z"/>
+      <rect x="0" y="57" width="420" height="2"/>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; ICML 2018</p>
+      <h1>Symmetry Forces Convolution</h1>
+    </div>
+    <p class="tagline">On the Generalization of Equivariance and Convolution in Neural Networks to the Action of Compact Groups</p>
+    <p class="tagline-hand">Risi Kondor, Shubhendu Trivedi &middot; 2018 &middot;
+    <a href="https://arxiv.org/abs/1802.03690">arXiv:1802.03690</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>The paper proves that if every layer of a neural network must respect a symmetry of its input, such as shifting, rotating or reordering, then every layer has to be a convolution, in a sense that makes sense for any such symmetry.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: tie the weights</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">beyond flat images</span></div>
+    <p class="entry-desc">Image networks are built from <em>convolutions</em>: one small filter of weights slides over the picture and is reused at every position. So if the picture shifts, each layer's output shifts with it. That property is called <em>equivariance</em>. Data on a sphere should behave the same way under rotation, and data on a graph under renumbering of its nodes, but there it is unclear what “sliding a filter” means.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">start from the symmetry</span></div>
+    <p class="entry-desc">Describe the symmetry as a <em>group</em>: a set of transformations you can compose and undo. Mathematics already has a convolution for functions on a group, with “subtract two positions” replaced by “undo one transformation, then apply another”. The authors extend it to layers whose neurons sit on any space the group moves around, such as the points of a sphere.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">if and only if</span></div>
+    <p class="entry-desc">A network is equivariant at every layer exactly when each layer's linear part is one of these convolutions. That convolutions are equivariant is the easy half. The new half is the converse: nothing else works. This is a theory paper with no experiments; its payoff is a recipe that turns a symmetry into the complete list of allowed layers.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Matrices that commute with a group</b></p>
+
+  <p>Take the group \(G\) to be finite, as the paper does for most of its exposition. For continuous compact groups, such as rotations, sums become integrals.</p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(f\in\mathbb C^{|X|}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">activations</span></div>
+    <p class="entry-desc">One layer's output: a number \(f(x)\) at each position \(x\) in a set \(X\) (pixels, points on a sphere, graph nodes).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(P_g\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">permutation matrix</span></div>
+    <p class="entry-desc">Each transformation \(g\in G\) moves positions around, so it acts on activations by \((P_gf)(x)=f(g^{-1}x)\). Each \(P_g\) is orthogonal, and \(P_gP_h=P_{gh}\). Assume \(G\) can carry any position to any other.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(W\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">layer's weight matrix</span></div>
+    <p class="entry-desc">It maps activations on \(X\) to activations on the next layer's positions \(X'\), where \(g\) acts by its own permutation matrix \(P'_g\). A fixed scalar function applied to each entry follows; that commutes with permuting entries, so only \(W\) matters.</p>
+  </div>
+
+  <p>Equivariance says that transforming first or applying the layer first gives the same answer:</p>
+  $$W P_g = P'_g\,W\quad\text{for all } g\in G .$$
+  <p>Entry by entry this reads \(W_{gx,\,gy}=W_{x,y}\): weights are tied along every orbit of (output, input) pairs. For cyclic shifts that means \(W\) is circulant, which is ordinary convolution with wrap-around.</p>
+
+  <h3 class="sub">Convolution on a group</h3>
+
+  <p>Fix an origin \(x_0\in X\) and let \(H\) be the subgroup of transformations that leave it in place (its <em>stabiliser</em>). Any \(f\) on \(X\) can be read as a function on \(G\) by setting \(f(u):=f(u\,x_0)\). It then satisfies \(f(uh)=f(u)\) for \(h\in H\). With a filter \(\chi\), also a function on \(G\), the layer is</p>
+  $$(f*\chi)(u)=\sum_{v\in G} f(uv^{-1})\,\chi(v).$$
+  <p>Replacing \(f(u)\) by \(f(g^{-1}u)\) just replaces \(u\) by \(g^{-1}u\) in the result. That is the whole proof that convolution is equivariant. The converse needs a change of basis.</p>
+
+  <h3 class="sub">The change of basis that does the work</h3>
+
+  <p>Circulant matrices commute with each other, so the discrete Fourier basis diagonalises them all at once. When the transformations in \(G\) don't commute, the \(P_g\) have no common eigenbasis. The best available is a common <em>block</em>-diagonalisation. The blocks are the <em>irreducible representations</em>, or irreps: unitary matrices \(\rho(g)\) of size \(d_\rho\times d_\rho\) with \(\rho(g)\rho(h)=\rho(gh)\) and no smaller subspace preserved by all of them. The Fourier coefficient of \(f\) at \(\rho\) is then a matrix:</p>
+  $$\hat f(\rho)=\sum_{u\in G} f(u)\,\rho(u)\in\mathbb C^{d_\rho\times d_\rho}.$$
+  <p>In this basis, the two operations land on opposite sides:</p>
+  $$\widehat{P_gf}(\rho)=\rho(g)\,\hat f(\rho),\qquad \widehat{f*\chi}(\rho)=\hat f(\rho)\,\hat\chi(\rho).$$
+  <p>The symmetry multiplies on the left, the filter on the right. Associativity, \((\rho(g)M)B=\rho(g)(MB)\), is why they commute.</p>
+
+  <div class="callout">
+    <span class="callout-label">Why nothing else commutes: Schur's lemma</span>
+    <p>Schur's lemma says an equivariant map cannot mix different irreps. So it acts on each coefficient separately, by some linear map \(\Phi\) on \(d_\rho\times d_\rho\) matrices with \(\Phi(\rho(g)M)=\rho(g)\Phi(M)\).</p>
+    <p>Because \(\rho\) is irreducible, the matrices \(\rho(g)\) span <em>all</em> \(d_\rho\times d_\rho\) matrices (Burnside's theorem). Hence \(\Phi(AM)=A\,\Phi(M)\) for every matrix \(A\). Put \(M=I\):</p>
+    $$\Phi(A)=A\,\Phi(I)=AB,\qquad B:=\Phi(I).$$
+    <p>So \(\Phi\) is right multiplication by a fixed \(B\). Take the filter whose Fourier coefficients are these \(B\)'s, and the layer is a convolution.</p>
+  </div>
+
+  <h3 class="sub">How many weights survive: sparsity from the stabiliser</h3>
+
+  <p>When \(X\) is smaller than \(G\), \(\hat f(\rho)\) has forced zeros. Since \(f(uh)=f(u)\), averaging over \(H\) changes nothing:</p>
+  $$\hat f(\rho)=\hat f(\rho)\,\Pi_H,\qquad \Pi_H=\frac1{|H|}\sum_{h\in H}\rho(h).$$
+  <p>\(\Pi_H\) is the orthogonal projection onto the vectors that every \(\rho(h)\) fixes. In a basis adapted to \(H\), only the columns for those fixed vectors are nonzero. If \(K\) is the stabiliser for the next layer, the filter keeps only the rows fixed by \(H\) and the columns fixed by \(K\).</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 480 165" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Output with two nonzero columns equals input with two nonzero columns times a filter with four nonzero entries">
+      <defs>
+        <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.6"/>
+        </pattern>
+      </defs>
+      <!-- output: columns 1,4 -->
+      <rect x="20" y="15" width="110" height="110"/>
+      <g fill="url(#hatch)" stroke-width="1"><rect x="20" y="15" width="22" height="110"/><rect x="86" y="15" width="22" height="110"/></g>
+      <path d="M143 64h16M143 74h16"/>
+      <!-- input: columns 2,5 -->
+      <rect x="172" y="15" width="110" height="110"/>
+      <g fill="url(#hatch)" stroke-width="1"><rect x="194" y="15" width="22" height="110"/><rect x="260" y="15" width="22" height="110"/></g>
+      <path d="M299 63l12 12M311 63l-12 12"/>
+      <!-- filter: rows 2,5, columns 1,4 -->
+      <rect x="328" y="15" width="110" height="110"/>
+      <g fill="url(#hatch)" stroke-width="1"><rect x="328" y="37" width="22" height="22"/><rect x="394" y="37" width="22" height="22"/><rect x="328" y="103" width="22" height="22"/><rect x="394" y="103" width="22" height="22"/></g>
+      <g font-family="Oswald, sans-serif" font-size="13" letter-spacing="2" text-anchor="middle" fill="currentColor" stroke="none">
+        <text x="75" y="150">OUTPUT</text><text x="227" y="150">INPUT</text><text x="383" y="150">FILTER</text>
+      </g>
+    </svg>
+    <figcaption>one irrep, one layer. hatched entries may be nonzero; here the filter has just four free numbers.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example: all reorderings of 3 points</span>
+    <p>\(G\) is the 6 permutations of 3 points. A \(3\times3\) matrix commuting with every permutation matrix has one value on the diagonal and one off it, for instance</p>
+    $$W=\begin{pmatrix}3&1&1\\1&3&1\\1&1&3\end{pmatrix}=2I+\mathbf 1\mathbf 1^{\top}.$$
+    <p>Here \(\mathbf 1\) is the all-ones vector. The eigenvalues are 5 on \(\mathbf 1\) and 2 on the whole plane of vectors summing to zero. Those two subspaces are irreps, and \(W\) is forced to be a scalar on each.</p>
+    <p>The Fourier count agrees. \(H\) is the identity and the swap of points 2 and 3. The group's irreps have sizes 1 (trivial), 1 (the permutation's sign) and 2 (the plane), and \(H\) fixes 1, 0 and 1 directions in them. Activations therefore need \(1\cdot1+1\cdot0+2\cdot1=3\) numbers, one per point. The filter needs \(1^2+0^2+1^2=2\): the two values in \(W\).</p>
+  </div>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Let a Symmetry Tie the Weights</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>Six neurons on a ring</b></p>
+
+  <p>This is a \(6\times6\) weight matrix \(W\) between two layers of six neurons, each arranged in a ring. It starts random. Picking a symmetry averages \(W\) over that group, which projects it onto the matrices that commute with the group.</p>
+  <p><strong>Try:</strong> go through the four symmetries, and tap a cell in each. <strong>Notice:</strong> every weight tied to that cell changes with it. The two bar charts disagree with no symmetry and match exactly once turns are included. More symmetry leaves fewer free weights.</p>
+
+  <div class="bench">
+    <div class="picks" role="group" aria-label="Symmetry imposed on the weight matrix">
+      <button type="button" data-g="none" aria-pressed="true">No symmetry</button>
+      <button type="button" data-g="turn" aria-pressed="false">Turns</button>
+      <button type="button" data-g="flip" aria-pressed="false">Turns + flips</button>
+      <button type="button" data-g="perm" aria-pressed="false">All reorderings</button>
+    </div>
+    <figure class="mat">
+      <canvas id="cW" width="480" height="480" role="img" aria-label="Six by six weight matrix; tap a cell to change it and every weight tied to it"></canvas>
+      <figcaption>solid: positive &middot; hatched: negative &middot; outlined: tied to the cell you tapped</figcaption>
+    </figure>
+    <div class="dial">
+      <label for="tk">Turn by <output id="tv" for="tk">2</output></label>
+      <input id="tk" type="range" min="0" max="5" value="2" step="1">
+    </div>
+    <div class="maps">
+      <figure><canvas id="cA" width="320" height="200" role="img" aria-label="Output when the input is turned before the layer"></canvas><figcaption>turn the input, then apply \(W\)</figcaption></figure>
+      <figure><canvas id="cB" width="320" height="200" role="img" aria-label="Output when the layer is applied before the turn"></canvas><figcaption>apply \(W\), then turn the output</figcaption></figure>
+    </div>
+    <div class="ledger" aria-live="polite">
+      <div class="entry"><span class="entry-name">Free weights (of 36)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sF">36</span></div>
+      <div class="entry"><span class="entry-name">Relative mismatch of the two</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="sE">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Findings<b>What the theorem buys</b></p>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">On a sphere, one column is enough</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">1 of 2ℓ + 1</span></div>
+    <p class="entry-desc">For 3D rotations, the irreps are indexed by \(\ell=0,1,2,\dots\) and have size \(2\ell+1\). The stabiliser of the north pole is the rotations about the vertical axis, which fix just one direction in each irrep. So only the middle column of each Fourier matrix survives, and its entries are the spherical harmonic coefficients, up to scale.</p>
+    <p class="entry-desc">A sphere-to-sphere filter is cut down further, to one number per \(\ell\), so it must look the same in every direction around its centre. To use a lopsided filter, the output has to live on the full rotation group.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Graph networks fit the same theorem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">permutations</span></div>
+    <p class="entry-desc">In message-passing networks, each node repeatedly sums its neighbours' values. The paper recasts them as functions on the <em>subsets</em> of \(k\) nodes, with all node renumberings as the group. Each layer's filter then reduces to a handful of scalars, one per surviving irrep. That is very restrictive, yet the authors note it still allows more than plain summing over neighbours.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Quantum mechanics uses the same lemma</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">\([\mathcal H,U_g]=0\)</span></div>
+    <p class="entry-desc">A Hamiltonian \(\mathcal H\) that commutes with every rotation operator \(U_g\) is an equivariant linear map. Schur's lemma makes it constant across each irrep, which is why the \(2\ell+1\) states of an angular-momentum multiplet share one energy. An equivariant layer is constrained in the same way.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">What symmetry does not give you</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">fine print</span></div>
+    <p class="entry-desc">Small filters are a separate choice: equivariance allows a filter as wide as the image. The theorem also asks for equivariance at <em>every</em> layer, not just from input to final output. And shifts of an infinite plane are not a compact group, so ordinary image networks need what the authors call small modifications.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>In the right Fourier basis a symmetry multiplies activations on the left, so the only linear layers that commute with it multiply on the right, and those are exactly the convolutions.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>On the Generalization of Equivariance and Convolution in Neural Networks to the Action of Compact Groups</strong>, by Risi Kondor and Shubhendu Trivedi, ICML 2018.
+  <a href="https://arxiv.org/abs/1802.03690">arxiv.org/abs/1802.03690</a></p>
+  <p class="signoff">Written from the full text (arXiv v3). The Burnside shortcut, the 3-point example, the quantum comparison and the interactive are this page's own; the paper proves the same step entry by entry from Schur's lemma.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var N = 6, CELLS = N * N;
+
+  // Deterministic PRNG so the matrix is the same on every load.
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var rand = mulberry32(20180210), raw = [], i;
+  for (i = 0; i < CELLS; i++) raw.push(2 * rand() - 1);
+  var input = [1, 0.3, 0, -0.6, 0, 0.5];
+
+  // Each group is given by generators acting on positions 0..5.
+  var turn = [1, 2, 3, 4, 5, 0], flip = [0, 5, 4, 3, 2, 1], swap = [1, 0, 2, 3, 4, 5];
+  var groups = { none: [], turn: [turn], flip: [turn, flip], perm: [turn, swap] };
+
+  // Orbit label of every (output, input) pair, by flood fill.
+  function orbitsOf(gens) {
+    var label = [], count = 0, c;
+    for (c = 0; c < CELLS; c++) label.push(-1);
+    for (c = 0; c < CELLS; c++) {
+      if (label[c] >= 0) continue;
+      var stack = [c];
+      label[c] = count;
+      while (stack.length) {
+        var p = stack.pop(), x = Math.floor(p / N), y = p % N;
+        gens.forEach(function (g) {
+          var q = g[x] * N + g[y];
+          if (label[q] < 0) { label[q] = count; stack.push(q); }
+        });
+      }
+      count++;
+    }
+    return { label: label, count: count };
+  }
+
+  // Averaging over orbits equals averaging P_g^{-1} W P_g over the group.
+  function project(orb) {
+    var sum = [], num = [], k;
+    for (k = 0; k < orb.count; k++) { sum.push(0); num.push(0); }
+    raw.forEach(function (v, c) { sum[orb.label[c]] += v; num[orb.label[c]]++; });
+    return raw.map(function (_, c) { return sum[orb.label[c]] / num[orb.label[c]]; });
+  }
+
+  function apply(W, f) {
+    return f.map(function (_, x) {
+      var s = 0;
+      for (var y = 0; y < N; y++) s += W[x * N + y] * f[y];
+      return s;
+    });
+  }
+  function rotate(f, k) {
+    return f.map(function (_, x) { return f[(x - k + N) % N]; });
+  }
+
+  var INK = "#1b1a17", PAPER = "#f4efe3";
+  function hatch(ctx) {
+    var t = document.createElement("canvas");
+    t.width = 8; t.height = 8;
+    var h = t.getContext("2d");
+    h.strokeStyle = INK; h.lineWidth = 1.8;
+    h.beginPath();
+    h.moveTo(-1, 1); h.lineTo(1, -1);
+    h.moveTo(0, 8); h.lineTo(8, 0);
+    h.moveTo(7, 9); h.lineTo(9, 7);
+    h.stroke();
+    return ctx.createPattern(t, "repeat");
+  }
+  function board(id) {
+    var c = document.getElementById(id), ctx = c.getContext("2d");
+    return { c: c, ctx: ctx, pat: hatch(ctx) };
+  }
+  function clear(b) {
+    b.ctx.globalAlpha = 1;
+    b.ctx.fillStyle = PAPER;
+    b.ctx.fillRect(0, 0, b.c.width, b.c.height);
+  }
+  var bW = board("cW"), bA = board("cA"), bB = board("cB");
+
+  function drawMatrix(W, orb, picked) {
+    clear(bW);
+    var ctx = bW.ctx, s = bW.c.width / N, c, x, y;
+    for (c = 0; c < CELLS; c++) {
+      x = Math.floor(c / N); y = c % N;
+      ctx.globalAlpha = Math.min(1, Math.sqrt(Math.abs(W[c])));
+      ctx.fillStyle = W[c] >= 0 ? INK : bW.pat;
+      ctx.fillRect(y * s + 5, x * s + 5, s - 10, s - 10);
+    }
+    ctx.globalAlpha = 1;
+    if (picked < 0) return;
+    ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    for (c = 0; c < CELLS; c++) {
+      if (orb.label[c] !== orb.label[picked]) continue;
+      x = Math.floor(c / N); y = c % N;
+      ctx.strokeRect(y * s + 2, x * s + 2, s - 4, s - 4);
+    }
+  }
+
+  function drawBars(b, v, top) {
+    clear(b);
+    var ctx = b.ctx, w = b.c.width / N, mid = b.c.height / 2;
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    v.forEach(function (t, x) {
+      var h = (mid - 12) * Math.abs(t) / top;
+      ctx.fillStyle = t >= 0 ? INK : b.pat;
+      ctx.fillRect(x * w + 9, t >= 0 ? mid - h : mid, w - 18, h);
+      ctx.strokeRect(x * w + 9, t >= 0 ? mid - h : mid, w - 18, h);
+    });
+    ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(b.c.width, mid); ctx.stroke();
+  }
+
+  var current = "none", picked = -1;
+  var slider = document.getElementById("tk");
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".picks button"));
+
+  function update() {
+    var orb = orbitsOf(groups[current]), W = project(orb), k = +slider.value;
+    var a = apply(W, rotate(input, k)), b = rotate(apply(W, input), k);
+    var top = 1e-9, diff = 0, norm = 0;
+    a.forEach(function (t, x) {
+      top = Math.max(top, Math.abs(t), Math.abs(b[x]));
+      diff += (t - b[x]) * (t - b[x]);
+      norm += b[x] * b[x];
+    });
+    drawMatrix(W, orb, picked);
+    drawBars(bA, a, top);
+    drawBars(bB, b, top);
+    document.getElementById("tv").textContent = k;
+    document.getElementById("sF").textContent = orb.count;
+    document.getElementById("sE").textContent = (norm > 1e-18 ? Math.sqrt(diff / norm) : 0).toFixed(3);
+  }
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      current = btn.getAttribute("data-g");
+      picked = -1;
+      buttons.forEach(function (o) { o.setAttribute("aria-pressed", o === btn ? "true" : "false"); });
+      update();
+    });
+  });
+  bW.c.addEventListener("click", function (e) {
+    var r = bW.c.getBoundingClientRect();
+    var y = Math.max(0, Math.min(N - 1, Math.floor((e.clientX - r.left) / r.width * N)));
+    var x = Math.max(0, Math.min(N - 1, Math.floor((e.clientY - r.top) / r.height * N)));
+    picked = x * N + y;
+    var orb = orbitsOf(groups[current]), v = project(orb)[picked];
+    var next = v > 0.95 ? -1 : Math.min(1, v + 0.5);
+    for (var c = 0; c < CELLS; c++) if (orb.label[c] === orb.label[picked]) raw[c] = next;
+    update();
+  });
+  slider.addEventListener("input", update);
+  update();
+})();
+</script>
+</body>
+</html>
