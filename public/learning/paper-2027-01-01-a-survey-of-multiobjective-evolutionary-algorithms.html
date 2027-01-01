@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiobjective Evolution by Decomposition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --ink:#1b1a17;
+  --ink-soft:#4a463f;
+  --paper:#f4efe3;
+  --paper-inset:#ece4d3;
+  --rule:#1b1a17;
+  --measure:70ch;
+
+  --font-script:"Kaushan Script", cursive;
+  --font-display:"Bebas Neue", sans-serif;
+  --font-head:"Oswald", sans-serif;
+  --font-body:"Spectral", Georgia, serif;
+  --font-hand:"Caveat", cursive;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:18px;
+  line-height:1.65;
+  padding:18px;
+  overflow-wrap:break-word;
+}
+
+.sheet{
+  border:1px solid var(--ink);
+  padding:clamp(1.2rem, 4vw, 3.2rem) clamp(1rem, 5vw, 4rem);
+  max-width:960px;
+  margin:0 auto;
+}
+
+a{color:var(--ink)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:.9rem;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:2.4rem;
+}
+.wordmark{
+  font-family:var(--font-script);
+  font-size:1.35rem;
+  color:var(--ink);
+}
+.topbar nav{
+  display:flex;
+  gap:1.4rem;
+  flex-wrap:wrap;
+}
+.topbar nav a{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.topbar nav a:hover{border-bottom-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;margin-bottom:3rem}
+.hero .strip{width:min(420px, 82%);margin:0 auto .4rem;display:block}
+.plaque{
+  display:inline-block;
+  background:var(--paper);
+  box-shadow:0 0 0 1px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
+  padding:1.4rem clamp(1.2rem, 5vw, 3rem) 1.6rem;
+  margin:1.2rem auto 1.6rem;
+  max-width:92%;
+}
+.plaque .kicker{
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.22em;
+  color:var(--ink-soft);
+  margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-script);
+  font-weight:400;
+  font-size:clamp(2.1rem, 6.4vw, 4rem);
+  line-height:1.1;
+}
+.tagline{
+  font-family:var(--font-head);
+  font-weight:400;
+  font-size:.92rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  max-width:34em;
+  margin:0 auto .6rem;
+}
+.tagline-hand{
+  font-family:var(--font-hand);
+  font-size:1.35rem;
+  color:var(--ink-soft);
+  line-height:1.35;
+}
+
+/* ---------- premise ---------- */
+.premise{
+  max-width:var(--measure);
+  margin:0 auto 3rem;
+}
+.premise p{margin-bottom:1rem}
+
+/* ---------- contents ---------- */
+.contents{
+  max-width:44rem;
+  margin:0 auto 3.4rem;
+}
+.contents h2{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  text-align:center;
+  margin-bottom:1.2rem;
+}
+.contents a{
+  color:var(--ink);
+  text-decoration:none;
+  display:block;
+}
+.contents .entry{margin-bottom:.55rem;font-size:.85rem}
+.contents a:hover .entry-name{border-bottom:1px solid var(--ink)}
+
+/* ---------- section headers ---------- */
+section{margin-bottom:3.4rem}
+h2.sec{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:clamp(1.05rem, 2.6vw, 1.35rem);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  text-align:center;
+  margin-bottom:.4rem;
+}
+h2.sec::before, h2.sec::after{
+  content:"";
+  flex:1;
+  border-top:1px solid var(--rule);
+}
+.orn{width:60px;display:block;margin:.5rem auto 1.4rem}
+
+h3.sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  text-align:center;
+  max-width:var(--measure);
+  margin:2.4rem auto 1rem;
+  line-height:1.4;
+}
+
+.regime{
+  text-align:center;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  margin-bottom:1.3rem;
+}
+.regime b{
+  font-weight:600;
+  color:var(--ink);
+  border:1px solid var(--ink);
+  padding:.15em .6em .1em;
+  margin-left:.5em;
+  display:inline-block;
+}
+
+/* ---------- dotted leader entries ---------- */
+.entry{
+  display:flex;
+  align-items:baseline;
+  gap:.5rem;
+  font-family:var(--font-head);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:500;
+  font-size:.95rem;
+  max-width:var(--measure);
+  margin:0 auto;
+}
+.entry-name{min-width:0}
+.entry-dots{
+  flex:1;
+  border-bottom:1.5px dotted var(--ink);
+  transform:translateY(-.25em);
+}
+.entry-tag{white-space:nowrap;font-weight:400;color:var(--ink-soft)}
+@media(max-width:560px){
+  .entry{flex-wrap:wrap}
+  .entry-dots{display:none}
+}
+.entry .katex, .sub .katex, .regime .katex{text-transform:none;letter-spacing:0}
+
+.entry-desc, section > p, section li{
+  max-width:var(--measure);
+  margin:.5rem auto 1rem;
+}
+section p{max-width:var(--measure);margin-left:auto;margin-right:auto;margin-bottom:1rem}
+.entry-block{margin-bottom:1.6rem}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--paper-inset);
+  border:1px solid var(--ink);
+  padding:1.1rem 1.4rem;
+  max-width:calc(var(--measure) - 4ch);
+  margin:1.6rem auto;
+}
+.callout .callout-label{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  display:block;
+  margin-bottom:.5rem;
+}
+.callout p{margin-bottom:.4rem}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.katex{font-size:1.08em}
+.katex-display{
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-width:100%;
+  padding:.3rem 0;
+  margin:1rem auto;
+}
+
+/* ---------- figures ---------- */
+figure{
+  max-width:var(--measure);
+  margin:1.8rem auto;
+  text-align:center;
+}
+figure svg{
+  width:min(440px, 100%);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+figcaption{
+  font-family:var(--font-hand);
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:.5rem;
+  line-height:1.4;
+}
+
+/* ---------- interactive ---------- */
+.bench{
+  border:1px solid var(--ink);
+  max-width:var(--measure);
+  margin:1.6rem auto;
+  padding:1.1rem clamp(.8rem, 3vw, 1.4rem) 1.2rem;
+}
+.bench figure{margin:1rem auto 0}
+.dial{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.4rem 0 1rem;
+}
+.dial label{
+  font-family:var(--font-head);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.85rem;
+  white-space:nowrap;
+  min-width:5em;
+}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:22px;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-moz-range-track{height:0;border-top:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;
+  margin-top:-10px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+}
+input[type=range]:focus-visible, .picks button:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+.picks{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.picks button{
+  flex:1 1 auto;
+  font-family:var(--font-head);
+  font-weight:500;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--ink);
+  border-radius:0;
+  padding:.55rem .7rem;
+  cursor:pointer;
+}
+.picks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bench canvas{
+  width:min(440px, 100%);
+  aspect-ratio:1 / 1;
+  margin:0 auto;
+  display:block;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.ledger{margin-top:1.2rem}
+.ledger .entry{font-size:.85rem;margin-bottom:.45rem}
+.ledger .entry-tag{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motifs ---------- */
+.m{width:44px;display:inline-block;vertical-align:middle}
+.divider{
+  width:min(320px, 70%);
+  display:block;
+  margin:0 auto 1.2rem;
+}
+
+/* ---------- footer ---------- */
+footer{
+  border-top:1px solid var(--ink);
+  margin-top:2.5rem;
+  padding-top:1.8rem;
+  text-align:center;
+}
+footer .cite{
+  max-width:var(--measure);
+  margin:1rem auto .6rem;
+  font-size:.95rem;
+}
+footer .signoff{
+  font-family:var(--font-hand);
+  font-size:1.4rem;
+  line-height:1.4;
+  color:var(--ink-soft);
+  max-width:var(--measure);
+  margin:.6rem auto 0;
+}
+footer .colophon{
+  font-family:var(--font-head);
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  margin-top:.8rem;
+}
+
+@media(max-width:560px){
+  .m{width:32px}
+  .callout{padding:1rem}
+}
+
+@media print{
+  body{padding:0}
+  .sheet{border:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div class="topbar">
+    <span class="wordmark" aria-hidden="true">N.</span>
+    <nav aria-label="Sections">
+      <a href="#sixty">60 Seconds</a>
+      <a href="#algebra">Linear Algebra</a>
+      <a href="#try">Try It</a>
+      <a href="#cool">Cool Things</a>
+      <a href="#remember">Remember</a>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <!-- a fan of weight directions -->
+    <svg class="strip" viewBox="0 0 420 84" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M210 80 90 62M210 80 112 38M210 80 142 20M210 80 176 9M210 80V6M210 80 244 9M210 80 278 20M210 80 308 38M210 80 330 62"/>
+      <g fill="currentColor" stroke="none"><circle cx="90" cy="62" r="5"/><circle cx="112" cy="38" r="5"/><circle cx="142" cy="20" r="5"/><circle cx="176" cy="9" r="5"/><circle cx="210" cy="6" r="5"/><circle cx="244" cy="9" r="5"/><circle cx="278" cy="20" r="5"/><circle cx="308" cy="38" r="5"/><circle cx="330" cy="62" r="5"/></g>
+    </svg>
+    <div class="plaque">
+      <p class="kicker">Paper of the day &middot; IEEE Trans. Evol. Comput.</p>
+      <h1>Many Goals, Split into Single Ones</h1>
+    </div>
+    <p class="tagline">A Survey of Multiobjective Evolutionary Algorithms Based on Decomposition</p>
+    <p class="tagline-hand">A. Trivedi, D. Srinivasan, Krishnendu Sanyal et al. &middot; 2017 &middot; 573 citations &middot;
+    <a href="https://doi.org/10.1109/TEVC.2016.2608507">doi:10.1109/TEVC.2016.2608507</a></p>
+  </div>
+</header>
+
+<main>
+
+<div class="premise">
+  <p>This survey covers a family of algorithms for problems with several conflicting goals. They turn the problem into many ordinary one-goal problems, each weighing the goals differently, and solve them all at once while neighbouring problems share their solutions.</p>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <a href="#sixty"><div class="entry"><span class="entry-name">In 60 seconds</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">I</span></div></a>
+  <a href="#algebra"><div class="entry"><span class="entry-name">The linear algebra</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">II</span></div></a>
+  <a href="#try"><div class="entry"><span class="entry-name">Try it: where do the weights land?</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">III</span></div></a>
+  <a href="#cool"><div class="entry"><span class="entry-name">Cool things</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">IV</span></div></a>
+  <a href="#remember"><div class="entry"><span class="entry-name">If you remember one thing</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">V</span></div></a>
+</nav>
+
+<!-- ================= I. IN 60 SECONDS ================= -->
+<section id="sixty">
+  <h2 class="sec"><span>I &middot; In 60 Seconds</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Problem</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">no single best</span></div>
+    <p class="entry-desc">Design a car to be both cheap and safe and there is no single best answer, only trade-offs. A design is <em>Pareto optimal</em> if no other design improves one goal without worsening another. Plotting the goal values of all such designs gives the <em>Pareto front</em>, usually a curve (two goals) or a surface (three). The task is to find a set of designs spread evenly along it, so that a person can choose.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Idea</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">one weight, one problem</span></div>
+    <p class="entry-desc">An <em>evolutionary algorithm</em> keeps a population of candidate designs, mixes and perturbs them, and keeps the better ones. It needs no gradients. But with several goals, “better” is often undefined. The <em>decomposition</em> approach, made popular by the algorithm MOEA/D (Zhang and Li, 2007), fixes this with a list of weight vectors, each saying how much every goal matters. Each one collapses the goals into a single score, and each member of the population works on its own score. Members with similar weights breed with each other and pass on good finds.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Result</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">a map of a field</span></div>
+    <p class="entry-desc">As a survey, it has no headline experiment. It organises about a decade of work by which part of MOEA/D each variant changes: how goals are collapsed into a score, who breeds with whom and who gets replaced, how offspring are made, and which subproblems get more computing time. It also covers problems with constraints or with many goals. The first choice, the score, decides which trade-offs can be found at all, and that is where the linear algebra is.</p>
+  </div>
+</section>
+
+<!-- ================= II. THE LINEAR ALGEBRA ================= -->
+<section id="algebra">
+  <h2 class="sec"><span>II &middot; The Linear Algebra</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Machinery<b>Null vectors and projectors</b></p>
+
+  <h3 class="sub">The objects</h3>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(F(x)\in\mathbb R^m\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">goal values</span></div>
+    <p class="entry-desc">A design is a vector \(x\in\mathbb R^n\). Its \(m\) goal values, all to be minimised, are \(F(x)=(f_1(x),\dots,f_m(x))\). Usually \(m\) is far smaller than \(n\).</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(\Lambda\in\mathbb R^{N\times m}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">nonnegative, rows sum to 1</span></div>
+    <p class="entry-desc">The weight matrix. Row \(j\) is the weight vector \(\lambda^j\) of subproblem \(j\), and there are \(N\) subproblems, one per population member. Distances between rows decide who is a neighbour of whom.</p>
+  </div>
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">\(J(x)\in\mathbb R^{m\times n}\)</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">loses rank on the front</span></div>
+    <p class="entry-desc">The Jacobian of \(F\): row \(i\) is the gradient of goal \(i\). The algorithm never computes it, but it explains why the algorithm works.</p>
+  </div>
+
+  <h3 class="sub">The key fact: weights are left null vectors</h3>
+
+  <p>Suppose \(F\) is smooth and there are no constraints. If some small step \(v\) had \(Jv&lt;0\) in every entry, it would improve all goals at once, so \(x\) would not be Pareto optimal. By a theorem of the alternative (Gordan's), no such \(v\) exists exactly when</p>
+  $$\lambda^{\top}J(x)=0\quad\text{for some }\lambda\ge 0,\ \textstyle\sum_i\lambda_i=1 .$$
+  <p>So at every Pareto point the \(m\) gradients are linearly dependent, \(\operatorname{rank}J\le m-1\), and the dependence has nonnegative coefficients. That \(\lambda\) is orthogonal to the column space of \(J\), which means it is the <em>normal vector to the front</em>. In the typical case the rank is exactly \(m-1\), so the front has dimension \(m-1\) and each of its points has its own \(\lambda\). Listing weights is a way of listing points on the front.</p>
+
+  <h3 class="sub">Why neighbours should share solutions</h3>
+
+  <p>Let \(H=\sum_i\lambda_i\nabla^2 f_i(x)\) be the weighted sum of the goals' Hessians, a symmetric \(n\times n\) matrix. Differentiate \(J^{\top}\lambda=0\) as the weight changes by \(d\lambda\) and the solution moves by \(dx\):</p>
+  $$H\,dx+J^{\top}d\lambda=0\quad\Longrightarrow\quad dx=-H^{-1}J^{\top}d\lambda,\qquad \|dx\|\le\frac{\sigma_{\max}(J)}{\mu_{\min}(H)}\,\|d\lambda\| .$$
+  <p>Here \(\sigma_{\max}(J)\) is the largest singular value of \(J\), and \(\mu_{\min}(H)\) the smallest eigenvalue of \(H\), assumed positive. Close weights have close solutions, so a neighbour's solution is a warm start. If \(H\) is nearly singular the bound blows up, and neighbours can sit far apart.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example</span>
+    <p>Two goals: be close to \(a_1=(0,0)\) and to \(a_2=(2,0)\), with \(f_i=\tfrac12\|x-a_i\|^2\). Take \(\lambda=(\tfrac12,\tfrac12)\). The optimum is the midpoint \(x=(1,0)\), where</p>
+    <p>\(J=\begin{pmatrix}1&0\\-1&0\end{pmatrix}\), rank 1, and \(\lambda^{\top}J=(0\ \ 0)\). Also \(H=I\).</p>
+    <p>Shift the weights by \(d\lambda=(-0.1,\,0.1)\). Then \(dx=-J^{\top}d\lambda=(0.2,\,0)\), so the new solution is \((1.2,\,0)\), which matches the exact answer \(0.4\,a_1+0.6\,a_2\).</p>
+  </div>
+
+  <h3 class="sub">Three ways to collapse the goals</h3>
+
+  <p>Let \(z^*\) be the <em>ideal point</em>, whose \(i\)-th entry is the best value of goal \(i\) on its own, and let \(y=F(x)-z^*\ge0\) be the shortfall. Put the weights on a diagonal matrix \(D=\operatorname{diag}(\lambda)\). Two classic scores are norms of the same vector:</p>
+  $$\underbrace{\|Dy\|_1=\lambda^{\top}y}_{\text{weighted sum}}\qquad\qquad\underbrace{\|Dy\|_\infty=\max_i\lambda_iy_i}_{\text{Tchebycheff}}$$
+  <p>The third, <em>penalty-based boundary intersection</em> (PBI), treats \(\lambda\) as a direction to walk along. It splits \(y\) with the rank-one orthogonal projector \(P=\lambda\lambda^{\top}/\lambda^{\top}\lambda\):</p>
+  $$y=Py+(I-P)y,\qquad \text{score}=\underbrace{\|Py\|}_{\text{progress}}+\theta\,\underbrace{\|(I-P)y\|}_{\text{drift off the ray}} .$$
+  <p>The constant \(\theta&gt;0\) (often 5) sets how harshly drifting is punished.</p>
+
+  <figure>
+    <svg viewBox="0 0 380 200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M60 165V18M60 165H212"/>
+      <path d="M190 165A130 130 0 0 0 60 35" stroke-width="2.6"/>
+      <g stroke-width="1" stroke-dasharray="4 4"><path d="M60 165 185.6 131.4M60 165 172.6 100M60 165 151.9 73.1M60 165 125 52.4M60 165 93.6 39.4"/></g>
+      <g fill="currentColor" stroke="none"><circle cx="185.6" cy="131.4" r="5"/><circle cx="172.6" cy="100" r="5"/><circle cx="151.9" cy="73.1" r="5"/><circle cx="125" cy="52.4" r="5"/><circle cx="93.6" cy="39.4" r="5"/></g>
+      <g font-family="Oswald, sans-serif" font-size="12" letter-spacing="1" fill="currentColor" stroke="none">
+        <text x="136" y="186" text-anchor="middle">GOAL 1</text>
+        <text x="50" y="96" text-anchor="end">GOAL 2</text>
+        <text x="50" y="180" text-anchor="end">IDEAL</text>
+        <text x="226" y="62">PARETO FRONT</text>
+        <text x="226" y="106">ONE RAY PER WEIGHT</text>
+      </g>
+      <path d="M220 58 148 62M220 102 158 108" stroke-width="1"/>
+    </svg>
+    <figcaption>down and left is better. each ray is one subproblem, and it asks for the point where it meets the front.</figcaption>
+  </figure>
+
+  <h3 class="sub">Where the weighted sum goes blind</h3>
+
+  <p>The level sets of \(\lambda^{\top}y\) are hyperplanes. Minimising it slides a hyperplane until it just touches the front, so it only ever finds points on the boundary of the convex hull. In eigenvalue terms, at a Pareto point where \(J\) has rank \(m-1\):</p>
+  $$\text{Pareto optimal needs } v^{\top}Hv\ge0 \text{ only when } Jv=0;\qquad \text{weighted-sum optimal needs } v^{\top}Hv\ge0 \text{ for all } v .$$
+  <p>If \(H\) has a negative direction that moves along the front, the point can be a perfectly good trade-off and still be invisible to every weighted sum. Changing the weights can't fix it.</p>
+
+  <div class="callout">
+    <span class="callout-label">Tiny example</span>
+    <p>One variable \(x\in[0,1]\), with \(f_1=x\) and \(f_2=1-x^2\). Every \(x\) is Pareto optimal. With equal weights the sum is \(0.5\) at \(x=0\), \(0.625\) at \(x=0.5\) and \(0.5\) at \(x=1\). At the middle point \(\lambda^{\top}J=0\) holds, but \(H=-1\), so it is a <em>maximum</em>. Only the two ends are ever chosen.</p>
+    <p>Tchebycheff minimises \(\max(x,\,1-x^2)/2\), whose optimum is where \(x=1-x^2\), at \(x\approx0.618\). That is a genuine compromise (and one over the golden ratio).</p>
+  </div>
+
+  <p>The Tchebycheff score has no such blind spot: any Pareto point with \(y&gt;0\) is optimal for the weights \(\lambda_i\propto1/y_i\). Its level sets are box corners, which fit into a dent where a flat plane can't.</p>
+</section>
+
+<!-- ================= III. TRY IT ================= -->
+<section id="try">
+  <h2 class="sec"><span>III &middot; Try It: Where Do the Weights Land?</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+  <p class="regime">Interactive<b>Eleven subproblems</b></p>
+
+  <p>The thick curve is a Pareto front for two goals, with the ideal point at the bottom-left corner. Eleven evenly spaced weight vectors each pick their best point on it (circles). The black dot is the weight you select, and the thin solid line is the level set of its score: everything on its lower-left side would score better.</p>
+  <p><strong>Try:</strong> stay on “weighted sum” and drag the shape from left (sagging towards the ideal point) to right (bulging away). Then switch to Tchebycheff. <strong>Notice:</strong> once the front bulges, all eleven weighted sums collapse onto the two ends. Tchebycheff's box corner still reaches eleven different points.</p>
+
+  <div class="bench">
+    <div class="picks" role="group" aria-label="Scoring method">
+      <button type="button" data-m="ws" aria-pressed="true">Weighted sum</button>
+      <button type="button" data-m="te" aria-pressed="false">Tchebycheff</button>
+      <button type="button" data-m="pbi" aria-pressed="false">PBI (θ = 5)</button>
+    </div>
+    <div class="dial">
+      <label for="shape">Shape</label>
+      <input id="shape" type="range" min="-4" max="4" value="-4" step="1">
+    </div>
+    <div class="dial">
+      <label for="wt">Weight</label>
+      <input id="wt" type="range" min="0" max="10" value="4" step="1">
+    </div>
+    <figure>
+      <canvas id="front" width="880" height="880" role="img" aria-label="Pareto front with the points chosen by eleven weight vectors"></canvas>
+      <figcaption>goal 1 runs across, goal 2 runs up. dashed: the ray this weight aims along (Tchebycheff and PBI only)</figcaption>
+    </figure>
+    <div class="ledger">
+      <div class="entry"><span class="entry-name">front is</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oShape">–</span></div>
+      <div class="entry"><span class="entry-name">selected weights</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oW">–</span></div>
+      <div class="entry"><span class="entry-name">goal values chosen</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oY">–</span></div>
+      <div class="entry"><span class="entry-name">visibly different points found</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag" id="oN">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IV. COOL THINGS ================= -->
+<section id="cool">
+  <h2 class="sec"><span>IV &middot; Cool Things</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Subtraction learns the covariance</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">free preconditioning</span></div>
+    <p class="entry-desc">A popular way to make offspring here is <em>differential evolution</em>: take one member and add a multiple of the difference of two others, \(x_a+s\,(x_b-x_c)\). If members are independent draws with covariance matrix \(C\), that step has covariance \(2s^2C\). Steps are automatically long along the population's top eigenvectors and short along the rest, and nobody ever forms \(C\).</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">PBI can prefer the worse design</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">9.90 vs 4.24</span></div>
+    <p class="entry-desc">Take equal weights, \(\theta=5\), and shortfalls \((3,1)\) and \((3,3)\). The first is at least as good on both goals. But its projection onto the ray is \((2,2)\) and its residual \((1,-1)\), so it scores \(2\sqrt2+5\sqrt2\approx9.90\). The second lies on the ray and scores \(3\sqrt2\approx4.24\), which wins. A large \(\theta\) buys even spacing and can pay for it in quality.</p>
+  </div>
+
+  <div class="entry-block">
+    <div class="entry"><span class="entry-name">Even grids break in high dimension</span><span class="entry-dots" aria-hidden="true"></span><span class="entry-tag">91 → 92,378</span></div>
+    <p class="entry-desc">The usual weights are all vectors with entries in \(\{0,\tfrac1h,\tfrac2h,\dots,1\}\) that sum to 1, where \(h\) is the grid's resolution. There are \(\binom{h+m-1}{m-1}\) of them. Three goals with \(h=12\) need 91. For ten goals, a grid with \(h&lt;10\) has no vector that cares about every goal, because ten positive multiples of \(\tfrac1h\) would add up to more than 1. The first that does, \(h=10\), has 92,378 vectors, and exactly one of them is interior.</p>
+  </div>
+</section>
+
+<!-- ================= V. REMEMBER ================= -->
+<section id="remember">
+  <h2 class="sec"><span>V &middot; If You Remember One Thing</span></h2>
+  <svg class="orn" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M58 6H38"/><circle cx="30" cy="6" r="4"/></svg>
+
+  <div class="callout">
+    <span class="callout-label">The one thing to remember</span>
+    <p>At every best trade-off the goals' gradients are linearly dependent, and the coefficients of that dependence are a weight vector, so sweeping over weights sweeps out the trade-offs, provided the score you minimise can reach into the front's dents.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="divider" viewBox="0 0 320 56" fill="currentColor" aria-hidden="true"><path d="M0 56 62 10 104 40 158 4 210 44 262 14 320 56z"/></svg>
+  <svg class="m" viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 60a42 42 0 0 1 84 0"/><path d="M60 6v10M28 16l6 8M92 16l-6 8M8 40l10 3M112 40l-10 3"/></svg>
+  <p class="cite"><strong>A Survey of Multiobjective Evolutionary Algorithms Based on Decomposition</strong>, by A. Trivedi, D. Srinivasan, Krishnendu Sanyal and Abhiroop Ghosh, IEEE Transactions on Evolutionary Computation, 2017.
+  <a href="https://doi.org/10.1109/TEVC.2016.2608507">doi.org/10.1109/TEVC.2016.2608507</a></p>
+  <p class="signoff">No PDF was available, and the abstract was missing too: the publisher withheld it from the metadata. This page was written from the title, authors and venue plus general knowledge of the survey's scope and of the methods in this field, not checked against the text. The equations are standard results, and the worked examples and the interactive are this page's own, not the paper's.</p>
+  <p class="colophon">Set in ink on cream &middot; paper of the day</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var K = 11, SAMPLES = 4000, THETA = 5;
+  var canvas = document.getElementById("front"), ctx = canvas.getContext("2d");
+  var shape = document.getElementById("shape"), wt = document.getElementById("wt");
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".picks button"));
+  var method = "ws";
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var INK = css("--ink") || "#1b1a17", PAPER = css("--paper") || "#f4efe3";
+
+  // Front: f1^p + f2^p = 1. p < 1 sags towards the ideal point, p > 1 bulges away.
+  function makeFront(p) {
+    var pts = [];
+    for (var i = 0; i <= SAMPLES; i++) {
+      var t = (Math.PI / 2) * i / SAMPLES;
+      pts.push([Math.pow(Math.max(0, Math.cos(t)), 2 / p), Math.pow(Math.sin(t), 2 / p)]);
+    }
+    return pts;
+  }
+
+  function weight(k) { var a = k / (K - 1); return [a, 1 - a]; }
+
+  function score(y, w) {
+    if (method === "ws") return w[0] * y[0] + w[1] * y[1];
+    // A zero weight is replaced by a tiny one, as is usual in practice.
+    if (method === "te") return Math.max(Math.max(w[0], 1e-6) * y[0], Math.max(w[1], 1e-6) * y[1]);
+    var n = Math.hypot(w[0], w[1]), u0 = w[0] / n, u1 = w[1] / n;
+    return Math.abs(y[0] * u0 + y[1] * u1) + THETA * Math.abs(y[0] * u1 - y[1] * u0);
+  }
+
+  function best(pts, w) {
+    var b = pts[0], s = score(b, w);
+    for (var i = 1; i < pts.length; i++) {
+      var c = score(pts[i], w);
+      if (c < s - 1e-12) { s = c; b = pts[i]; }
+    }
+    return { y: b, s: s };
+  }
+
+  var PAD = 70, SPAN = 1.2, SIZE = canvas.width - PAD - 20;
+  function X(a) { return PAD + a / SPAN * SIZE; }
+  function Y(b) { return canvas.height - PAD - b / SPAN * SIZE; }
+  function line(list) {
+    ctx.beginPath();
+    list.forEach(function (q, i) { if (i) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); });
+    ctx.stroke();
+  }
+
+  function levelSet(w, s) {
+    var far = 3;
+    if (method === "ws") {
+      // the line w . y = s through its foot point, extended both ways
+      var n2 = w[0] * w[0] + w[1] * w[1], a = s * w[0] / n2, b = s * w[1] / n2;
+      line([[a - far * w[1], b + far * w[0]], [a + far * w[1], b - far * w[0]]]);
+    } else if (method === "te") {
+      var c0 = Math.min(far, s / Math.max(w[0], 1e-6)), c1 = Math.min(far, s / Math.max(w[1], 1e-6));
+      line([[0, c1], [c0, c1], [c0, 0]]);
+    } else {
+      var n = Math.hypot(w[0], w[1]), u0 = w[0] / n, u1 = w[1] / n, h = s / THETA;
+      line([[-h * u1, h * u0], [s * u0, s * u1], [h * u1, -h * u0]]);
+    }
+  }
+
+  function draw() {
+    var e = +shape.value, p = Math.pow(2, e / 4), pts = makeFront(p), sel = +wt.value, k;
+    var found = [];
+    for (k = 0; k < K; k++) found.push(best(pts, weight(k)));
+    var w = weight(sel), hit = found[sel];
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = INK;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // axes
+    ctx.lineWidth = 3;
+    line([[0, SPAN], [0, 0], [SPAN, 0]]);
+    ctx.fillStyle = INK;
+    ctx.font = "500 26px Oswald, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("GOAL 1", X(SPAN / 2), canvas.height - PAD / 2);
+    ctx.save();
+    ctx.translate(PAD / 2, Y(SPAN / 2));
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("GOAL 2", 0, 0);
+    ctx.restore();
+
+    // everything else stays inside the axes
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(X(0) - 16, Y(SPAN), SIZE + 16, SIZE + 16);
+    ctx.clip();
+
+    if (method !== "ws") {
+      var d = method === "pbi" ? w : [Math.max(w[1], 1e-6), Math.max(w[0], 1e-6)];
+      var len = 2 / Math.hypot(d[0], d[1]);
+      ctx.lineWidth = 2;
+      ctx.setLineDash([12, 12]);
+      line([[0, 0], [d[0] * len, d[1] * len]]);
+      ctx.setLineDash([]);
+    }
+
+    ctx.lineWidth = 2.5;
+    levelSet(w, hit.s);
+    ctx.lineWidth = 6;
+    line(pts);
+
+    for (k = 0; k < K; k++) {
+      ctx.beginPath();
+      ctx.arc(X(found[k].y[0]), Y(found[k].y[1]), 11, 0, 2 * Math.PI);
+      ctx.fillStyle = PAPER;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(X(hit.y[0]), Y(hit.y[1]), 15, 0, 2 * Math.PI);
+    ctx.fillStyle = INK;
+    ctx.fill();
+    ctx.restore();
+
+    // count points further than 0.01 from every point already counted
+    var distinct = [];
+    found.forEach(function (f) {
+      var seen = distinct.some(function (g) { return Math.hypot(f.y[0] - g[0], f.y[1] - g[1]) < 0.01; });
+      if (!seen) distinct.push(f.y);
+    });
+
+    document.getElementById("oShape").textContent = e < 0 ? "sagging (convex)" : e > 0 ? "bulging (concave)" : "straight";
+    document.getElementById("oW").textContent = "(" + w[0].toFixed(1) + ", " + w[1].toFixed(1) + ")";
+    document.getElementById("oY").textContent = "(" + hit.y[0].toFixed(2) + ", " + hit.y[1].toFixed(2) + ")";
+    document.getElementById("oN").textContent = distinct.length + " of " + K;
+  }
+
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      method = b.getAttribute("data-m");
+      buttons.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      draw();
+    });
+  });
+  shape.addEventListener("input", draw);
+  wt.addEventListener("input", draw);
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>

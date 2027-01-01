@@ -322,6 +322,13 @@ export const NOTEBOOK_ENTRIES = [
         file: "learning/paper-2026-12-31-on-the-generalization-of-equivariance-and-convolut.html",
         date: "2026-12-31",
     },
+    {
+        title: "Evolving designs with conflicting goals",
+        blurb: "A survey of algorithms for problems whose goals pull against each other, such as cheap versus safe, which split the problem into many single-goal ones that each weigh the goals differently, then evolve solutions to all of them at once while similar ones share what they find.",
+        tags: ["paper of the day", "optimization"],
+        file: "learning/paper-2027-01-01-a-survey-of-multiobjective-evolutionary-algorithms.html",
+        date: "2027-01-01",
+    },
 ];
 
 const SHOWN = [...NOTEBOOK_ENTRIES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
